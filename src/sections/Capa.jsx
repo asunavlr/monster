@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap, useGSAP, prefersReduced } from "../lib/anim.js";
 import { SABORES } from "../dados.js";
+import { sem3d } from "../lib/modo.js";
 
 /* ============================================================
    02 · A CAPA
@@ -37,6 +38,9 @@ export default function Capa() {
   const sabor = SABORES[0];
 
   useEffect(() => {
+    /* interruptor de diagnóstico: ver src/lib/modo.js */
+    if (sem3d()) return;
+
     let vivo = true;
     let c = null;
     let parar = null;

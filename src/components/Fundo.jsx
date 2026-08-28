@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { semFundo } from "../lib/modo.js";
 
 /* ============================================================
    O fundo animado — shader "Silk" (21st.dev Shader Builder).
@@ -295,6 +296,8 @@ export default function Fundo() {
   const canvas = useRef(null);
 
   useEffect(() => {
+    /* interruptor de diagnóstico: ver src/lib/modo.js */
+    if (semFundo()) return;
     const cv = canvas.current;
     if (!cv) return;
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap, useGSAP, prefersReduced } from "../lib/anim.js";
 import { LINHA } from "../dados.js";
+import { sem3d } from "../lib/modo.js";
 
 /* ============================================================
    05 · A LINHA
@@ -65,7 +66,8 @@ export default function Linha() {
      quadro custam caro numa página que abre no herói */
   useEffect(() => {
     const alvo = root.current;
-    if (!alvo) return;
+    /* interruptor de diagnóstico: ver src/lib/modo.js */
+    if (!alvo || sem3d()) return;
     let vivo = true;
     let c = null;
 

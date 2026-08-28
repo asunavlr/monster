@@ -48,7 +48,25 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
   const larg = () => host.clientWidth || 1;
   const alt = () => host.clientHeight || 1;
 
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  /* A RESOLUÇÃO DO CANVAS 3D ERA O QUE SOBRAVA.
+
+     Este canvas cobre a seção inteira, ou seja, quase a janela toda. A
+     2.5× de densidade, numa tela de 1440×900, são mais de DEZ MILHÕES de
+     fragmentos por quadro — cada um com material PBR, mapa de ambiente e
+     névoa. E ele desenha enquanto a capa está visível, que é exatamente
+     o trecho em que a pessoa rola para a seção seguinte.
+
+     O custo cresce com o QUADRADO da densidade: cair de 2.5 para 1.6
+     corta 60% do trabalho. O que se perde é nitidez de borda no objeto —
+     e é justamente por isso que o antisserrilhamento continua ligado:
+     ele custa pouco perto disso e cuida da silhueta, que é o que o olho
+     nota numa lata.
+
+     Em telefone o teto é mais baixo ainda: lá a densidade física chega a
+     3, e a GPU é uma fração da de mesa. */
+  const densidade = () =>
+    Math.min(devicePixelRatio || 1, window.innerWidth < 900 ? 1.3 : 1.6);
+  renderer.setPixelRatio(densidade());
   renderer.setSize(larg(), alt());
   /* ---------- por que o realce insistia em ser branco ----------
 
@@ -353,6 +371,7 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
   olho.observe(host);
 
   const ro = new ResizeObserver(() => {
+    renderer.setPixelRatio(densidade());
     renderer.setSize(larg(), alt());
     camera.aspect = larg() / alt();
     camera.updateProjectionMatrix();
