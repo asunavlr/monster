@@ -256,9 +256,9 @@ ol {
   transform-origin: left;
 }
 
-/* ---------- a garra ---------- */
+/* ---------- a marca ---------- */
 
-.garra {
+.marca {
   display: block;
   width: auto;
   height: 100%;
@@ -344,7 +344,7 @@ ol {
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-.nv-garra {
+.nv-marca-svg {
   height: 26px;
 }
 .nv-links {
@@ -634,7 +634,7 @@ ol {
   background: var(--carvao);
   overflow: hidden;
 }
-.sb-garra {
+.sb-marca-svg {
   position: absolute;
   top: -10%;
   right: -4%;
@@ -758,7 +758,7 @@ ol {
   background: linear-gradient(180deg, var(--carvao), #060606);
   overflow: hidden;
 }
-.mu-garra {
+.mu-marca-svg {
   position: absolute;
   top: -6%;
   right: -8%;
@@ -851,7 +851,7 @@ ol {
   text-transform: uppercase;
   letter-spacing: 0.01em;
 }
-.rp-garra {
+.rp-marca-svg {
   height: clamp(50px, 9vw, 96px);
   flex: none;
 }

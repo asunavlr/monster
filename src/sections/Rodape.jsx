@@ -1,12 +1,12 @@
 import { MARCA, MENU } from '../dados.js';
-import Garra from './Garra.jsx';
+import Marca from './Marca.jsx';
 
 export default function Rodape() {
   return (
     <footer className="rp">
       <div className="rp-topo">
         <p className="rp-grito">{MARCA.grito}</p>
-        <Garra className="rp-garra" cor="var(--acento)" />
+        <Marca className="rp-marca-svg" cor="var(--acento)" />
       </div>
 
       <nav className="rp-links" aria-label="Rodapé">

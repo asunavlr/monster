@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { gsap, ScrollTrigger, useGSAP } from '../lib/anim.js';
 import { MENU } from '../dados.js';
-import Garra from './Garra.jsx';
+import Marca from './Marca.jsx';
 
 /* ============================================================
    A barra.
@@ -58,7 +58,7 @@ export default function Nav() {
     >
       <div className="nv-in">
         <a className="nv-marca" href="#topo" aria-label="Monster Energy — início">
-          <Garra className="nv-garra" cor="var(--acento)" />
+          <Marca className="nv-marca-svg" cor="var(--acento)" />
           <b>monster</b>
         </a>
 
