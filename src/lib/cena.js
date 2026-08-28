@@ -150,9 +150,8 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
     const e = 2.5 / tam.y;
     obj.scale.setScalar(e);
     obj.position.sub(centro.multiplyScalar(e));
-    /* a pose diagonal vive AQUI, no objeto: o grupo que gira fica livre
-       para rodar só em Y, e a inclinação não vira parte do movimento */
-    obj.rotation.set(-0.1, 0, TOMBO);
+    /* o objeto fica DIREITO aqui; quem inclina é o grupo, abaixo */
+    obj.rotation.set(0, 0, 0);
 
     obj.traverse((n) => {
       if (!n.isMesh) return;
@@ -188,6 +187,8 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
   }
 
   let atual = 0;
+  /* quem gira é o objeto visível; o grupo só inclina */
+  const lataAtual = () => latas[atual].obj;
   latas[0].obj.visible = true;
   contra.color.set(latas[0].sabor.acento);
   matPo.color.set(latas[0].sabor.acento);
@@ -217,16 +218,18 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
     mouse.x += (mouse.tx - mouse.x) * 0.055;
     mouse.y += (mouse.ty - mouse.y) * 0.055;
 
-    /* GIRO NO PRÓPRIO EIXO, e só nele.
+    /* GIRO NO PRÓPRIO EIXO — e a ORDEM é o que faz isso funcionar.
 
-       A lata roda em Y — o eixo dela — e mais nada se mexe: X e Z ficam
-       fixos. Antes o mouse somava rotação nos três eixos e o resultado
-       era um cambalhota, não um giro.
+       A tentativa anterior punha a inclinação no objeto e girava o grupo
+       em Y. O resultado era precessão: o eixo da lata estava tombado, e
+       girar o PAI em Y faz esse eixo descrever um cone — a lata rodava
+       como pião, não em torno de si.
 
-       A inclinação diagonal continua, mas mora no OBJETO (aplicada uma
-       vez, na preparação) e não no grupo que gira. Assim ela é a pose da
-       lata, não uma volta a mais no movimento. */
-    grupo.rotation.set(0, giro + entrada.giro, 0);
+       Agora é o contrário. O grupo carrega a inclinação, constante, e o
+       objeto gira no PRÓPRIO Y — que, dentro do grupo tombado, é o eixo
+       longo da lata. Ela roda em torno de si mesma sem sair da pose. */
+    grupo.rotation.set(-0.08, 0, TOMBO);
+    lataAtual().rotation.y = giro + entrada.giro;
     grupo.position.set(DESVIO_X, rolagem * 1.5, entrada.z);
     grupo.scale.setScalar(entrada.escala);
 

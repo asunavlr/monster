@@ -21,6 +21,11 @@ import { SABORES } from '../dados.js';
    COMPOSIÇÃO: coluna única, com o tipo ACIMA da lata e a ficha ABAIXO.
    Nada por cima do objeto — sobre uma lata preta, tipo branco some justo
    no meio, que é onde ela é mais escura.
+
+   Os dois blocos ficam sobre PLACAS DE VIDRO. O fundo animado é claro e
+   se move, então o contraste do texto mudaria a cada quadro; o vidro
+   desfoca e escurece o que passa por baixo, e a leitura para de depender
+   do que o shader está fazendo naquele instante.
    ============================================================ */
 
 export default function Capa() {
@@ -129,7 +134,7 @@ export default function Capa() {
     >
       <div className="cp-palco" ref={palco} aria-hidden="true" />
 
-      <div className="cp-topo">
+      <div className="cp-topo vidro">
         <p className="rotulo cp-ap" data-z="0.9">
           {sabor.nome} · 473 ml
         </p>
@@ -148,7 +153,7 @@ export default function Capa() {
         </p>
       </div>
 
-      <div className="cp-pe">
+      <div className="cp-pe vidro">
         <dl className="cp-ficha cp-ap" data-z="0.85">
           <div>
             <dt>160 mg</dt>
