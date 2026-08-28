@@ -1,105 +1,125 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap, useGSAP, prefersReduced } from '../lib/anim.js';
 import { MARCA, SABORES } from '../dados.js';
-import Lata from './Lata.jsx';
-import MarqueeDiagonal from '../components/ui/marquee-diagonal.jsx';
 
 /* ============================================================
-   02 · A CAPA — a parede de tipo
+   02 · A CAPA
 
-   A manchete ocupa a tela e a LATA ATRAVESSA as letras. O produto não
-   ilustra o texto: ele o interrompe. É o gesto que separa esta página
-   de um catálogo, e a razão de a segunda linha ser vazada — o contorno
-   deixa a lata aparecer por dentro da palavra.
+   A lata é o assunto. Tudo o mais — tipo, tarja, apoio — é moldura.
 
-   A lata vem depois do tipo no documento; é a ordem que a põe por cima,
-   sem z-index disputando.
+   Isto é a terceira versão desta seção, e as duas anteriores erraram
+   pelo mesmo motivo: sem o produto, elas tentavam substituí-lo — uma com
+   uma silhueta em CSS, outra com um cilindro de rótulo inventado. Com o
+   modelo real em mãos, a composição inverte: o objeto ocupa o centro e a
+   tipografia recua para o papel de legenda.
 
-   O FUNDO é um marquee diagonal (port do 21st.dev) com blocos de sabor
-   correndo em cinco fileiras de velocidades diferentes. Ele resolve o
-   problema real desta peça: sem fotografia, a página estava parada, e
-   tipo sozinho não sustenta uma capa de energético. A diferença de
-   velocidade entre as fileiras é o que dá profundidade — não é
-   decoração, é a camada de fundo que faltava.
-
-   Não há 3D aqui. Havia, e saiu: sem a arte real do produto, uma lata
-   renderizada inventa o rótulo — e numa peça de marca isso é pior do
-   que uma silhueta assumida. Saiu junto ~185KB de three.js da primeira
-   dobra.
+   A manchete é partida ao meio de propósito. `DESPERTE` acima da lata e
+   `A FERA` abaixo: a lata fica DENTRO da frase, não ao lado dela.
    ============================================================ */
-
-/* os blocos do fundo: um por sabor, mais os territórios da marca. Cor,
-   número e palavra — nada que dependa de foto. */
-const BLOCOS = [
-  ...SABORES.map((s, i) => ({ cor: s.acento, num: String(i + 1).padStart(2, '0'), nome: s.nome })),
-  { cor: '#a6ff00', num: '160', nome: 'mg cafeína' },
-  { cor: '#ffffff', num: '473', nome: 'ml' },
-];
 
 export default function Capa() {
   const root = useRef(null);
+  const palco = useRef(null);
+  const cena = useRef(null);
+  const [pronto, setPronto] = useState(false);
+
+  useEffect(() => {
+    let vivo = true;
+    let c = null;
+
+    import('../lib/cena.js')
+      .then(({ montarCena }) => montarCena(palco.current, { acento: SABORES[0].acento }))
+      .then((r) => {
+        if (!vivo) return r?.destruir();
+        if (!r) return;
+        c = r;
+        cena.current = r;
+        setPronto(true);
+      })
+      .catch(() => {
+        /* sem cena a capa continua: tipo e tarja sustentam a seção */
+      });
+
+    return () => {
+      vivo = false;
+      c?.destruir();
+      cena.current = null;
+    };
+  }, []);
 
   useGSAP(
     () => {
       if (prefersReduced()) return;
 
-      const tl = gsap.timeline({ delay: 2.2 });
+      gsap
+        .timeline({ delay: 2.15 })
+        .from('.cp-linha span', { yPercent: 110, duration: 1, ease: 'power3.out', stagger: 0.12 })
+        .from('.cp-apoio', { autoAlpha: 0, y: 14, duration: 0.6, stagger: 0.07 }, '-=0.5');
 
-      tl.from('.cp-linha span', {
-        yPercent: 108,
-        duration: 1,
-        ease: 'power3.out',
-        stagger: 0.1,
-      })
-        /* a lata entra DEPOIS da manchete assentar: ela interrompe algo
-           que já existe, e interromper o vazio não é interromper */
-        .from('.cp-lata', { yPercent: 8, autoAlpha: 0, duration: 0.8, ease: 'power3.out' }, '-=0.5')
-        .from('.cp-apoio', { autoAlpha: 0, y: 14, duration: 0.6, stagger: 0.08 }, '-=0.4');
-
-      /* paralaxe da lata na rolagem: ela sobe mais devagar que o tipo,
-         então a manchete escorre por trás dela */
-      gsap.fromTo(
-        '.cp-lata',
-        { yPercent: -4 },
+      /* a rolagem dirige a câmera: a lata sobe e se afasta enquanto a
+         manchete escorre por cima — uma variável só, lida pela cena */
+      gsap.to(
+        { p: 0 },
         {
-          yPercent: 10,
+          p: 1,
           ease: 'none',
-          immediateRender: false,
-          scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: 0.8 },
+          scrollTrigger: {
+            trigger: root.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.6,
+          },
+          onUpdate() {
+            cena.current?.setRolagem(this.targets()[0].p);
+          },
         }
       );
+
+      const alvo = root.current;
+      const mover = (e) => {
+        const r = alvo.getBoundingClientRect();
+        cena.current?.setAlvo(
+          (e.clientX - r.left) / r.width - 0.5,
+          (e.clientY - r.top) / r.height - 0.5
+        );
+      };
+      const sair = () => cena.current?.solta();
+      if (window.matchMedia('(pointer: fine)').matches) {
+        alvo.addEventListener('mousemove', mover);
+        alvo.addEventListener('mouseleave', sair);
+      }
+      return () => {
+        alvo.removeEventListener('mousemove', mover);
+        alvo.removeEventListener('mouseleave', sair);
+      };
     },
     { scope: root }
   );
 
   return (
-    <section className="cp" id="topo" ref={root}>
-      <MarqueeDiagonal className="cp-fundo" itens={BLOCOS} />
+    <section className="cp" id="topo" ref={root} data-pronto={pronto ? '1' : '0'}>
+      <div className="cp-palco" ref={palco} aria-hidden="true" />
 
       <h1 className="titulo cp-h1">
-        <span className="cp-linha">
+        <span className="cp-linha cp-linha--alto">
           <span>desperte</span>
         </span>
-        <span className="cp-linha cp-vazada">
+        <span className="cp-linha cp-linha--baixo">
           <span>a fera</span>
         </span>
       </h1>
 
-      {/* depois do tipo no documento = por cima dele na tela */}
-      <Lata className="cp-lata" />
+      <p className="cp-esq cp-apoio">{MARCA.tagline}</p>
 
-      <p className="cp-sub cp-apoio">
-        A lata atravessa a manchete. O produto não ilustra o texto — ele o
-        interrompe.
-      </p>
-
-      <div className="cp-acoes cp-apoio">
-        <a className="btn" href="#sabores">
-          ver os sabores
-        </a>
+      <div className="cp-dir cp-apoio">
+        <p className="cp-num">160</p>
+        <p className="cp-num-r">mg de cafeína · 473 ml</p>
       </div>
 
-      <p className="cp-rodape cp-apoio">{MARCA.tagline}</p>
+      <a className="cp-desce cp-apoio" href="#sabores" aria-label="Ir para os sabores">
+        <span />
+        role
+      </a>
     </section>
   );
 }

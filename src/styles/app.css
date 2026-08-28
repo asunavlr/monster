@@ -384,12 +384,14 @@ ol {
   letter-spacing: 0.02em;
 }
 
-/* ---------- 02 · capa (direção B) ----------
+/* ---------- 02 · capa ----------
 
-   A manchete ocupa a tela e a lata a atravessa. A segunda linha é
-   VAZADA — só o contorno — porque é dentro dela que a lata aparece; com
-   a letra preenchida, o produto ficaria escondido atrás do tipo em vez
-   de dentro dele.
+   A lata ocupa o centro e a manchete é PARTIDA ao meio em volta dela:
+   `desperte` acima, `a fera` abaixo. O produto fica dentro da frase, não
+   ao lado — e é isso que impede a página de virar catálogo.
+
+   Tudo é posicionado em camadas absolutas sobre o palco, porque o objeto
+   3D não empurra layout: ele mora num canvas de tamanho fixo.
 */
 
 .cp {
@@ -397,19 +399,34 @@ ol {
   display: grid;
   place-items: center;
   min-height: 100svh;
-  padding: calc(var(--h-tarja) + 90px) var(--pad) clamp(50px, 8vh, 90px);
+  padding: calc(var(--h-tarja) + 74px) var(--pad) clamp(40px, 7vh, 70px);
   overflow: hidden;
-  text-align: center;
+}
+
+/* o palco é o fundo de tudo: a tipografia passa por cima dele */
+.cp-palco {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.cp-palco canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
 }
 
 .cp-h1 {
   position: relative;
   z-index: 1;
   display: grid;
-  /* o corpo vem da largura da tela: é parede de tipo, e parede não
-     obedece a um tamanho fixo */
-  font-size: clamp(3.4rem, 15vw, 13rem);
-  line-height: 0.8;
+  justify-items: center;
+  width: 100%;
+  /* corpo grande, mas não gigante: aqui o tipo é legenda do objeto, e
+     legenda que compete com o assunto some com ele */
+  font-size: clamp(2.6rem, 10.5vw, 9rem);
+  line-height: 0.82;
+  text-align: center;
+  pointer-events: none;
 }
 .cp-linha {
   display: block;
@@ -420,208 +437,91 @@ ol {
 .cp-linha > span {
   display: block;
 }
-/* o contorno em vez do preenchimento: `-webkit-text-stroke` é o único
-   caminho com suporte largo o bastante, e o `color: transparent` é o
-   que abre a letra */
-.cp-vazada > span {
-  -webkit-text-stroke: 2px var(--acento);
-  color: transparent;
+/* o espaço entre as duas linhas é o vão por onde a lata aparece */
+.cp-linha--alto {
+  margin-bottom: clamp(300px, 46vh, 520px);
+}
+.cp-linha--baixo > span {
+  color: var(--acento);
 }
 
-.cp-lata {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-  z-index: 2;
-  will-change: transform;
-}
-
-.cp-sub {
-  position: absolute;
-  left: var(--pad);
-  bottom: clamp(46px, 8vh, 78px);
-  max-width: 30ch;
-  text-align: left;
-  font-size: 1.06rem;
-  color: var(--tinta-fraca);
-}
-.cp-acoes {
-  position: absolute;
-  right: var(--pad);
-  bottom: clamp(46px, 8vh, 78px);
-}
-.cp-rodape {
-  position: absolute;
-  left: var(--pad);
-  bottom: clamp(18px, 3vh, 30px);
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--tinta-tenue);
-}
 /* marcador da entrada escalonada; sem estilo próprio para não competir
    com o posicionamento de cada elemento */
 .cp-apoio {
   position: absolute;
 }
 
-/* ---------- marquee diagonal (fundo da capa) ---------- */
-
-.mq {
+.cp-esq,
+.cp-dir,
+.cp-desce {
   position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
+  z-index: 2;
 }
-.mq-conjunto {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-  /* mais largo que a tela porque está rotacionado: um retângulo girado
-     precisa de folga nas diagonais para não mostrar as pontas */
-  width: 200vw;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(14px, 2vw, 28px);
-}
-.mq-fileira {
-  display: flex;
-  width: 100%;
-  overflow: hidden;
-}
-.mq-trilho {
-  display: flex;
-  flex-shrink: 0;
-}
-.mq-grupo {
-  display: flex;
-  flex-shrink: 0;
-}
-.mq-esq {
-  animation: mq-esq var(--v) linear infinite;
-}
-.mq-dir {
-  animation: mq-dir var(--v) linear infinite;
-}
-@keyframes mq-esq {
-  to {
-    translate: -50% 0;
-  }
-}
-@keyframes mq-dir {
-  from {
-    translate: -50% 0;
-  }
-}
-
-/* O cartão é um BLOCO, não uma foto: cor de sabor, número e palavra.
-   Sem fotografia do produto, é a cor que carrega a fileira. */
-.mq-cartao {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  flex-shrink: 0;
-  width: clamp(190px, 22vw, 300px);
-  aspect-ratio: 4 / 3;
-  margin-right: clamp(14px, 2vw, 28px);
-  padding: clamp(14px, 1.6vw, 22px);
-  border: 1px solid color-mix(in srgb, var(--cor) 34%, transparent);
-  background: color-mix(in srgb, var(--cor) 8%, #0a0a0a);
-}
-.mq-num {
-  font-family: var(--display);
-  font-size: clamp(1.6rem, 3vw, 2.6rem);
-  line-height: 1;
-  color: var(--cor);
-}
-.mq-nome {
+.cp-esq {
+  left: var(--pad);
+  bottom: clamp(34px, 6vh, 60px);
+  max-width: 22ch;
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--tinta-tenue);
 }
-
-/* as pontas morrem no preto da página: a faixa passa POR TRÁS da
-   manchete e precisa sumir antes de encostar nela */
-.mq-fade {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 34%;
-  pointer-events: none;
+.cp-dir {
+  right: var(--pad);
+  bottom: clamp(34px, 6vh, 60px);
+  text-align: right;
 }
-.mq-fade--topo {
-  top: 0;
-  background: linear-gradient(to bottom, #000 12%, transparent);
-}
-.mq-fade--base {
-  bottom: 0;
-  background: linear-gradient(to top, #000 12%, transparent);
-}
-
-.cp-fundo {
-  z-index: 0;
-  opacity: 0.72;
-}
-
-/* ---------- a lata ---------- */
-
-.lt {
-  display: grid;
-  place-items: center;
-}
-.lt-corpo {
-  position: relative;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: calc(10px * var(--e));
-  width: calc(250px * var(--e));
-  height: calc(500px * var(--e));
-  /* o gradiente na diagonal é o que faz o retângulo virar cilindro: as
-     faixas claras são o reflexo que corre pela lateral do alumínio */
-  border-radius: calc(24px * var(--e)) / calc(10px * var(--e));
-  background: linear-gradient(
-    100deg,
-    #0a0a0a 0%,
-    #262626 20%,
-    #0d0d0d 46%,
-    #2e2e2e 74%,
-    #0a0a0a 100%
-  );
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14),
-    0 50px 80px -30px rgba(0, 0, 0, 0.9);
-}
-/* a marca em faixas: três lâminas diagonais, largas na entrada e finas
-   na saída — o desenho original desta peça, não a garra da Monster */
-.lt-marca {
-  width: calc(130px * var(--e));
-  height: calc(200px * var(--e));
-  background: repeating-linear-gradient(
-    96deg,
-    var(--acento) 0 calc(15px * var(--e)),
-    transparent calc(15px * var(--e)) calc(33px * var(--e))
-  );
-  clip-path: polygon(6% 0, 34% 0, 24% 100%, 0 100%, 0 0);
-}
-.lt-corpo b {
+.cp-num {
   font-family: var(--display);
-  font-size: calc(30px * var(--e));
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  line-height: 0.9;
+  color: var(--acento);
 }
-.lt-corpo i {
-  font-style: normal;
+.cp-num-r {
   font-family: var(--mono);
-  font-size: calc(11px * var(--e));
-  letter-spacing: 0.18em;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--tinta-tenue);
+}
+
+.cp-desce {
+  left: 50%;
+  bottom: clamp(24px, 4vh, 40px);
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+}
+/* a linha que desce sozinha: indica direção sem precisar de seta */
+.cp-desce span {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, var(--acento), transparent);
+  animation: cp-desce 2.4s var(--ease) infinite;
+}
+@keyframes cp-desce {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  50.1% {
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
 }
 
 /* ---------- 03 · manifesto (direção D) ----------
@@ -1016,37 +916,25 @@ ol {
      Então o gesto muda de natureza: o tipo em cima, a lata embaixo, e a
      segunda linha continua vazada para manter a assinatura. */
   .cp {
-    place-items: start;
-    text-align: left;
-    gap: clamp(20px, 4vh, 34px);
-    padding-block: calc(var(--h-tarja) + 76px) clamp(40px, 7vh, 64px);
+    padding-block: calc(var(--h-tarja) + 64px) clamp(70px, 12vh, 96px);
   }
   .cp-h1 {
-    font-size: clamp(3rem, 19vw, 6rem);
+    font-size: clamp(2.4rem, 15vw, 4.4rem);
   }
-  .cp-lata {
-    position: relative;
-    top: auto;
-    left: auto;
-    translate: none;
-    justify-self: center;
-    transform: none !important;
+  /* o vão encolhe junto com a lata: em 390px, 46vh de espaço entre as
+     linhas empurraria 'a fera' para fora da tela */
+  .cp-linha--alto {
+    margin-bottom: clamp(200px, 38vh, 300px);
   }
-  .lt-corpo {
-    --e: 0.62;
+  /* apoio lateral sai: em 390px ele disputa com a manchete */
+  .cp-esq {
+    display: none;
   }
-  /* os elementos de apoio saem do absoluto e entram no fluxo */
-  .cp-apoio {
-    position: relative;
-    left: auto;
+  .cp-dir {
     right: auto;
-    bottom: auto;
-  }
-  .cp-acoes {
-    width: 100%;
-  }
-  .cp-acoes .btn {
-    width: 100%;
+    left: var(--pad);
+    text-align: left;
+    bottom: clamp(56px, 10vh, 80px);
   }
 
   .mf {
