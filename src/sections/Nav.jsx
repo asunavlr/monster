@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
-import { gsap, ScrollTrigger, useGSAP } from "../lib/anim.js";
+import { gsap, ScrollTrigger, useGSAP, pausarRolagem } from "../lib/anim.js";
 import { MENU } from "../dados.js";
 
 /* ============================================================
@@ -87,6 +88,25 @@ export default function Nav() {
     { scope: root, dependencies: [menu] },
   );
 
+  /* a rolagem é liberada AQUI, no clique, e não só na limpeza do efeito:
+     o salto para a âncora acontece logo depois deste handler, antes de o
+     React rodar a limpeza, e com a rolagem ainda travada ele não sairia
+     do lugar */
+  const fechar = () => {
+    pausarRolagem(false);
+    setMenu(false);
+  };
+
+  /* COM O MENU ABERTO, A PÁGINA PARA. Sem isto o gesto de rolar dentro
+     da folha vaza para a página atrás e, ao fechar, a pessoa está em
+     outro lugar. `overflow: hidden` não resolve sozinho: o Lenis não usa
+     a rolagem nativa, ele aplica a posição por script. */
+  useEffect(() => {
+    if (!menu) return;
+    pausarRolagem(true);
+    return () => pausarRolagem(false);
+  }, [menu]);
+
   /* o menu fecha ao navegar: sem isto, tocar num link rola por baixo de
      uma folha que continua cobrindo a tela */
   useEffect(() => {
@@ -156,33 +176,43 @@ export default function Nav() {
         </button>
       </div>
 
-      <AnimatePresence>
-        {menu && (
-          <motion.nav
-            className="nv-folha"
-            aria-label="Menu"
-            initial={{ opacity: 0, y: -14 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -14 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          >
-            {MENU.map(([id, rot]) => (
-              <a key={id} href={`#${id}`} onClick={() => setMenu(false)}>
-                {rot}
-              </a>
-            ))}
-            {/* a ação principal some da barra em telefone; sem ela aqui,
-                o menu lista tudo menos o que a página quer que aconteça */}
-            <a
-              className="nv-folha-cta"
-              href="#onde"
-              onClick={() => setMenu(false)}
+      {/* A FOLHA SAI DO CABEÇALHO E VAI PARA O `body`.
+
+          Ela vivia dentro de `<header class="nv">`, que tem `z-index: 60`
+          e é um contexto de empilhamento: qualquer z-index de um filho
+          só vale DENTRO dele. A folha em 95 continuava, no mundo lá fora,
+          valendo 60 — abaixo da tarja (90), que cortava o topo dela, e
+          disputando com o canvas da lata.
+
+          Num portal para o `body`, o número passa a valer de verdade. É a
+          mesma lição do canvas do herói, que precisou ir para o fim do
+          documento: z-index só compara irmãos dentro do mesmo contexto. */}
+      {createPortal(
+        <AnimatePresence>
+          {menu && (
+            <motion.nav
+              className="nv-folha"
+              aria-label="Menu"
+              initial={{ opacity: 0, y: -14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -14 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             >
-              onde encontrar
-            </a>
-          </motion.nav>
-        )}
-      </AnimatePresence>
+              {MENU.map(([id, rot]) => (
+                <a key={id} href={`#${id}`} onClick={fechar}>
+                  {rot}
+                </a>
+              ))}
+              {/* a ação principal some da barra em telefone; sem ela aqui,
+                  o menu lista tudo menos o que a página quer que aconteça */}
+              <a className="nv-folha-cta" href="#onde" onClick={fechar}>
+                onde encontrar
+              </a>
+            </motion.nav>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </header>
   );
 }

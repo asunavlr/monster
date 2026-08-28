@@ -493,11 +493,14 @@ ol {
    fica sobre um fundo animado, sem borda de fora, no exato lugar onde a
    pessoa acabou de tocar. Em tela cheia não há dúvida de que abriu.
 
-   `z-index` acima da tarja: a tarja é fixa e vinha por cima, cortando o
-   topo da folha. */
+   `z-index` acima da tarja (90) e abaixo da cortina de abertura (150).
+   O número só passou a valer quando a folha saiu do cabeçalho para o
+   `body`, por portal: dentro de `.nv`, que tem z-index 60 e por isso é um
+   contexto de empilhamento, qualquer valor de filho só compara com
+   irmãos ali dentro. */
 .nv-folha {
   position: fixed;
-  z-index: 95;
+  z-index: 120;
   inset: calc(var(--h-tarja) + 64px) 0 0;
   display: grid;
   align-content: start;
