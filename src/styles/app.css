@@ -961,9 +961,12 @@ ol {
 
 /* ---------- 05 · a linha ----------
 
-   Vitrine 3D: a lata escolhida gira no centro do palco, a ficha ao lado,
-   e a fila de opções por baixo. O `--c` da seção é reescrito pelo
-   produto ativo, então borda, luz e título trocam juntos.
+   ESCOLHA DE PERSONAGEM. Uma esteira só: as latas atravessam a tela, a
+   do centro cresce e vira 3D, as vizinhas recuam para as laterais.
+
+   TODA A GEOMETRIA SAI DE `--pos`, a distância em vagas até o centro,
+   escrita pelo JSX. O CSS deriva translação, escala e brilho dela — uma
+   variável, e nenhuma classe de estado para sincronizar.
 */
 
 .ln {
@@ -971,54 +974,118 @@ ol {
   background: rgba(5, 5, 5, 0.9);
   backdrop-filter: blur(8px);
   border-block: 1px solid var(--linha);
-  /* a cor da linha ativa muda em rampa; sem isto ela salta no clique e
-     denuncia a troca antes da lata dissolver */
   transition: --c 0.9s var(--ease);
 }
 .ln-topo {
   display: grid;
   gap: 0.8rem;
-  padding-bottom: clamp(24px, 4vh, 44px);
+  padding-bottom: clamp(20px, 3vh, 34px);
 }
 
-.ln-vitrine {
+/* ---- a esteira ---- */
+
+.ln-esteira {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(20px, 4vw, 60px);
-  min-height: clamp(360px, 52vh, 560px);
+  height: clamp(340px, 48vh, 520px);
+  /* o passo entre vagas. Tudo o mais deriva daqui, então mexer numa
+     linha só reespaça a esteira inteira. */
+  --passo: clamp(150px, 21vw, 300px);
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+.ln-esteira:active {
+  cursor: grabbing;
+}
+.ln-esteira:focus-visible {
+  outline: 2px solid var(--c);
+  outline-offset: 4px;
 }
 
-/* O CHÃO DA VITRINE. Estava como `background` da própria vitrine, e o
-   gradiente terminava junto com a caixa: dava uma elipse com corte reto
-   embaixo da lata, que é a sombra quebrada que aparecia.
-
-   Como camada própria ela pode SANGRAR para fora da caixa (`inset`
-   negativo) e morrer sozinha, em vez de ser cortada pela borda. */
+/* o chão: luz da linha ativa sob a lata do centro. Camada própria com
+   inset negativo para poder sangrar para fora e morrer sozinha, em vez
+   de ser cortada pela borda da esteira. */
 .ln-chao {
   position: absolute;
   z-index: 0;
-  inset: -12% -6% -22%;
+  left: 50%;
+  bottom: -18%;
+  translate: -50% 0;
+  width: min(70%, 620px);
+  height: 46%;
   background: radial-gradient(
-    42% 38% at 32% 72%,
-    color-mix(in srgb, var(--c) 26%, transparent),
-    transparent 72%
+    50% 50% at 50% 50%,
+    color-mix(in srgb, var(--c) 30%, transparent),
+    transparent 70%
   );
-  filter: blur(10px);
+  filter: blur(12px);
   pointer-events: none;
+  transition: background 0.6s var(--ease);
 }
 
-/* O PALCO. Ocupa a coluna da esquerda e é onde o canvas entra.
-   `pointer-events` fica ligado aqui — ao contrário do herói, onde o
-   canvas cobre a seção inteira e engoliria os botões: aqui ele é uma
-   caixa própria, e precisa receber o mouse para a lata acompanhar. */
-.ln-palco {
-  grid-area: 1 / 1;
-  position: relative;
-  z-index: 1;
+.ln-vagas {
+  position: absolute;
+  inset: 0;
+  list-style: none;
+}
+
+/* CADA VAGA É POSICIONADA PELO CENTRO e empurrada por `--pos`. Todas
+   ficam na mesma origem: assim a lata que entra no meio ocupa exatamente
+   o lugar de quem saiu, e o canvas — que é fixo no centro — cai em cima
+   dela sem cálculo de deslocamento. */
+.ln-vaga {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--passo);
   height: 100%;
-  min-height: clamp(340px, 50vh, 540px);
+  translate: -50% -50%;
+  transform: translateX(calc(var(--pos) * var(--passo)))
+    scale(calc(1 - var(--dist) * 0.26));
+  /* as de fora recuam: apagadas, dessaturadas e desfocadas conforme se
+     afastam — é o desfoque que dá profundidade à fileira, senão são só
+     latas menores lado a lado */
+  opacity: calc(1 - var(--dist) * 0.42);
+  filter: saturate(calc(1 - var(--dist) * 0.3)) blur(calc(var(--dist) * 2px));
+  z-index: calc(10 - var(--dist));
+  cursor: pointer;
+  transition:
+    transform 0.6s var(--ease),
+    opacity 0.6s var(--ease),
+    filter 0.6s var(--ease);
+}
+.ln-vaga img {
+  width: auto;
+  height: 76%;
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.8));
+}
+
+/* a arte da vaga central some quando o 3D dela existe — nas latas sem
+   GLB ela FICA, ampliada, porque ali a arte é o palco */
+.ln[data-3d="1"] .ln-vaga[aria-selected="true"] img {
+  opacity: 0;
+}
+
+/* O PALCO. Cobre a vaga do meio e só ela: mais largo que isso e ele
+   engoliria o clique nas vizinhas, que é como se escolhe. */
+.ln-palco {
+  position: absolute;
+  z-index: 11;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(100%, calc(var(--passo) * 2.4));
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+}
+.ln[data-3d="1"] .ln-palco {
+  opacity: 1;
 }
 .ln-palco canvas {
   display: block;
@@ -1026,38 +1093,55 @@ ol {
   height: 100% !important;
 }
 
-/* a reserva: o PNG que segura o lugar até o WebGL subir, e para sempre
-   se ele não subir. Some assim que a cena reporta pronta. */
-.ln-reserva {
-  /* MESMA CÉLULA DO PALCO, empilhada por grid-area em vez de
-     posicionamento absoluto: assim ela fica centrada na coluna da
-     esquerda sozinha, sem depender de eu acertar a largura da coluna
-     numa porcentagem que quebra no primeiro resize. */
-  grid-area: 1 / 1;
-  z-index: 0;
-  justify-self: center;
-  align-self: center;
-  width: auto;
-  height: clamp(240px, 40vh, 420px);
-  object-fit: contain;
-  filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.75));
-  opacity: 1;
-  transition: opacity 0.6s var(--ease);
+.ln-seta {
+  position: absolute;
+  z-index: 12;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: clamp(40px, 4vw, 54px);
+  aspect-ratio: 1;
+  border: 1px solid var(--linha);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(10px);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--tinta-fraca);
+  cursor: pointer;
+  transition:
+    color 0.25s var(--ease),
+    border-color 0.25s var(--ease),
+    opacity 0.25s var(--ease);
 }
-.ln[data-pronto="1"] .ln-reserva {
-  opacity: 0;
+.ln-seta--esq {
+  left: 0;
+}
+.ln-seta--dir {
+  right: 0;
+}
+.ln-seta:hover:not(:disabled) {
+  color: var(--c);
+  border-color: var(--c);
+}
+.ln-seta:disabled {
+  opacity: 0.25;
+  cursor: default;
 }
 
+/* ---- a ficha ---- */
+
 .ln-ficha {
-  grid-area: 1 / 2;
-  position: relative;
-  z-index: 2;
   display: grid;
-  gap: 0.45rem;
-  padding-top: clamp(14px, 2vh, 20px);
-  border-top: 2px solid var(--c);
-  /* a ficha remonta a cada troca (`key` no JSX) e entra por aqui: o CSS
-     dá conta, e uma animação de GSAP por troca acumularia tweens */
+  gap: 0.4rem;
+  justify-items: center;
+  text-align: center;
+  max-width: 46ch;
+  margin-inline: auto;
+  padding-top: clamp(18px, 3vh, 30px);
+  /* remonta a cada troca (`key` no JSX) e entra por aqui: o CSS dá
+     conta, e um tween por troca acumularia animações */
   animation: ln-entra 0.6s var(--ease) both;
 }
 @keyframes ln-entra {
@@ -1076,175 +1160,37 @@ ol {
 .ln-ficha h3 {
   font-family: var(--display);
   font-weight: 400;
-  font-size: clamp(1.8rem, 4vw, 3.2rem);
+  font-size: clamp(1.9rem, 4.4vw, 3.4rem);
   line-height: 1;
   text-transform: uppercase;
   color: var(--c);
 }
 .ln-desc {
-  max-width: 34ch;
   font-size: 1.02rem;
   line-height: 1.5;
   color: var(--tinta-fraca);
 }
-
-/* O CARROSSEL DE PRODUTOS. Cada item traz a miniatura em PNG: a 72px o
-   3D não se lê, e uma cena por item custaria uma cena por item. */
-.ln-carrossel {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: stretch;
-  gap: clamp(8px, 1.5vw, 16px);
-  margin-top: clamp(24px, 4vh, 44px);
-}
-
-.ln-seta {
-  display: grid;
-  place-items: center;
-  width: clamp(38px, 4vw, 52px);
-  border: 1px solid var(--linha);
-  background: var(--carvao);
-  font-size: 1.6rem;
-  line-height: 1;
-  color: var(--tinta-fraca);
-  cursor: pointer;
-  transition:
-    color 0.25s var(--ease),
-    border-color 0.25s var(--ease);
-}
-.ln-seta:hover {
-  color: var(--c);
-  border-color: var(--c);
-}
-
-.ln-trilho {
-  display: flex;
-  gap: 1px;
-  /* ROLAGEM NATIVA. Trackpad, gesto de toque e teclado saem de graça —
-     simular isto com transform obrigaria a reimplementar os três. */
-  overflow-x: auto;
-  /* CENTRA ENQUANTO CABE. Com dois produtos o trilho não transborda e,
-     alinhado à esquerda, sobraria meia faixa vazia à direita. O `safe`
-     é o que impede o efeito colateral clássico: quando a lista crescer e
-     passar a transbordar, `center` puro tornaria o primeiro item
-     inalcançável, porque ele sairia pelo lado negativo da rolagem. */
-  justify-content: safe center;
-  /* FOLGA NAS PONTAS, e ela precisa ser ESPAÇO DE VERDADE. Sem isso o
-     primeiro e o último item nunca alcançam o centro do trilho — a
-     rolagem acaba antes —, e como é o centro que seleciona, as duas
-     pontas ficariam inescolhíveis pelo gesto.
-
-     `scroll-padding` não serve aqui: ele só reposiciona o alvo de uma
-     rolagem programada, não cria o caminho que falta. */
-  padding-inline: calc(50% - clamp(85px, 12vw, 130px));
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  background: var(--linha);
-  border: 1px solid var(--linha);
-  list-style: none;
-}
-.ln-trilho::-webkit-scrollbar {
-  display: none;
-}
-.ln-trilho > li {
-  flex: 0 0 clamp(170px, 24vw, 260px);
-  scroll-snap-align: center;
-  display: flex;
-}
-.ln-opcao {
-  display: grid;
-  justify-items: center;
-  gap: 0.35rem;
-  width: 100%;
-  padding: clamp(16px, 2vw, 24px) 1rem;
-  background: var(--carvao);
-  text-align: center;
-  cursor: pointer;
-}
-.ln-opcao img {
-  width: auto;
-  height: clamp(56px, 7vw, 78px);
-  object-fit: contain;
-  transition: scale 0.4s var(--ease);
-}
-.ln-opcao b {
-  font-family: var(--display);
-  font-weight: 400;
-  font-size: 1.05rem;
-  text-transform: uppercase;
-  color: var(--tinta-fraca);
-}
-.ln-opcao i {
+.ln-conta {
   font-family: var(--mono);
-  font-style: normal;
-  font-size: 0.64rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
   color: var(--tinta-tenue);
-}
-.ln-opcao:hover img {
-  scale: 1.08;
-}
-/* AS VAGAS RECUAM. A do meio é a escolhida — gesto de escolher
-   personagem —, então as outras ficam menores, apagadas e
-   dessaturadas, para o centro ser o único lugar onde o olho para. */
-.ln-opcao:not([aria-selected="true"]) {
-  opacity: 0.4;
-  scale: 0.88;
-  filter: saturate(0.5);
-  transition:
-    opacity 0.4s var(--ease),
-    scale 0.4s var(--ease),
-    filter 0.4s var(--ease),
-    background 0.3s var(--ease),
-    box-shadow 0.3s var(--ease);
-}
-.ln-opcao:hover {
-  opacity: 0.75;
-}
-
-/* a escolhida: barra da cor da linha por dentro da borda de cima. Só
-   cor não bastaria — a fila inteira já é colorida pelas latas. */
-.ln-opcao[aria-selected="true"] {
-  background: var(--fumaca);
-  box-shadow: inset 0 3px 0 var(--c);
-}
-.ln-opcao[aria-selected="true"] b {
-  color: var(--tinta);
 }
 
 @media (max-width: 900px) {
-  /* a vitrine empilha: palco em cima, ficha embaixo. Lado a lado em
-     390px sobra meia coluna para cada um e nenhum dos dois funciona. */
-  .ln-vitrine {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: auto;
-    gap: clamp(14px, 3vh, 24px);
+  .ln-esteira {
+    height: clamp(280px, 40vh, 360px);
+    --passo: clamp(120px, 46vw, 200px);
   }
-  /* empilhado, cada um volta para a sua linha */
-  .ln-palco,
-  .ln-reserva {
-    grid-area: 1 / 1;
-  }
-  .ln-ficha {
-    grid-area: 2 / 1;
-  }
-  .ln-palco {
-    min-height: clamp(280px, 42vh, 380px);
-  }
-  .ln-reserva {
-    height: clamp(190px, 30vh, 260px);
-  }
-  /* as setas somem: em toque o gesto é arrastar, e dois botões de 44px
-     roubariam largura de uma tela que já é estreita */
-  .ln-seta {
+  /* as vizinhas distantes saem de cena: em 390px a terceira vaga já está
+     fora da tela e só custa pintura */
+  .ln-vaga {
     display: none;
   }
-  .ln-carrossel {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .ln-trilho > li {
-    flex-basis: 62%;
+  .ln-vaga[aria-selected="true"],
+  .ln-vaga:has(+ .ln-vaga[aria-selected="true"]),
+  .ln-vaga[aria-selected="true"] + .ln-vaga {
+    display: grid;
   }
 }
 
