@@ -983,7 +983,10 @@ ol {
 .ln-esteira {
   position: relative;
   height: clamp(340px, 50vh, 560px);
-  overflow: hidden;
+  /* SEM `overflow: hidden`. Ele existia por hábito e era ele que cortava
+     a luz do chão numa linha reta embaixo da lata. Nada precisa ser
+     contido aqui: as latas vivem dentro do canvas, que já tem o tamanho
+     exato da caixa. */
 }
 
 /* o chão: luz da linha ativa sob a lata do centro. Camada própria com
@@ -993,10 +996,12 @@ ol {
   position: absolute;
   z-index: 0;
   left: 50%;
-  bottom: -20%;
+  /* a elipse afunda para além da borda de propósito: assim a metade que
+     morre fica fora da vista, e o que se vê é só o halo */
+  bottom: -26%;
   translate: -50% 0;
-  width: min(72%, 640px);
-  height: 50%;
+  width: min(76%, 680px);
+  height: 56%;
   background: radial-gradient(
     50% 50% at 50% 50%,
     color-mix(in srgb, var(--c) 30%, transparent),
@@ -1042,6 +1047,9 @@ ol {
   filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.8));
 }
 
+/* AS SETAS. Eram os caracteres ‹ e › — glifos de aspas, não de seta:
+   finos, mal centrados e de peso diferente em cada fonte. Agora são SVG,
+   com traço da mesma espessura do resto da interface. */
 .ln-seta {
   position: absolute;
   z-index: 2;
@@ -1049,22 +1057,34 @@ ol {
   translate: 0 -50%;
   display: grid;
   place-items: center;
-  width: clamp(40px, 4vw, 54px);
+  width: clamp(46px, 4.4vw, 60px);
   aspect-ratio: 1;
   border: 1px solid var(--linha);
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(10px);
-  font-size: 1.5rem;
-  line-height: 1;
+  background: rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(12px);
   color: var(--tinta-fraca);
   cursor: pointer;
   transition:
     color 0.25s var(--ease),
-    border-color 0.25s var(--ease);
+    border-color 0.25s var(--ease),
+    background 0.25s var(--ease),
+    scale 0.25s var(--ease);
+}
+.ln-seta svg {
+  width: 42%;
+  height: 42%;
+}
+.ln-seta:active {
+  scale: 0.92;
 }
 .ln-seta--esq {
   left: 0;
+}
+/* a seta da esquerda é a mesma da direita, espelhada: dois desenhos
+   separados sairiam com pesos de traço diferentes */
+.ln-seta--esq svg {
+  scale: -1 1;
 }
 .ln-seta--dir {
   right: 0;
@@ -1072,6 +1092,7 @@ ol {
 .ln-seta:hover {
   color: var(--c);
   border-color: var(--c);
+  background: rgba(0, 0, 0, 0.7);
 }
 
 .ln-ficha {

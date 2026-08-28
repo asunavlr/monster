@@ -26,6 +26,21 @@ import { LINHA } from "../dados.js";
 const ITENS = LINHA.filter((o) => o.modelo);
 const N = ITENS.length;
 
+/* a mesma seta nas duas pontas; quem vira é o CSS, com `scale(-1)` na da
+   esquerda — dois desenhos espelhados sairiam com pesos diferentes */
+function Chevron() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M9 5l7 7-7 7"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="square"
+      />
+    </svg>
+  );
+}
+
 export default function Linha() {
   const root = useRef(null);
   const palco = useRef(null);
@@ -36,11 +51,13 @@ export default function Linha() {
   const p = ITENS[i] ?? LINHA[0];
 
   const irRef = useRef(null);
-  const ir = (bruto) => {
-    const k = ((bruto % N) + N) % N;
-    /* a cena é a fonte da verdade do movimento; o React só acompanha */
-    if (esteira.current) esteira.current.irPara(k);
-    else setI(k);
+  /* ANDAR, não ir para um índice: o carrossel é um anel com mais vagas do
+     que latas (as duas se repetem para a volta acontecer fora da tela),
+     então o que a seta manda é um PASSO. Quem traduz passo em produto é a
+     cena, que devolve o índice pelo `aoTrocar`. */
+  const ir = (passo) => {
+    if (esteira.current) esteira.current.andar(passo);
+    else setI((k) => (((k + passo) % N) + N) % N);
   };
   irRef.current = ir;
 
@@ -113,7 +130,23 @@ export default function Linha() {
       if (x0 == null) return;
       const d = e.clientX - x0;
       x0 = null;
-      if (Math.abs(d) > 60) irRef.current(i + (d < 0 ? 1 : -1));
+
+      if (Math.abs(d) > 60) {
+        irRef.current(d < 0 ? 1 : -1);
+        return;
+      }
+
+      /* CLIQUE ESCOLHE. Abaixo do limiar de arrasto o gesto foi um
+         clique, e aí a lata sob o ponteiro vira a escolhida. O alvo sai
+         de um raio lançado na cena, não de caixas em HTML: os objetos se
+         movem em 3D, e caixa de clique em HTML por cima deles teria de
+         ser reposicionada a cada quadro. */
+      const r = el.getBoundingClientRect();
+      const k = esteira.current?.vagaEm(
+        ((e.clientX - r.left) / r.width) * 2 - 1,
+        ((e.clientY - r.top) / r.height) * 2 - 1,
+      );
+      if (k >= 0) esteira.current.irPara(k);
     };
     const sai = () => esteira.current?.solta();
 
@@ -183,18 +216,18 @@ export default function Linha() {
         <button
           className="ln-seta ln-seta--esq"
           type="button"
-          onClick={() => ir(i - 1)}
+          onClick={() => ir(-1)}
           aria-label="anterior"
         >
-          ‹
+          <Chevron />
         </button>
         <button
           className="ln-seta ln-seta--dir"
           type="button"
-          onClick={() => ir(i + 1)}
+          onClick={() => ir(1)}
           aria-label="próximo"
         >
-          ›
+          <Chevron />
         </button>
       </div>
 

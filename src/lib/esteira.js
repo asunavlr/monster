@@ -140,7 +140,28 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
   const cache = new Map();
   const vagas = [];
 
-  for (const item of itens) {
+  /* O ANEL PRECISA DE MAIS VAGAS DO QUE LATAS.
+
+     Um carrossel infinito dá a volta em algum ponto: a lata que está
+     longe demais de um lado reaparece do outro. Com duas latas, esse
+     ponto fica a UMA vaga do centro — ou seja, dentro da tela, e o
+     salto aparece na cara.
+
+     A saída é repetir a fileira: com seis vagas (as duas latas, três
+     vezes), a volta acontece a três vagas do centro, onde a névoa e a
+     perspectiva já apagaram tudo. Repetir custa clone de geometria, não
+     download nem parse — o cache por URL garante isso.
+
+     Quando chegarem mais modelos, o número de cópias cai sozinho: seis
+     vagas continuam sendo o piso. */
+  const MIN_VAGAS = 6;
+  const copias = Math.max(1, Math.ceil(MIN_VAGAS / itens.length));
+  const fila = [];
+  for (let c = 0; c < copias; c++) {
+    itens.forEach((o, k) => fila.push({ item: o, ordem: k }));
+  }
+
+  for (const { item, ordem } of fila) {
     let base = cache.get(item.modelo);
     if (base === undefined) {
       base = await carregar(item.modelo);
@@ -156,7 +177,10 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
     berco.add(obj);
     berco.rotation.set(-0.08, 0, TOMBO);
     cena.add(berco);
-    vagas.push({ berco, obj, item });
+    /* `ordem` é o índice da LATA no catálogo; o índice da vaga é a
+       posição no anel. Os dois são diferentes desde que há repetição, e
+       confundi-los faria a ficha mostrar o produto errado. */
+    vagas.push({ berco, obj, item, ordem });
   }
 
   if (!vagas.length) {
@@ -178,6 +202,7 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
   let raf = 0;
 
   const relogio = new THREE.Clock();
+  const raio = new THREE.Raycaster();
 
   const loop = () => {
     if (!vivo) return;
@@ -189,8 +214,12 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
     mouse.y += (mouse.ty - mouse.y) * Math.min(1, dt * 4);
     giro += dt * 0.42;
 
+    const n = vagas.length;
     vagas.forEach((v, k) => {
-      const d = k - desloc;
+      /* distância no ANEL, não na régua: é isso que faz a vaga que saiu
+         por um lado reaparecer pelo outro, e o carrossel nunca acabar */
+      let d = (((k - desloc) % n) + n) % n;
+      if (d > n / 2) d -= n;
       const ad = Math.abs(d);
       v.berco.position.set(
         d * PASSO + mouse.x * 0.4,
@@ -222,21 +251,56 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
 
   return {
     /* ir para uma vaga é só mudar o alvo: o loop faz o resto, e por isso
-       trocar durante o movimento não acumula animação nem embola */
+       trocar durante o movimento não acumula animação nem embola.
+
+       O ALVO É UM ÍNDICE, NÃO UM ACUMULADOR. A versão anterior somava o
+       caminho mais curto no anel a cada troca, e com isso `alvo` crescia
+       sem teto: 0, 1, 2, 3... enquanto as latas continuavam em k=0..n-1.
+       A fileira ia embora para um lado e nunca voltava — era o carrossel
+       que fugia da tela em vez de andar.
+
+       Com duas latas o anel ainda é degenerado (ir uma para frente e uma
+       para trás dá no mesmo lugar), e era por isso que a seta de voltar
+       parecia não funcionar: as duas escolhiam o mesmo sentido. Índice
+       direto resolve os dois: cada seta manda a vaga que quer, e a
+       fileira desliza até lá pelo caminho visível. */
+    /* ANDAR É SOMAR AO ALVO. Aqui o acumulador é correto — o oposto da
+       versão anterior, onde ele crescia mas as latas ficavam presas a
+       índices fixos e a fileira fugia da tela. Agora quem lê o alvo é o
+       anel, que devolve tudo à volta de zero. */
+    andar(passo) {
+      alvo += passo;
+      aoTrocar?.(vagas[this.vagaAtual()].ordem);
+    },
+    /* leva o anel até uma vaga específica pelo caminho mais curto */
     irPara(k) {
       const n = vagas.length;
-      /* caminho mais curto no anel: da última para a primeira o correto
-         é seguir em frente, não voltar a fileira inteira */
       let d = (((k - alvo) % n) + n) % n;
       if (d > n / 2) d -= n;
       alvo += d;
-      aoTrocar?.(((k % n) + n) % n);
+      aoTrocar?.(vagas[this.vagaAtual()].ordem);
     },
-    /* o alvo pode crescer além do fim: normalizar devolve a vaga real */
     vagaAtual() {
       const n = vagas.length;
       return ((Math.round(alvo) % n) + n) % n;
     },
+
+    /* QUAL LATA ESTÁ SOB O PONTEIRO. Um raio da câmera atravessa a cena
+       e devolve a vaga atingida — é assim que clicar numa lata a
+       escolhe, sem eu ter de manter caixas de clique em HTML por cima de
+       objetos que se movem em 3D. */
+    vagaEm(nx, ny) {
+      raio.setFromCamera({ x: nx, y: -ny }, camera);
+      const bate = raio.intersectObjects(
+        vagas.map((v) => v.berco),
+        true,
+      );
+      if (!bate.length) return -1;
+      let no = bate[0].object;
+      while (no && !vagas.some((v) => v.berco === no)) no = no.parent;
+      return vagas.findIndex((v) => v.berco === no);
+    },
+
     setAlvo(nx, ny) {
       mouse.tx = nx;
       mouse.ty = ny;
