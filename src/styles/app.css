@@ -1,0 +1,914 @@
+/* ============================================================
+   Monster Energy — conceito
+
+   Preto é o fundo, sempre. O verde é CORTE e acento, nunca superfície:
+   é assim que a marca se comporta na lata, no evento e no vídeo, e uma
+   página que pinta blocos inteiros de verde deixa de parecer Monster.
+
+   O acento vive num token só (--acento) e o sabor escolhido o reescreve.
+   Todo o resto deriva dele.
+   ============================================================ */
+
+@import 'tailwindcss';
+
+@theme {
+  --color-preto: #000000;
+  --color-verde: #a6ff00;
+  --font-sans: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: dark;
+
+  --preto: #000000;
+  --carvao: #0b0b0b;
+  --fumaca: #141414;
+  --verde: #a6ff00;
+
+  /* o acento é reescrito pelo sabor ativo */
+  --acento: var(--verde);
+
+  --tinta: #ffffff;
+  --tinta-fraca: rgba(255, 255, 255, 0.72);
+  --tinta-tenue: rgba(255, 255, 255, 0.46);
+  --linha: rgba(255, 255, 255, 0.14);
+
+  --display: 'Anton', ui-sans-serif, system-ui, sans-serif;
+  --sans: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --r: 4px;
+  --r-pill: 100px;
+
+  --pad: max(clamp(20px, 5.5vw, 90px), env(safe-area-inset-left));
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --h-tarja: 34px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--preto);
+  color: var(--tinta);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* iOS: `100vh` é sempre a altura MAIOR, então a página fica com um pedaço
+   que só existe às vezes. Nada aqui usa vh de altura cheia; onde precisa
+   de tela, é `100svh`. */
+html.travado {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+img {
+  max-width: 100%;
+}
+ul,
+ol {
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--acento);
+  color: #000;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 200;
+  padding: 0.8rem 1.2rem;
+  background: var(--acento);
+  color: #000;
+  font-family: var(--mono);
+}
+.skip:focus {
+  left: 8px;
+  top: 8px;
+}
+
+/* ---------- primitivas ---------- */
+
+/* Caixa alta e condensada é a voz da marca. O `letter-spacing` positivo
+   em caixa alta não é enfeite: sem ele, condensada em corpo grande
+   fecha demais e as letras se tocam. */
+.titulo {
+  font-family: var(--display);
+  font-size: clamp(2.6rem, 9vw, 8rem);
+  line-height: 0.86;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.rotulo {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+}
+.destaque {
+  color: var(--acento);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 52px;
+  padding: 0 1.8rem;
+  border: 1px solid var(--acento);
+  background: var(--acento);
+  color: #000;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease);
+}
+.btn:hover {
+  background: transparent;
+  color: var(--acento);
+}
+.btn.vazio {
+  background: transparent;
+  color: var(--tinta);
+  border-color: var(--linha);
+}
+.btn.vazio:hover {
+  border-color: var(--acento);
+  color: var(--acento);
+}
+
+/* ---------- 01 · abertura ---------- */
+
+.ab {
+  position: fixed;
+  z-index: 150;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+/* Três lâminas cobrem a tela e saem em diagonal, com atrasos diferentes.
+   Não é fade: a marca corta, e a cortina tinha de sair pelo mesmo verbo
+   que a página inteira usa. */
+.ab-lamina {
+  position: absolute;
+  inset: 0;
+  background: var(--preto);
+  transition: translate 0.9s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.ab-lamina[data-i='0'] {
+  clip-path: polygon(0 0, 38% 0, 26% 100%, 0 100%);
+}
+.ab-lamina[data-i='1'] {
+  clip-path: polygon(38% 0, 72% 0, 60% 100%, 26% 100%);
+  transition-delay: 0.08s;
+}
+.ab-lamina[data-i='2'] {
+  clip-path: polygon(72% 0, 100% 0, 100% 100%, 60% 100%);
+  transition-delay: 0.16s;
+}
+.ab[data-saindo='1'] .ab-lamina[data-i='0'] {
+  translate: -110% 0;
+}
+.ab[data-saindo='1'] .ab-lamina[data-i='1'] {
+  translate: 0 -110%;
+}
+.ab[data-saindo='1'] .ab-lamina[data-i='2'] {
+  translate: 110% 0;
+}
+
+.ab-meio {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  transition: opacity 0.3s var(--ease);
+}
+.ab[data-saindo='1'] .ab-meio {
+  opacity: 0;
+}
+.ab-marca {
+  display: flex;
+  font-family: var(--display);
+  font-size: clamp(2.6rem, 12vw, 8rem);
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+}
+/* cada letra numa janela própria: é o que permite a entrada por baixo
+   sem que as letras apareçam fora de lugar */
+.ab-marca span {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+.ab-grito {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+.ab-barra {
+  width: min(46vw, 260px);
+  height: 2px;
+  margin-top: 0.8rem;
+  background: rgba(255, 255, 255, 0.16);
+}
+.ab-barra i {
+  display: block;
+  height: 100%;
+  background: var(--acento);
+  transform-origin: left;
+}
+
+/* ---------- a garra ---------- */
+
+.garra {
+  display: block;
+  width: auto;
+  height: 100%;
+}
+
+/* ---------- tarja ---------- */
+
+.tj {
+  position: fixed;
+  z-index: 90;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  height: var(--h-tarja);
+  overflow: hidden;
+  background: var(--acento);
+  color: #000;
+}
+.tj-trilho {
+  display: flex;
+  width: max-content;
+  animation: tj-correr 40s linear infinite;
+}
+.tj-trilho > span {
+  display: flex;
+  white-space: nowrap;
+}
+.tj b {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding-inline: 0.8rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.tj i {
+  font-style: normal;
+  opacity: 0.4;
+}
+/* -50% é onde a segunda metade cai sobre o início da primeira */
+@keyframes tj-correr {
+  to {
+    translate: -50% 0;
+  }
+}
+
+/* ---------- barra ---------- */
+
+.nv {
+  position: fixed;
+  z-index: 88;
+  inset: var(--h-tarja) 0 auto;
+  border-bottom: 1px solid transparent;
+  transition: translate 0.45s var(--ease), background 0.35s var(--ease),
+    border-color 0.35s var(--ease);
+}
+.nv[data-oculta='1'] {
+  translate: 0 -160%;
+}
+.nv[data-fundo='1'] {
+  background: rgba(0, 0, 0, 0.86);
+  backdrop-filter: blur(14px);
+  border-bottom-color: var(--linha);
+}
+.nv-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 0.9rem var(--pad);
+}
+.nv-marca {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--display);
+  font-size: 1.25rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.nv-garra {
+  height: 26px;
+}
+.nv-links {
+  display: flex;
+  gap: 2rem;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.nv-links a {
+  color: var(--tinta-fraca);
+  transition: color 0.2s var(--ease);
+}
+.nv-links a:hover {
+  color: var(--acento);
+}
+.nv-menu {
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--linha);
+}
+.nv-folha {
+  display: grid;
+  background: var(--preto);
+  border-bottom: 1px solid var(--linha);
+  padding: 0.5rem var(--pad) calc(1rem + env(safe-area-inset-bottom));
+}
+.nv-folha a {
+  padding: 1rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--display);
+  font-size: 1.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- 02 · capa ---------- */
+
+.cp {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 70px);
+  min-height: 100svh;
+  padding: calc(var(--h-tarja) + 90px) var(--pad) clamp(50px, 8vh, 90px);
+  overflow: hidden;
+}
+.cp-texto {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 1.4rem;
+  max-width: 40rem;
+}
+.cp-h1 {
+  display: grid;
+  gap: 0.02em;
+}
+/* janela por linha: a entrada sobe o texto de dentro dela */
+.cp-linha {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.06em;
+}
+.cp-linha > span {
+  display: block;
+}
+/* a garra corta a manchete: posicionada sobre o tipo e depois dele no
+   documento, então não precisa de z-index para vencer */
+.cp-corte {
+  position: absolute;
+  top: 12%;
+  left: 30%;
+  height: 78%;
+  opacity: 0.9;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+/* marcador da entrada escalonada; sem estilo próprio, para não competir
+   com o layout de cada elemento que ele agrupa */
+.cp-apoio {
+  position: relative;
+}
+
+.cp-sub {
+  max-width: 34ch;
+  font-size: 1.06rem;
+  color: var(--tinta-fraca);
+}
+.cp-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.cp-lata {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(380px, 58vh, 640px);
+}
+/* o halo é a única superfície colorida da capa, e é radial: numa marca
+   que só usa a cor como corte, um bloco chapado de verde soaria errado */
+.cp-halo {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    color-mix(in srgb, var(--acento) 26%, transparent),
+    transparent 70%
+  );
+  filter: blur(60px);
+}
+.cp-palco {
+  position: absolute;
+  inset: 0;
+}
+.cp-palco canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+/* reserva sem WebGL: a silhueta de uma lata, feita com gradiente. Não
+   tenta imitar a foto — só ocupa o lugar com a forma certa. */
+.cp-silhueta {
+  position: relative;
+  width: min(46%, 190px);
+  aspect-ratio: 1 / 2.4;
+  border-radius: 14px / 6px;
+  background: linear-gradient(
+    100deg,
+    #0a0a0a 0%,
+    #202020 22%,
+    #0d0d0d 46%,
+    #262626 74%,
+    #0a0a0a 100%
+  );
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+/* ---------- 04 · sabores ---------- */
+
+.sb {
+  padding: clamp(70px, 12vh, 140px) var(--pad);
+  /* a troca de acento é animada aqui em cima: assim borda, garra e
+     brilho mudam juntos, em vez de cada um no seu tempo */
+  transition: --acento 0.5s var(--ease);
+}
+.sb-topo {
+  display: grid;
+  gap: 0.8rem;
+  padding-bottom: clamp(26px, 5vh, 50px);
+}
+.sb-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(24px, 4vw, 60px);
+  align-items: start;
+}
+.sb-lista {
+  display: grid;
+  gap: 2px;
+}
+.sb-lista button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  min-height: 62px;
+  padding: 0 1.2rem;
+  border-top: 1px solid var(--linha);
+  font-family: var(--display);
+  font-size: 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--tinta-tenue);
+  transition: color 0.25s var(--ease);
+}
+.sb-lista li:last-child button {
+  border-bottom: 1px solid var(--linha);
+}
+.sb-lista button[aria-selected='true'] {
+  color: var(--tinta);
+}
+/* a pastilha é UM elemento que viaja entre os itens (layoutId), não
+   quatro que acendem: é o que faz a escolha parecer movimento */
+.sb-marca {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--cor) 12%, transparent);
+  border-left: 3px solid var(--cor);
+}
+.sb-lista i {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cor);
+}
+.sb-lista b {
+  position: relative;
+  font-weight: 400;
+}
+
+.sb-painel {
+  position: relative;
+  display: grid;
+  gap: 0.7rem;
+  padding: clamp(26px, 4vw, 44px);
+  border: 1px solid var(--linha);
+  background: var(--carvao);
+  overflow: hidden;
+}
+.sb-garra {
+  position: absolute;
+  top: -10%;
+  right: -4%;
+  height: 130%;
+  opacity: 0.13;
+  pointer-events: none;
+}
+.sb-nome {
+  font-family: var(--display);
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+.sb-nota {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  color: var(--tinta-tenue);
+}
+.sb-perfil {
+  max-width: 40ch;
+  font-size: 1.05rem;
+  color: var(--tinta-fraca);
+}
+
+/* ---------- 05 · dentro ---------- */
+
+.dt {
+  padding: clamp(70px, 12vh, 140px) var(--pad);
+  background: var(--carvao);
+  border-block: 1px solid var(--linha);
+}
+.dt-topo {
+  display: grid;
+  gap: 0.8rem;
+  padding-bottom: clamp(26px, 5vh, 50px);
+}
+.dt-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1px;
+  background: var(--linha);
+  border: 1px solid var(--linha);
+}
+.dt-item {
+  display: grid;
+  gap: 0.4rem;
+  padding: clamp(22px, 3vw, 34px);
+  background: var(--carvao);
+}
+.dt-item dt {
+  font-family: var(--display);
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  line-height: 1;
+  color: var(--acento);
+}
+.dt-item dd {
+  display: grid;
+  gap: 0.2rem;
+}
+.dt-item b {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.dt-item span {
+  font-size: 0.95rem;
+  color: var(--tinta-tenue);
+}
+.dt-nota {
+  padding-top: clamp(18px, 3vh, 28px);
+  max-width: 60ch;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.6;
+  color: var(--tinta-tenue);
+}
+
+/* ---------- 06 · mundo ---------- */
+
+.mu {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  overflow: hidden;
+}
+.mu-janela {
+  overflow: hidden;
+}
+.mu-trilho {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 44px);
+  width: max-content;
+  padding-inline: var(--pad);
+  will-change: transform;
+}
+.mu-abre {
+  display: grid;
+  gap: 1rem;
+  width: min(80vw, 34rem);
+  flex: none;
+}
+.mu-sub {
+  max-width: 36ch;
+  color: var(--tinta-fraca);
+}
+.mu-card {
+  position: relative;
+  display: grid;
+  align-content: end;
+  gap: 0.5rem;
+  flex: none;
+  width: min(74vw, 26rem);
+  aspect-ratio: 3 / 4;
+  padding: clamp(22px, 3vw, 34px);
+  border: 1px solid var(--linha);
+  background: linear-gradient(180deg, var(--carvao), #060606);
+  overflow: hidden;
+}
+.mu-garra {
+  position: absolute;
+  top: -6%;
+  right: -8%;
+  height: 70%;
+  opacity: 0.16;
+  pointer-events: none;
+}
+.mu-num {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  color: var(--acento);
+}
+.mu-card h3 {
+  font-family: var(--display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+.mu-card p {
+  max-width: 30ch;
+  color: var(--tinta-fraca);
+}
+
+/* ---------- 07 · onde ---------- */
+
+.on {
+  padding: clamp(70px, 12vh, 140px) var(--pad);
+}
+.on-topo {
+  display: grid;
+  gap: 0.8rem;
+  padding-bottom: clamp(26px, 5vh, 50px);
+}
+.on-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: clamp(14px, 2vw, 24px);
+}
+.on-lista li {
+  display: grid;
+  gap: 0.3rem;
+  padding-top: 1rem;
+  border-top: 2px solid var(--acento);
+}
+.on-lista b {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+.on-lista span {
+  color: var(--tinta-tenue);
+  font-size: 0.98rem;
+}
+.on-acoes {
+  display: grid;
+  gap: 0.8rem;
+  justify-items: start;
+  padding-top: clamp(26px, 4vh, 44px);
+}
+.on-nota {
+  max-width: 50ch;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.6;
+  color: var(--tinta-tenue);
+}
+
+/* ---------- rodapé ---------- */
+
+.rp {
+  display: grid;
+  gap: clamp(20px, 3vh, 34px);
+  padding: clamp(50px, 8vh, 90px) var(--pad)
+    calc(clamp(24px, 4vh, 40px) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--linha);
+}
+.rp-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+.rp-grito {
+  font-family: var(--display);
+  font-size: clamp(2rem, 7vw, 5rem);
+  line-height: 0.9;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+.rp-garra {
+  height: clamp(50px, 9vw, 96px);
+  flex: none;
+}
+.rp-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.8rem;
+  padding-top: clamp(14px, 2vh, 22px);
+  border-top: 1px solid var(--linha);
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.rp-links a {
+  color: var(--tinta-fraca);
+}
+.rp-links a:hover {
+  color: var(--acento);
+}
+/* o aviso fica legível de propósito: peça conceito que se confunde com
+   material oficial é um problema, não um elogio */
+.rp-aviso {
+  max-width: 70ch;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.7;
+  color: var(--tinta-tenue);
+}
+.rp-comply {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.3);
+}
+.rp-comply a {
+  color: var(--acento);
+}
+
+/* ============================================================
+   CELULAR
+
+   A maioria acessa por aqui. Não é a versão de mesa encolhida: o que
+   muda abaixo é de natureza, não de tamanho.
+   ============================================================ */
+
+@media (max-width: 900px) {
+  .cp,
+  .sb-grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Sem altura de tela cheia: empilhado, o conteúdo é mais curto que a
+     tela e sobrava preto vazio em cima e embaixo. */
+  .cp,
+  .mu {
+    min-height: auto;
+  }
+  .cp {
+    padding-block: calc(var(--h-tarja) + 76px) clamp(40px, 7vh, 64px);
+  }
+  .cp-lata {
+    min-height: 300px;
+  }
+  /* a garra sai da manchete: em 360px ela cobre as letras em vez de
+     cortá-las */
+  .cp-corte {
+    display: none;
+  }
+  .cp-acoes {
+    width: 100%;
+    display: grid;
+  }
+  .cp-acoes .btn {
+    width: 100%;
+  }
+
+  /* o travelling vira lista: prender rolagem em telefone custa mais do
+     que entrega, e o gesto não sobrevive a 360px */
+  .mu-janela {
+    overflow: visible;
+  }
+  .mu-trilho {
+    flex-direction: column;
+    align-items: stretch;
+    width: auto;
+    transform: none !important;
+    gap: 14px;
+    padding-block: clamp(50px, 9vh, 80px);
+  }
+  .mu-abre,
+  .mu-card {
+    width: auto;
+  }
+  .mu-card {
+    aspect-ratio: auto;
+    min-height: 260px;
+  }
+}
+
+@media (max-width: 760px) {
+  .nv-links {
+    display: none;
+  }
+  .nv-menu {
+    display: grid;
+  }
+  .titulo {
+    font-size: clamp(2.2rem, 12vw, 3.6rem);
+  }
+  /* 16px é o piso em campo: abaixo disso o iOS dá zoom ao focar e a
+     página não volta ao enquadramento */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  .rp-topo {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tj-trilho {
+    animation: none;
+  }
+  .ab-lamina {
+    transition: none;
+  }
+}

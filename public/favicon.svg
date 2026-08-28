@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- A garra em verde sobre preto. Três cortes, largos na entrada e
+       finos na saída — o que separa corte de risco é a variação de
+       espessura, e em 16px é ela que sobrevive. -->
+  <rect width="64" height="64" fill="#000"/>
+  <g fill="#a6ff00">
+    <path d="M14 8c3 22 6 36 12 48-1-28-3-40-6-48z"/>
+    <path d="M28 8c3 23 7 38 14 48-2-29-5-40-8-48z"/>
+    <path d="M42 8c4 24 7 39 15 48-2-30-6-40-9-48z"/>
+  </g>
+</svg>
