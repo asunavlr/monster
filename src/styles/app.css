@@ -1104,7 +1104,14 @@ ol {
   position: relative;
   display: grid;
   align-content: center;
-  min-height: 100svh;
+  /* ALTA DE PROPÓSITO. Com uma tela de altura, os ~1500px de rolagem que
+     a seção recebe são gastos em meio segundo e o efeito parece um
+     solavanco. Quase o dobro dá tempo de o olho ver as colunas se
+     descolarem umas das outras, que é o efeito. */
+  /* ESTE NÚMERO É ESPELHADO em `ALTURA`, dentro de Galeria.jsx, que
+     deriva dele o recuo inicial de cada coluna. Mudar aqui sem mudar lá
+     abre um vão no fim do percurso. */
+  min-height: 175svh;
   padding: clamp(70px, 12vh, 140px) var(--pad);
   background: #040404;
   overflow: hidden;
@@ -1112,11 +1119,14 @@ ol {
 
 .gl-conjunto {
   position: absolute;
-  /* o excesso é o que esconde as quinas da rotação */
-  top: -35%;
-  left: -25%;
-  width: 150%;
-  height: 170%;
+  /* O EXCESSO ESCONDE AS QUINAS DA ROTAÇÃO, e a conta é geométrica: um
+     retângulo girado 22° precisa de |w·sen| + |h·cos| em cada eixo para
+     ainda cobrir a moldura reta. Faltava folga e aparecia uma cunha
+     preta no canto superior direito. */
+  top: -30%;
+  left: -35%;
+  width: 170%;
+  height: 160%;
   display: flex;
   justify-content: center;
   gap: clamp(10px, 1.4vw, 22px);
@@ -1385,7 +1395,10 @@ ol {
      foto cresce e o campo continua legível como imagem, em vez de virar
      um mosaico de selos. */
   .gl {
-    min-height: 78svh;
+    /* em telefone a seção encurta, e o `ALTURA` do JSX deixa de valer —
+       mas o recuo sobrando só empurra a coluna mais para cima, que é o
+       lado seguro do erro: sobra fila, não falta. */
+    min-height: 120svh;
   }
   .gl-conjunto {
     left: -45%;

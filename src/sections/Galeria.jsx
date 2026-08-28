@@ -57,12 +57,18 @@ const FOTOS = [
    Sete quadros por coluna, contra os quatro de antes: com quadro de 3/4
    numa coluna de ~19vw, sete somam bem mais que o dobro da tela, que é a
    folga que a velocidade mais alta (0.85) consome. */
+/* A ALTURA DA SEÇÃO EM VH, repetida do CSS de propósito: o recuo inicial
+   de cada coluna é derivado dela, e as duas contas têm que bater. Se o
+   `min-height` de `.gl` mudar, este número muda junto — senão a coluna
+   mais rápida termina antes do fim do percurso e abre um vão. */
+const ALTURA = 175;
+
 const COLUNAS = [
-  { i: [0, 5, 10, 2, 7, 12, 4], vel: 0.5 },
-  { i: [1, 6, 11, 3, 8, 0, 9], vel: 0.85 },
-  { i: [2, 7, 12, 4, 9, 1, 6], vel: 0.32 },
-  { i: [3, 8, 0, 5, 10, 2, 11], vel: 0.68 },
-  { i: [4, 9, 1, 6, 11, 3, 8], vel: 0.44 },
+  { i: [0, 5, 10, 2, 7, 12, 4, 9, 1], vel: 0.5 },
+  { i: [1, 6, 11, 3, 8, 0, 9, 12, 5], vel: 0.85 },
+  { i: [2, 7, 12, 4, 9, 1, 6, 10, 3], vel: 0.32 },
+  { i: [3, 8, 0, 5, 10, 2, 11, 7, 4], vel: 0.68 },
+  { i: [4, 9, 1, 6, 11, 3, 8, 2, 12], vel: 0.44 },
 ];
 
 export default function Galeria() {
@@ -75,14 +81,23 @@ export default function Galeria() {
       gsap.utils.toArray(".gl-col", root.current).forEach((col) => {
         const vel = Number(col.dataset.vel);
         gsap.to(col, {
-          /* recalculado a cada refresh para acompanhar o resize */
-          y: () => window.innerHeight * vel,
+          /* o percurso é medido pela ALTURA DA SEÇÃO, não da janela: a
+             seção passou a ter quase o dobro de uma tela, e amarrar o
+             deslocamento à janela deixaria a coluna parada na maior
+             parte do caminho. Recalculado a cada refresh, pelo resize. */
+          y: () => (root.current?.offsetHeight || window.innerHeight) * vel,
           ease: "none",
           scrollTrigger: {
             trigger: root.current,
             start: "top bottom",
             end: "bottom top",
-            scrub: true,
+            /* `scrub: true` gruda a animação no pixel da rolagem: cada
+               salto de roda vira um salto na imagem, e é isso que lê
+               como travado. Com um NÚMERO, o scrub vira perseguição
+               amortecida — leva 1.1s para alcançar a posição da
+               rolagem, então a coluna segue andando depois que a roda
+               parou. */
+            scrub: 1.1,
             invalidateOnRefresh: true,
           },
         });
@@ -106,7 +121,7 @@ export default function Galeria() {
             className="gl-col"
             key={ci}
             data-vel={c.vel}
-            style={{ marginTop: `${-(c.vel * 100 + 20)}vh` }}
+            style={{ marginTop: `${-(c.vel * ALTURA + 20)}vh` }}
           >
             {c.i.map((idx, j) => (
               <div className="gl-quadro" key={`${ci}-${j}`}>
