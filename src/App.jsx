@@ -3,7 +3,7 @@ import { useLenis } from './lib/anim.js';
 import Abertura from './sections/Abertura.jsx';
 import Tarja from './sections/Tarja.jsx';
 import Nav from './sections/Nav.jsx';
-import Capa from './sections/Capa.jsx';
+import HeroSwitch from './sections/heroes/Switch.jsx';
 import Manifesto from './sections/Manifesto.jsx';
 import Sabores from './sections/Sabores.jsx';
 import Dentro from './sections/Dentro.jsx';
@@ -30,7 +30,7 @@ export default function App() {
       <Nav />
 
       <main id="main">
-        <Capa />
+        <HeroSwitch />
         <Manifesto />
         <Sabores />
         <Dentro />
