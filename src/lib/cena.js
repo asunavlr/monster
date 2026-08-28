@@ -134,6 +134,12 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
      a estar caindo — abaixo disso ela lê como "torta". */
   const TOMBO = -0.42;
 
+  /* A FACE. O GLB nasce com o verso para a câmera — a entrada terminava
+     no código de barras, que é o pior primeiro quadro possível para uma
+     peça de marca. Meia volta põe a garra de frente, e é nela que a
+     entrada assenta antes de o giro contínuo começar. */
+  const FRENTE = Math.PI;
+
   const carregador = new GLTFLoader();
   const carregar = (url) =>
     new Promise((ok) => carregador.load(url, (g) => ok(g.scene), undefined, () => ok(null)));
@@ -212,7 +218,9 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
     /* GIRO CONTÍNUO. A lata não balança mais: ela gira devagar, sem
        parar, porque as três latas têm arte na volta inteira — e com arte
        nos 360°, parar o giro é esconder metade do produto. */
-    giro += 0.0035;
+    /* o giro só começa depois de a entrada assentar: rodando durante a
+       chegada, a lata nunca chega a mostrar a face de frente */
+    if (entrada.z > -0.02) giro += 0.0035;
 
     mouse.x += (mouse.tx - mouse.x) * 0.055;
     mouse.y += (mouse.ty - mouse.y) * 0.055;
@@ -228,7 +236,7 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
        objeto gira no PRÓPRIO Y — que, dentro do grupo tombado, é o eixo
        longo da lata. Ela roda em torno de si mesma sem sair da pose. */
     grupo.rotation.set(-0.08, 0, TOMBO);
-    lataAtual().rotation.y = giro + entrada.giro;
+    lataAtual().rotation.y = FRENTE + giro + entrada.giro;
     /* A LATA TAMBÉM ANDA. Só a câmera se movia, e o objeto no centro
        ficava praticamente parado enquanto o fundo deslizava — o olho lê
        isso como cenário solto atrás de um adesivo fixo.
@@ -286,6 +294,8 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
 
   return {
     entrar(gsap) {
+      /* o giro da entrada termina em zero, e o zero agora é a face da
+         marca: a lata chega mostrando a garra e só depois começa a rodar */
       return gsap.to(entrada, { z: 0, giro: 0, escala: 1, duration: 2.3, ease: 'power3.out' });
     },
 
