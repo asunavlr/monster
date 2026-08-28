@@ -549,18 +549,26 @@ ol {
   pointer-events: none;
 }
 
-/* A LATA PASSA POR CIMA das placas. Ela estava atrás (z-index 1 contra 2)
-   e as placas a cobriam pela metade — o objeto é o assunto, não o fundo
-   dos cartões.
+/* A LATA PASSA POR CIMA das placas — e o z-index sozinho NÃO resolvia.
+
+   Um elemento com `backdrop-filter` cria contexto de empilhamento e é
+   composto pelo navegador numa camada própria. Um canvas vizinho que não
+   foi promovido a camada continua no fluxo de pintura normal e acaba
+   ficando por baixo, mesmo com z-index maior — foi o que aconteceu: 3
+   contra 2 e a placa ainda cobria a lata.
+
+   `will-change: transform` promove o canvas à sua própria camada, e aí a
+   comparação volta a ser por z-index, como deveria.
 
    `pointer-events: none` é obrigatório junto: o canvas cobre a seção
-   inteira, e sem isso ele engoliria o clique dos botões que agora ficam
-   por baixo dele. */
+   inteira, e sem isso engoliria o clique dos botões por baixo dele. */
 .cp-palco {
   position: absolute;
   inset: 0;
   z-index: 3;
   pointer-events: none;
+  will-change: transform;
+  transform: translateZ(0);
 }
 .cp-palco canvas {
   display: block;
@@ -705,42 +713,140 @@ ol {
   }
 }
 
-/* ---------- 03 · manifesto (direção D) ----------
+/* ---------- 03 · a hora ----------
 
-   O sistema se inverte: verde é superfície, preto é corte. Entra
-   EXATAMENTE uma vez na página — repetido, vira energético genérico;
-   uma vez, no meio do percurso, é um susto.
+   O fundo escurece a cada passo e o verde acende UMA vez, às 3h. A cor
+   como acontecimento, não como superfície: é a diferença entre o corte e
+   a tinta, e é a regra que sustenta a identidade desta peça.
 */
 
-.mf {
+.hs {
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 92svh;
+  min-height: 100svh;
   padding: clamp(60px, 10vh, 110px) var(--pad);
-  background: var(--verde);
-  color: #000;
   overflow: hidden;
+  /* a cor de fundo é interpolada pelo passo, e a transição longa é o que
+     faz a noite "cair" em vez de piscar entre quatro tons */
+  background: #070707;
+  transition: background 1.1s var(--ease);
 }
-.mf-palavra {
-  font-family: var(--display);
-  font-size: clamp(6rem, 30vw, 26rem);
-  line-height: 0.78;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
-  color: rgba(0, 0, 0, 0.9);
-  will-change: transform;
+.hs[data-acende='1'] {
+  background: #04120a;
 }
-.mf-texto {
+
+/* o clarão: um jato de verde vindo de baixo, só no passo que acende */
+.hs-clarao {
   position: absolute;
-  left: var(--pad);
-  bottom: clamp(44px, 8vh, 80px);
-  max-width: 38ch;
+  inset: auto 0 -30% 0;
+  height: 90%;
+  background: radial-gradient(
+    50% 60% at 50% 100%,
+    color-mix(in srgb, var(--verde) 55%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  filter: blur(40px);
+  transition: opacity 0.9s var(--ease);
+  pointer-events: none;
 }
-.mf-texto p {
-  font-size: clamp(1rem, 1.5vw, 1.2rem);
-  line-height: 1.5;
-  color: rgba(0, 0, 0, 0.78);
+.hs[data-acende='1'] .hs-clarao {
+  opacity: 1;
+}
+
+.hs-in {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  max-width: 46rem;
+  text-align: center;
+}
+
+/* O RELÓGIO. `tabular-nums` é o que impede a caixa de pular quando o
+   dígito troca — sem ele, cada hora tem uma largura e o número dança no
+   meio da tela a cada passo. */
+.hs-relogio {
+  font-family: var(--mono);
+  font-size: clamp(3.4rem, 13vw, 9rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta);
+  transition: color 0.9s var(--ease);
+}
+.hs[data-acende='1'] .hs-relogio {
+  color: var(--verde);
+}
+
+.hs-titulo {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.8rem, 5vw, 3.4rem);
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+.hs-texto {
+  max-width: 44ch;
+  font-size: clamp(1rem, 1.5vw, 1.18rem);
+  line-height: 1.55;
+  color: var(--tinta-fraca);
+}
+
+/* a régua: mostra o percurso sem precisar de número de passo */
+.hs-regua {
+  display: flex;
+  gap: clamp(14px, 3vw, 40px);
+  padding-top: clamp(20px, 4vh, 40px);
+}
+.hs-regua li {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+}
+.hs-regua span {
+  display: block;
+  width: clamp(40px, 8vw, 90px);
+  height: 2px;
+  background: rgba(255, 255, 255, 0.16);
+  transition: background 0.6s var(--ease);
+}
+.hs-regua li[data-on='1'] span {
+  background: rgba(255, 255, 255, 0.7);
+}
+/* o passo que acende fica verde na régua também: assim a marca do
+   momento existe antes e depois dele, e o percurso ganha destino */
+.hs-regua li[data-on='1'][data-acende='1'] span {
+  background: var(--verde);
+}
+.hs-regua b {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  color: var(--tinta-tenue);
+  font-variant-numeric: tabular-nums;
+}
+.hs-regua li[data-on='1'] b {
+  color: var(--tinta-fraca);
+}
+
+@media (max-width: 760px) {
+  .hs-regua {
+    gap: 10px;
+  }
+  .hs-regua span {
+    width: 100%;
+  }
+  .hs-regua li {
+    flex: 1;
+  }
+  .hs-regua {
+    width: 100%;
+  }
 }
 
 /* ---------- 04 · sabores ---------- */

@@ -5,7 +5,7 @@ import Abertura from './sections/Abertura.jsx';
 import Tarja from './sections/Tarja.jsx';
 import Nav from './sections/Nav.jsx';
 import Capa from './sections/Capa.jsx';
-import Manifesto from './sections/Manifesto.jsx';
+import Horas from './sections/Horas.jsx';
 import Sabores from './sections/Sabores.jsx';
 import Dentro from './sections/Dentro.jsx';
 import Mundo from './sections/Mundo.jsx';
@@ -34,7 +34,7 @@ export default function App() {
 
       <main id="main">
         <Capa />
-        <Manifesto />
+        <Horas />
         <Sabores />
         <Dentro />
         <Mundo />

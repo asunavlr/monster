@@ -80,3 +80,40 @@ export const ONDE = [
   { t: 'delivery', d: 'aplicativos de entrega rápida' },
   { t: 'academia', d: 'lojas de suplemento e boxes' },
 ];
+
+/* ---------- a linha do tempo ----------
+
+   A seção 03. Quatro horas, do fim da tarde ao amanhecer, e o fundo
+   escurece junto com elas. O verde acende UMA vez, às 3h — o momento em
+   que a lata é aberta.
+
+   É o oposto do bloco verde que estava aqui: em vez de a cor ocupar uma
+   tela inteira o tempo todo, ela vira acontecimento. Meia tela de verde
+   por um instante, no ponto certo, pesa mais que uma seção inteira dela.
+
+   As horas não são alegação de eficácia — são contexto de uso. A marca
+   pode dizer onde a lata costuma estar; não pode prometer o que ela faz
+   com o corpo de quem bebe. */
+export const HORAS = [
+  {
+    h: '22:00',
+    t: 'ainda é cedo',
+    d: 'o turno vira, o servidor cai, o set começa. o dia dos outros acabou.',
+  },
+  {
+    h: '00:00',
+    t: 'a virada',
+    d: 'quem ia embora foi. quem ficou tem trabalho pela frente.',
+  },
+  {
+    h: '03:00',
+    t: 'a hora',
+    d: 'a lata abre. 160 mg, taurina, ginseng — e mais três horas de estrada.',
+    acende: true,
+  },
+  {
+    h: '06:00',
+    t: 'o resto do mundo acorda',
+    d: 'você já está do outro lado.',
+  },
+];
