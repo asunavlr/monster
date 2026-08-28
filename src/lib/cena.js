@@ -120,7 +120,7 @@ export async function montarCena(
       /* a faixa do teto fica branca e fraca; o resto vira verde forte */
       n.material.color.set(alto ? 0xffffff : 0x0a0a0a);
       if (n.material.emissive) {
-        n.material.emissive.set(alto ? 0xdfe9d0 : VERDE_AMBIENTE);
+        n.material.emissive.set(alto ? 0x8fa87a : VERDE_AMBIENTE);
       }
     });
     return q;
@@ -129,7 +129,19 @@ export async function montarCena(
   const pmrem = new THREE.PMREMGenerator(renderer);
   cena.environment = pmrem.fromScene(ambiente(), 0.04).texture;
 
-  const chave = new THREE.DirectionalLight(0xffffff, 2.6);
+  /* AS BORDAS ERAM O QUE SOBRAVA DE BRANCO.
+
+     O reflexo do CORPO da lata já vinha do ambiente verde, mas a borda —
+     o realce que corre pela lateral do cilindro — é especular de LUZ
+     DIRETA, e a luz direta continuava branca. Numa superfície curva o
+     especular se concentra justamente na quina, então era ali que o
+     branco insistia.
+
+     Duas correções: a luz principal ganha cor (um branco puxado para o
+     verde, não o verde da marca — luz na cor da tinta soma duas vezes e
+     estoura), e a faixa clara do ambiente escurece, porque era ela que
+     devolvia branco no reflexo do topo. */
+  const chave = new THREE.DirectionalLight(0xd6f0a8, 2.21);
   chave.position.set(2.6, 3.4, 4.2);
   cena.add(chave);
 
@@ -138,6 +150,14 @@ export async function montarCena(
   const contra = new THREE.SpotLight(0xa6ff00, 300, 0, Math.PI / 5, 0.6, 1.6);
   contra.position.set(-3.6, 2.8, -3.6);
   cena.add(contra);
+
+  /* SEGUNDA BORDA. A luz de recorte vem de trás e da esquerda, então só
+     aquele lado ganhava o fio verde; a outra quina ficava com o especular
+     da luz principal e lia como branca. Uma segunda, fraca e do lado
+     oposto, fecha o contorno da lata em verde nas duas bordas. */
+  const recorte = new THREE.SpotLight(0xa6ff00, 120, 0, Math.PI / 4, 0.7, 1.8);
+  recorte.position.set(3.8, 1.4, -3.2);
+  cena.add(recorte);
 
   /* ---------- o campo de partículas ---------- */
 

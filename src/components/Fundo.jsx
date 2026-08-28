@@ -388,14 +388,63 @@ export default function Fundo() {
     let inicio = performance.now();
     let vivo = true;
 
+    /* ---------- 30 QUADROS POR SEGUNDO, E SÓ QUANDO APARECE ----------
+
+       Esta era a única coisa da página que nunca parava. As cenas 3D já
+       desligam fora da tela, mas o shader é FIXO e cobre a janela
+       inteira: ele desenhava 60 vezes por segundo, para sempre, mesmo
+       atrás das seções opacas, e concorria com a rolagem — que é o único
+       movimento que a pessoa está fazendo.
+
+       Duas medidas, e cada uma corta metade do problema:
+
+       · METADE DOS QUADROS. Este fundo é uma mancha que leva segundos
+         para mudar de forma; a 30 quadros ninguém distingue, e o custo
+         por segundo cai pela metade. O `t` continua vindo do relógio
+         real, então a animação mantém a mesma VELOCIDADE — só é
+         amostrada com menos frequência.
+
+       · SÓ ONDE ELE APARECE. Depois que as seções ficaram opacas, o
+         shader só é visto na capa e no "onde encontrar". Fora dessas
+         duas, desenhar é pintar atrás de uma parede. */
+    const PASSO = 1000 / 30;
+    let ultimo = 0;
+    let aparece = true;
+
     const quadro = (agora) => {
-      if (!vivo) return;
+      if (!vivo || !aparece) return;
       raf = requestAnimationFrame(quadro);
+      if (agora - ultimo < PASSO) return;
+      ultimo = agora;
       const t = ((agora - inicio) / 1000) * 0.76;
       gl.uniform4f(uScene, cv.width, cv.height, t, 4.0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     raf = requestAnimationFrame(quadro);
+
+    /* as seções que deixam o shader passar. Se um dia outra seção ficar
+       translúcida, o nome dela entra aqui — e o comentário do CSS de
+       `.dt` e `.ln` avisa disso. */
+    const janelas = ["#topo", "#onde"]
+      .map((sel) => document.querySelector(sel))
+      .filter(Boolean);
+
+    const olho = new IntersectionObserver(
+      (es) => {
+        const vis = es.some((e) => e.isIntersecting);
+        if (vis === aparece) return;
+        aparece = vis;
+        if (aparece && vivo) {
+          ultimo = 0;
+          cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(quadro);
+        } else {
+          cancelAnimationFrame(raf);
+        }
+      },
+      { rootMargin: "120px" },
+    );
+    janelas.forEach((el) => olho.observe(el));
 
     /* aba escondida não desenha: um shader de tela cheia rodando em
        segundo plano é bateria queimada sem ninguém olhando */
@@ -423,6 +472,7 @@ export default function Fundo() {
       vivo = false;
       cancelAnimationFrame(raf);
       ro.disconnect();
+      olho.disconnect();
       document.removeEventListener("visibilitychange", visibilidade);
       cv.removeEventListener("webglcontextlost", perdeu);
       gl.deleteBuffer(buf);
