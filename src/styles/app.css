@@ -223,32 +223,35 @@ ol {
   place-items: center;
   pointer-events: none;
 }
-/* A CORTINA É VERDE, e é a única tela verde inteira que a página tem
-   depois da seção da inversão.
-
-   A regra da identidade é que preto é superfície e verde é corte, e
-   pintar tela cheia de verde a quebra — mas aqui a quebra É o assunto:
-   a página começa invertida e as lâminas rasgam o verde para revelar o
-   preto por baixo. A inversão dura dois segundos e nunca mais volta, o
-   que é exatamente o peso que ela deve ter.
+/* A CORTINA É PRETA. A tela verde inteira chegou a ser testada e a
+   resposta foi não: a inversão de cor pertence a UMA seção da página, e
+   gastá-la na abertura tira o susto de lá. O verde entra aqui só no fio
+   de carga.
 
    Três lâminas em diagonal, com atrasos diferentes: não é fade, a marca
-   corta, e a cortina sai pelo mesmo verbo que a página inteira usa. */
+   corta, e a cortina sai pelo mesmo verbo que a página inteira usa.
+
+   AS LÂMINAS SE SOBREPÕEM em 2%, e não é detalhe: `clip-path` faz
+   antialias na borda, então dois polígonos vizinhos cobrem meio pixel
+   cada um na divisa e o resultado não é opaco. A página aparecia por
+   baixo como duas linhas diagonais finas. Sobrepostas, a divisa fica
+   coberta duas vezes, e como as três lâminas são da mesma cor a
+   sobreposição não se vê. */
 .ab-lamina {
   position: absolute;
   inset: 0;
-  background: var(--verde);
+  background: var(--preto);
   transition: translate 0.9s cubic-bezier(0.7, 0, 0.2, 1);
 }
 .ab-lamina[data-i="0"] {
-  clip-path: polygon(0 0, 38% 0, 26% 100%, 0 100%);
+  clip-path: polygon(0 0, 40% 0, 28% 100%, 0 100%);
 }
 .ab-lamina[data-i="1"] {
-  clip-path: polygon(38% 0, 72% 0, 60% 100%, 26% 100%);
+  clip-path: polygon(37% 0, 74% 0, 62% 100%, 25% 100%);
   transition-delay: 0.08s;
 }
 .ab-lamina[data-i="2"] {
-  clip-path: polygon(72% 0, 100% 0, 100% 100%, 60% 100%);
+  clip-path: polygon(71% 0, 100% 0, 100% 100%, 59% 100%);
   transition-delay: 0.16s;
 }
 .ab[data-saindo="1"] .ab-lamina[data-i="0"] {
@@ -272,16 +275,13 @@ ol {
 .ab[data-saindo="1"] .ab-meio {
   opacity: 0;
 }
-/* A GARRA EM PRETO SOBRE O VERDE, riscada por um clip-path que corre.
-
-   A arte oficial é clara (garra verde, palavra branca) e sobre verde ela
-   sumiria. `brightness(0)` achata o PNG inteiro para preto puro mantendo
-   o canal alfa: é a mesma silhueta, na tinta que o fundo pede — e não
-   depende de eu ter um segundo arquivo do logotipo em preto. */
+/* A GARRA OFICIAL, nas cores dela, riscada por um clip-path que corre.
+   Soletrar MONSTER em tipo genérico era o recurso de quem não tem
+   logotipo, e a fonte de lá nem era a mesma do rótulo da capa: a troca
+   aparecia no primeiro segundo. */
 .ab-garra {
-  width: min(62vw, 520px);
+  width: min(56vw, 460px);
   height: auto;
-  filter: brightness(0);
 }
 .ab-grito {
   margin-top: 0.4rem;
@@ -289,19 +289,18 @@ ol {
   font-size: 0.74rem;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  /* preto sobre verde, como todo o resto da inversão */
-  color: rgba(0, 0, 0, 0.72);
+  color: var(--acento);
 }
 .ab-barra {
   width: min(46vw, 260px);
   height: 2px;
   margin-top: 0.8rem;
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(255, 255, 255, 0.14);
 }
 .ab-barra i {
   display: block;
   height: 100%;
-  background: var(--preto);
+  background: var(--acento);
   transform-origin: left;
 }
 
