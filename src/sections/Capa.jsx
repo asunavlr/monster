@@ -133,7 +133,6 @@ export default function Capa() {
       style={{ '--acento': sabor.acento }}
     >
       <div className="cp-desfoque" aria-hidden="true" />
-      <div className="cp-palco" ref={palco} aria-hidden="true" />
 
       <div className="cp-topo vidro" data-z="0.55">
         <p className="rotulo cp-ap">
@@ -185,6 +184,16 @@ export default function Capa() {
           </a>
         </div>
       </div>
+
+      {/* O PALCO VEM DEPOIS DOS CARTÕES no documento — e é isso que o põe
+          por cima deles.
+
+          `z-index` sozinho não resolvia: um elemento com `backdrop-filter`
+          é composto numa camada própria e vence vizinhos na pintura,
+          mesmo com z-index menor. Tentei promover o canvas e não bastou.
+          Com o canvas DEPOIS na ordem do documento, ele ganha o desempate
+          sem depender de compositor. */}
+      <div className="cp-palco" ref={palco} aria-hidden="true" />
 
       <p className="cp-desce cp-ap" data-z="1" aria-hidden="true">
         <span />
