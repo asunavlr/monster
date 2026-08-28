@@ -92,7 +92,12 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
      fov e z=9 a cena tem ~8.6 de largura visível num 16:9, então 3.9
      deixa a vizinha entrando pela borda — perto o bastante para se ver
      que há mais, longe o bastante para não disputar com a escolhida. */
-  const PASSO = 3.9;
+  const estreito = () => window.innerWidth < 900;
+  /* PASSO e ESCALA encolhem em telefone: a lata do centro a 4.1 ocupa
+     85% da altura da cena, e sobre uma tela de 390px isso não deixa ar
+     nem para a sombra. O passo acompanha, senão as vizinhas somem de
+     vez e o carrossel parece ter um item só. */
+  const PASSO_BASE = 3.9;
   /* o recuo em Z por vaga de distância: é ele que faz a fileira ter
      profundidade em vez de ser uma régua */
   const FUNDO = 2.1;
@@ -208,13 +213,14 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
   let desloc = 0;
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
   let vivo = true;
+  let pausado = false;
   let raf = 0;
 
   const relogio = new THREE.Clock();
   const raio = new THREE.Raycaster();
 
   const loop = () => {
-    if (!vivo) return;
+    if (!vivo || pausado) return;
     raf = requestAnimationFrame(loop);
     const dt = Math.min(relogio.getDelta(), 0.05);
 
@@ -229,6 +235,7 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
       let d = (((k - desloc) % n) + n) % n;
       if (d > n / 2) d -= n;
       const ad = Math.abs(d);
+      const PASSO = PASSO_BASE * (estreito() ? 0.72 : 1);
       v.berco.position.set(
         d * PASSO + mouse.x * 0.4,
         mouse.y * -0.2,
@@ -264,7 +271,7 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
       const perto = Math.min(ad, 1);
       const longe = Math.max(0, Math.min(ad, 3) - 1);
       const e = 1 - perto * 0.29 - longe * 0.046;
-      v.berco.scale.setScalar(e);
+      v.berco.scale.setScalar(e * (estreito() ? 0.74 : 1));
     });
 
     camera.position.x += (mouse.x * 1.1 - camera.position.x) * 0.05;
@@ -272,6 +279,35 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
     renderer.render(cena, camera);
   };
   loop();
+
+  /* ---------- pausa fora da tela ----------
+
+     TRÊS CONTEXTOS WEBGL VIVOS AO MESMO TEMPO. O shader de fundo corre a
+     página inteira, o herói tem a lata e o catálogo tem a esteira. Num
+     telefone os três juntos derrubam a taxa de quadros da ROLAGEM, que é
+     o único movimento que a pessoa está fazendo naquele instante.
+
+     Uma cena que não está na tela não precisa de quadro nenhum. O
+     observador desliga o laço quando ela sai e religa quando volta,
+     zerando o relógio: sem isso o primeiro `delta` depois da pausa
+     valeria os segundos todos que ela ficou parada, e a cena daria um
+     salto no religar.
+
+     A margem generosa evita ligar e desligar na borda, que custaria mais
+     do que economiza. */
+  const olho = new IntersectionObserver(
+    (es) => {
+      const visivel = es.some((e) => e.isIntersecting);
+      if (visivel === !pausado) return;
+      pausado = !visivel;
+      if (!pausado && vivo) {
+        relogio.getDelta();
+        raf = requestAnimationFrame(loop);
+      }
+    },
+    { rootMargin: "220px" },
+  );
+  olho.observe(host);
 
   const ro = new ResizeObserver(() => {
     renderer.setSize(larg(), alt());
@@ -343,6 +379,7 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
     destruir() {
       vivo = false;
       cancelAnimationFrame(raf);
+      olho.disconnect();
       ro.disconnect();
       vagas.forEach(({ obj }) =>
         obj.traverse((n) => {

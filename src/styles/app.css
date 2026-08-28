@@ -732,7 +732,12 @@ ol {
      resto. O respiro de cima é o que abre espaço para ela. */
   .cp {
     grid-template-columns: minmax(0, 1fr);
-    padding-block: calc(var(--h-tarja) + 300px) clamp(36px, 6vh, 60px);
+    /* A FAIXA DE CIMA É A CASA DA LATA. Em coluna única a cena cobre a
+       seção inteira e a lata sobe para cá (o deslocamento vertical vive
+       em `cena.js`). A reserva é proporcional à tela e não os 300px
+       cravados de antes: num aparelho baixo, 300px comiam metade da
+       altura e o texto começava fora da dobra. */
+    padding-block: calc(var(--h-tarja) + 38vh) clamp(36px, 6vh, 60px);
   }
   .cp-h1 {
     font-size: clamp(2.1rem, 11vw, 3.4rem);
@@ -740,6 +745,18 @@ ol {
   .cp-acoes {
     width: 100%;
     display: grid;
+  }
+  /* o vidro encolhe a moldura: em 390px o respiro de mesa consumia mais
+     largura que o próprio texto */
+  .vidro {
+    padding: clamp(14px, 4vw, 20px) clamp(14px, 4.5vw, 22px);
+    border-radius: 14px;
+  }
+  .cp-ficha {
+    gap: 0.4rem 1.4rem;
+  }
+  .cp-sub {
+    font-size: 1rem;
   }
 }
 
@@ -813,21 +830,40 @@ ol {
   border-block: 1px solid rgba(0, 0, 0, 0.2);
 }
 
-/* a textura: faixas diagonais um tom abaixo do fundo. É a mesma
-   inclinação da galeria, então o bloco pertence à página em vez de ser
-   um retângulo de cor solto no meio dela. */
+/* A TEXTURA. Faixas diagonais um tom abaixo do fundo, na mesma
+   inclinação da galeria, para o bloco pertencer à página em vez de ser
+   um retângulo de cor solto no meio dela.
+
+   ELA TRAVAVA A SEÇÃO. Um `repeating-linear-gradient` em tela cheia,
+   deslocado a cada quadro pelo scrub, obriga o navegador a RASTERIZAR
+   de novo o gradiente inteiro em cada quadro: gradiente é pintura, não
+   composição, e o passo de 46px espalhava centenas de arestas em ângulo
+   por uma área maior que a tela.
+
+   A correção tem três partes:
+
+   · `background-size` fixo transforma o gradiente num LADRILHO pequeno,
+     rasterizado uma vez e repetido pelo compositor;
+   · `translateZ(0)` garante camada própria, para o deslocamento virar
+     transformação de camada e não repintura;
+   · `contain: paint` promete ao navegador que nada aqui pinta fora da
+     caixa, e ele para de recalcular a área afetada a cada quadro.
+*/
 .iv-agua {
   position: absolute;
   /* mais largo que a seção porque ele anda: sem a folga, o paralaxe
      descobriria a borda de um lado */
   inset: 0 -12%;
-  background: repeating-linear-gradient(
+  background-image: repeating-linear-gradient(
     -22deg,
     rgba(0, 0, 0, 0.05) 0 2px,
     transparent 2px 46px
   );
+  background-size: 220px 220px;
   pointer-events: none;
+  contain: paint;
   will-change: transform;
+  transform: translateZ(0);
 }
 
 .iv-topo {
@@ -1142,6 +1178,24 @@ ol {
 @media (max-width: 900px) {
   .ln-esteira {
     height: clamp(300px, 44vh, 400px);
+  }
+  /* AS SETAS DESCEM PARA AS QUINAS. Centradas na vertical elas caíam em
+     cima da lata, que em telefone ocupa quase toda a largura: o toque
+     que devia escolher o produto acabava trocando de produto. */
+  .ln-seta {
+    top: auto;
+    bottom: 0;
+    translate: 0 0;
+    width: 46px;
+  }
+  .ln-seta--esq {
+    left: 4px;
+  }
+  .ln-seta--dir {
+    right: 4px;
+  }
+  .ln-ficha h3 {
+    font-size: clamp(1.7rem, 8vw, 2.4rem);
   }
 }
 
@@ -1458,9 +1512,9 @@ ol {
     font-size: clamp(2.6rem, 15vw, 4.4rem);
   }
   .iv-agua {
-    /* faixas mais juntas: na largura de um telefone o espaçamento de mesa
-       cabe umas quatro vezes e a textura some */
-    background-size: 60% 100%;
+    /* ladrilho menor: na largura de um telefone o passo de mesa cabe
+       poucas vezes e a textura some */
+    background-size: 130px 130px;
   }
 
   /* A GALERIA fica mais alta e mais estreita: com menos colunas, cada
@@ -1493,6 +1547,15 @@ ol {
   .nv-menu {
     display: grid;
   }
+  /* o logotipo desce um pouco: a 44px o lockup ainda se lê, e o que
+     sobra de largura é o que impede a barra de ficar apertada entre a
+     marca e o botão */
+  .nv-marca img {
+    height: 40px;
+  }
+  .nv-in {
+    padding-block: 10px;
+  }
   .titulo {
     font-size: clamp(2.2rem, 12vw, 3.6rem);
   }
@@ -1509,6 +1572,17 @@ ol {
     width: 78%;
     bottom: -16%;
     opacity: 0.05;
+  }
+  .rp-logo {
+    height: 54px;
+  }
+  .rp-grito p {
+    font-size: clamp(2rem, 13vw, 3.2rem);
+  }
+  /* a garra da abertura cabe na largura, com margem: a 62vw ela
+     encostava nas bordas e o rasgo perdia o enquadramento */
+  .ab-garra {
+    width: 74vw;
   }
 }
 

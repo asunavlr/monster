@@ -301,11 +301,12 @@ export async function montarCena(
   const entrada = { z: -46, giro: -7.2, escala: 0.55 };
   let giro = 0;
   let vivo = true;
+  let pausado = false;
   let raf = 0;
   let rolagem = 0;
 
   const loop = () => {
-    if (!vivo) return;
+    if (!vivo || pausado) return;
     raf = requestAnimationFrame(loop);
 
     /* GIRO CONTÍNUO. A lata não balança mais: ela gira devagar, sem
@@ -337,12 +338,20 @@ export async function montarCena(
        Deslocando o objeto no MESMO sentido do cursor, e a câmera no
        contrário, os dois se somam: a lata acompanha o gesto e o fundo
        corre atrás dela. */
+    /* EM TELEFONE A COMPOSIÇÃO VIRA DE LADO PARA CIMA.
+
+       Em coluna única não existe metade direita, então o deslocamento
+       horizontal zera — mas isso sozinho põe a lata no meio da seção, em
+       cima do texto. Ela sobe para a faixa que a capa reserva no topo, e
+       encolhe: a mesma escala que impõe numa tela de 1440 ocupa mais de
+       três quartos da altura num telefone. */
+    const mob = estreito();
     grupo.position.set(
-      (estreito() ? 0 : DESVIO_X) + mouse.x * 0.55,
-      rolagem * 1.5 + mouse.y * -0.3,
+      (mob ? 0 : DESVIO_X) + mouse.x * 0.55,
+      (mob ? 1.45 : 0) + rolagem * 1.5 + mouse.y * -0.3,
       entrada.z,
     );
-    grupo.scale.setScalar(entrada.escala);
+    grupo.scale.setScalar(entrada.escala * (mob ? 0.68 : 1));
 
     /* a câmera também anda com o mouse: é o deslocamento dela que faz o
        campo de partículas ter paralaxe de verdade, cada plano em uma
@@ -367,6 +376,37 @@ export async function montarCena(
     renderer.render(cena, camera);
   };
   loop();
+
+  /* ---------- pausa fora da tela ----------
+
+     TRÊS CONTEXTOS WEBGL VIVOS AO MESMO TEMPO. O shader de fundo corre a
+     página inteira, o herói tem a lata e o catálogo tem a esteira. Num
+     telefone os três juntos derrubam a taxa de quadros da ROLAGEM, que é
+     o único movimento que a pessoa está fazendo naquele instante.
+
+     Uma cena que não está na tela não precisa de quadro nenhum. O
+     observador desliga o laço quando ela sai e religa quando volta,
+     zerando o relógio: sem isso o primeiro `delta` depois da pausa
+     valeria os segundos todos que ela ficou parada, e a cena daria um
+     salto no religar.
+
+     A margem generosa evita ligar e desligar na borda, que custaria mais
+     do que economiza. */
+  const olho = new IntersectionObserver(
+    (es) => {
+      const visivel = es.some((e) => e.isIntersecting);
+      if (visivel === !pausado) return;
+      pausado = !visivel;
+      /* sem zerar relógio aqui: esta cena avança por incremento fixo
+         por quadro, não por delta de tempo, então religar não dá salto.
+         (E `relogio`, neste módulo, é o intervalo da roda de sabores,
+         declarado mais abaixo — chamá-lo daqui seria erro de zona
+         morta.) */
+      if (!pausado && vivo) raf = requestAnimationFrame(loop);
+    },
+    { rootMargin: "220px" },
+  );
+  olho.observe(host);
 
   const redimensionar = () => {
     camera.aspect = larg() / alt();
@@ -473,6 +513,7 @@ export async function montarCena(
       vivo = false;
       clearInterval(relogio);
       cancelAnimationFrame(raf);
+      olho.disconnect();
       ro.disconnect();
       renderer.domElement.removeEventListener("webglcontextlost", perdeu);
       latas.forEach(({ obj }) =>
