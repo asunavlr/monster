@@ -918,8 +918,6 @@ ol {
   background-size: 220px 220px;
   pointer-events: none;
   contain: paint;
-  will-change: transform;
-  transform: translateZ(0);
 }
 
 .iv-topo {
@@ -929,9 +927,7 @@ ol {
 }
 
 .iv-titulo {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.28em;
+  display: block;
   font-family: var(--display);
   font-weight: 700;
   font-size: clamp(2.8rem, 12vw, 9rem);
@@ -939,31 +935,10 @@ ol {
   letter-spacing: 0.005em;
   text-transform: uppercase;
 }
-/* cada palavra é uma persiana: o `span` de dentro sobe de baixo e o
-   `overflow` de fora corta o começo do movimento */
-.iv-linha {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.06em;
-}
-/* A PROMOÇÃO VEM ANTES DO TWEEN, e é isso que tira o engasgo ao entrar
-   na seção.
-
-   Sem `will-change`, o navegador só descobre que precisa de uma camada
-   quando a animação começa: no primeiro quadro ele rasteriza de novo
-   quatro palavras em corpo de outdoor (até 9rem) e monta quatro camadas,
-   tudo dentro do orçamento de um quadro. O resultado é uma engasgada no
-   exato momento em que a seção aparece.
-
-   Declarando aqui, a camada existe desde a pintura inicial e o tween só
-   move uma textura pronta. São sete elementos ao todo — barato. */
-.iv-linha > span {
-  display: block;
-  will-change: transform;
-}
-.iv-bloco {
-  will-change: transform, opacity;
-}
+/* SEM PERSIANA, SEM PROMOÇÃO DE CAMADA. O título é um bloco de texto e
+   fica parado: era ele, em corpo de até 9rem, que fazia o navegador
+   montar quatro camadas gigantes no quadro em que a seção aparecia.
+   (O porquê inteiro está no comentário de Invertido.jsx.) */
 
 .iv-frase {
   max-width: 46ch;
