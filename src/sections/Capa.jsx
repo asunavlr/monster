@@ -132,14 +132,15 @@ export default function Capa() {
       data-pronto={pronto ? '1' : '0'}
       style={{ '--acento': sabor.acento }}
     >
+      <div className="cp-desfoque" aria-hidden="true" />
       <div className="cp-palco" ref={palco} aria-hidden="true" />
 
-      <div className="cp-topo vidro">
-        <p className="rotulo cp-ap" data-z="0.9">
+      <div className="cp-topo vidro" data-z="0.55">
+        <p className="rotulo cp-ap">
           {sabor.nome} · 473 ml
         </p>
 
-        <h1 className="titulo cp-h1" data-z="0.5">
+        <h1 className="titulo cp-h1">
           <span className="cp-l">
             <span>energia</span>
           </span>
@@ -148,13 +149,13 @@ export default function Capa() {
           </span>
         </h1>
 
-        <p className="cp-sub cp-ap" data-z="0.7">
+        <p className="cp-sub cp-ap">
           {sabor.perfil}
         </p>
       </div>
 
-      <div className="cp-pe vidro">
-        <dl className="cp-ficha cp-ap" data-z="0.85">
+      <div className="cp-pe vidro" data-z="0.8">
+        <dl className="cp-ficha cp-ap">
           <div>
             <dt>160 mg</dt>
             <dd>cafeína</dd>
@@ -169,7 +170,13 @@ export default function Capa() {
           </div>
         </dl>
 
-        <div className="cp-acoes cp-ap" data-z="0.95">
+        <ul className="cp-selos cp-ap">
+          {['taurina', 'ginseng', 'zero gordura', 'gelada é melhor'].map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+
+        <div className="cp-acoes cp-ap">
           <a className="btn" href="#onde">
             onde encontrar
           </a>

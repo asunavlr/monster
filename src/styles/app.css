@@ -527,6 +527,25 @@ ol {
    sustentam bloco sem competir com objeto.
 */
 
+/* O DESFOQUE DO FUNDO, só aqui.
+
+   O shader corre atrás da página inteira, mas no herói ele fica atrás de
+   texto grande e de um objeto nítido — e fundo nítido atrás de objeto
+   nítido achata a cena, porque tudo disputa o mesmo plano. Desfocado, ele
+   vira o que deve ser: distância.
+
+   `backdrop-filter` numa camada própria em vez de `filter` no canvas: o
+   canvas é fixo e compartilhado com o resto da página, e filtrá-lo
+   desfocaria o fundo das outras seções também. */
+.cp-desfoque {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  backdrop-filter: blur(26px) saturate(1.2) brightness(0.62);
+  -webkit-backdrop-filter: blur(26px) saturate(1.2) brightness(0.62);
+  pointer-events: none;
+}
+
 .cp-palco {
   position: absolute;
   inset: 0;
@@ -549,6 +568,9 @@ ol {
      faixa, e faixa não lê como vidro */
   width: max-content;
   max-width: min(100%, 62rem);
+  /* a PLACA é a camada que anda com o mouse, não cada texto dentro dela:
+     com cada filho andando por conta, o bloco se desmontava */
+  will-change: transform;
 }
 
 /* ---- o vidro ----
@@ -622,6 +644,27 @@ ol {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--tinta-tenue);
+}
+
+/* os selos: fatos curtos do rótulo, em pastilha. Eles preenchem o pé do
+   herói sem acrescentar discurso — cada um é uma palavra que a lata já
+   diz, e nenhum inventa alegação. */
+.cp-selos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+.cp-selos li {
+  padding: 0.36rem 0.85rem;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tinta-fraca);
 }
 
 .cp-acoes {

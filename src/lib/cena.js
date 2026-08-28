@@ -144,10 +144,9 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
     const caixa = new THREE.Box3().setFromObject(obj);
     const tam = caixa.getSize(new THREE.Vector3());
     const centro = caixa.getCenter(new THREE.Vector3());
-    /* menor: a 3.3 a lata ocupava a tela inteira e a manchete tinha de
-       ser escrita por cima dela. A 2.5 sobra ar em volta, e é o ar que
-       faz o objeto parecer suspenso em vez de espremido. */
-    const e = 2.5 / tam.y;
+    /* com o tipo acima e a ficha abaixo, a faixa do meio é toda da lata:
+       ela pode crescer sem invadir texto */
+    const e = 3.4 / tam.y;
     obj.scale.setScalar(e);
     obj.position.sub(centro.multiplyScalar(e));
     /* o objeto fica DIREITO aqui; quem inclina é o grupo, abaixo */
@@ -230,7 +229,18 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
        longo da lata. Ela roda em torno de si mesma sem sair da pose. */
     grupo.rotation.set(-0.08, 0, TOMBO);
     lataAtual().rotation.y = giro + entrada.giro;
-    grupo.position.set(DESVIO_X, rolagem * 1.5, entrada.z);
+    /* A LATA TAMBÉM ANDA. Só a câmera se movia, e o objeto no centro
+       ficava praticamente parado enquanto o fundo deslizava — o olho lê
+       isso como cenário solto atrás de um adesivo fixo.
+
+       Deslocando o objeto no MESMO sentido do cursor, e a câmera no
+       contrário, os dois se somam: a lata acompanha o gesto e o fundo
+       corre atrás dela. */
+    grupo.position.set(
+      DESVIO_X + mouse.x * 0.55,
+      rolagem * 1.5 + mouse.y * -0.3,
+      entrada.z
+    );
     grupo.scale.setScalar(entrada.escala);
 
     /* a câmera também anda com o mouse: é o deslocamento dela que faz o
