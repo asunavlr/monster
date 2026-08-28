@@ -1123,6 +1123,12 @@ ol {
   /* ROLAGEM NATIVA. Trackpad, gesto de toque e teclado saem de graça —
      simular isto com transform obrigaria a reimplementar os três. */
   overflow-x: auto;
+  /* CENTRA ENQUANTO CABE. Com dois produtos o trilho não transborda e,
+     alinhado à esquerda, sobraria meia faixa vazia à direita. O `safe`
+     é o que impede o efeito colateral clássico: quando a lista crescer e
+     passar a transbordar, `center` puro tornaria o primeiro item
+     inalcançável, porque ele sairia pelo lado negativo da rolagem. */
+  justify-content: safe center;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   background: var(--linha);
@@ -1133,7 +1139,7 @@ ol {
   display: none;
 }
 .ln-trilho > li {
-  flex: 0 0 clamp(160px, 22vw, 230px);
+  flex: 0 0 clamp(170px, 24vw, 260px);
   scroll-snap-align: center;
   display: flex;
 }

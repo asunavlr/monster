@@ -174,11 +174,14 @@ export const INVERTIDO = {
    A família como a loja apresenta: nome, cor da linha e o que ela é. As
    IMAGENS ESTÃO FALTANDO — temos duas latas em 3D e quatro fotos livres,
    nenhuma por sabor. Cada item traz `img: null`, e o cartão desenha uma
-   As FOTOS SÃO REAIS agora — as quatro latas em PNG com fundo
-   transparente. As silhuetas de marcador saíram junto.
+   DUAS ENTRADAS, PORQUE SÃO DOIS MODELOS. A vitrine é 3D: cada produto
+   aqui precisa de um GLB para girar no palco. Só existem dois — a preta
+   e a Ultra —, e apontar Dragon e Juice para a lata errada faria a peça
+   mentir sobre o catálogo.
 
-   O `destaque` existe porque catálogo sem hierarquia vira lista de
-   preço: a lata comum ocupa o dobro e abre a fila. */
+   Os PNG de Dragon Ice Tea e Juice Monster continuam em `public/produtos`
+   à espera dos modelos: quando chegarem, cada um volta como mais um
+   objeto aqui e o carrossel só passa a rolar. */
 export const LINHA = [
   {
     id: "energy",
@@ -187,14 +190,8 @@ export const LINHA = [
     cor: "#a6ff00",
     d: "a receita de 2002. taurina, ginseng, 160 mg de cafeína.",
     img: "/produtos/original.png",
-    /* TODAS APONTAM PARA A MESMA LATA POR ORA. Os modelos por sabor
-       ainda não chegaram, e a cena já sabe trocar entre eles: quando os
-       GLB reais entrarem, só este campo muda. */
     modelo: "/modelo/lata-preta.glb",
     acento: "#a6ff00",
-    /* o favorito da casa: ganha o dobro de espaço na grade e é o único
-       que abre a fila. Catálogo sem hierarquia é lista de preço. */
-    destaque: true,
   },
   {
     id: "ultra",
@@ -203,28 +200,8 @@ export const LINHA = [
     cor: "#e8eef2",
     d: "corpo leve, sem açúcar, mesma cafeína.",
     img: "/produtos/ultra.png",
-    modelo: "/modelo/lata-preta.glb",
+    modelo: "/modelo/lata-ultra.glb",
     acento: "#e8eef2",
-  },
-  {
-    id: "dragon",
-    nome: "Dragon Ice Tea",
-    sub: "lemon",
-    cor: "#d9e04c",
-    d: "chá gelado com limão e cafeína.",
-    img: "/produtos/dragon.png",
-    modelo: "/modelo/lata-preta.glb",
-    acento: "#d9e04c",
-  },
-  {
-    id: "juice",
-    nome: "Juice Monster",
-    sub: "pacific punch",
-    cor: "#ff7a5c",
-    d: "suco de fruta na mistura, à base de guaraná.",
-    img: "/produtos/juice.png",
-    modelo: "/modelo/lata-preta.glb",
-    acento: "#ff7a5c",
   },
 ];
 
