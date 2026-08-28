@@ -338,20 +338,26 @@ export async function montarCena(
        Deslocando o objeto no MESMO sentido do cursor, e a câmera no
        contrário, os dois se somam: a lata acompanha o gesto e o fundo
        corre atrás dela. */
-    /* EM TELEFONE A COMPOSIÇÃO VIRA DE LADO PARA CIMA.
+    /* EM TELEFONE QUEM RESOLVE É A CAIXA, NÃO ESTE CÓDIGO.
 
-       Em coluna única não existe metade direita, então o deslocamento
-       horizontal zera — mas isso sozinho põe a lata no meio da seção, em
-       cima do texto. Ela sobe para a faixa que a capa reserva no topo, e
-       encolhe: a mesma escala que impõe numa tela de 1440 ocupa mais de
-       três quartos da altura num telefone. */
-    const mob = estreito();
+       A tentativa anterior subia a lata e a encolhia por multiplicador
+       daqui. Não funciona, e o motivo é geométrico: o campo de visão é
+       VERTICAL, então a altura visível da cena é sempre a mesma (~4.8
+       unidades) qualquer que seja o formato da tela. Como o palco cobria
+       a seção inteira, e a seção em coluna única fica altíssima, 52% da
+       altura da cena viravam centenas de pixels e a lata estourava por
+       cima do texto.
+
+       A correção está no CSS: em telefone o palco deixa de cobrir a
+       seção e vira uma FAIXA no topo, do tamanho do respiro que a capa
+       reserva. A lata volta a caber por construção, e aqui basta zerar o
+       deslocamento lateral, que em coluna única não tem para onde ir. */
     grupo.position.set(
-      (mob ? 0 : DESVIO_X) + mouse.x * 0.55,
-      (mob ? 1.45 : 0) + rolagem * 1.5 + mouse.y * -0.3,
+      (estreito() ? 0 : DESVIO_X) + mouse.x * 0.55,
+      rolagem * 1.5 + mouse.y * -0.3,
       entrada.z,
     );
-    grupo.scale.setScalar(entrada.escala * (mob ? 0.68 : 1));
+    grupo.scale.setScalar(entrada.escala);
 
     /* a câmera também anda com o mouse: é o deslocamento dela que faz o
        campo de partículas ter paralaxe de verdade, cada plano em uma

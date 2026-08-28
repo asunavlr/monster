@@ -30,7 +30,11 @@ import { MARCA } from "../dados.js";
    animação falhe.
    ============================================================ */
 
-const DURACAO = 2.1;
+/* A CORTINA ENCURTOU. 2,1s era tempo de sobra para a animação, mas ela
+   não é a única espera: o modelo do herói ainda vem depois. Somadas, as
+   duas viravam uma abertura que parecia travada. 1,4s ainda dá para o
+   rasgo acontecer sem pressa. */
+const DURACAO = 1.4;
 
 export default function Abertura({ aoFechar }) {
   const root = useRef(null);

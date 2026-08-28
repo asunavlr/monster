@@ -363,9 +363,16 @@ export default function Fundo() {
     gl.uniform4f(uCursor, 0.0, 2.0, 0.65, 0.46);
 
     const redimensionar = () => {
-      /* devicePixelRatio limitado a 2: acima disso o custo por quadro
-         dobra e a diferença não aparece num fundo desfocado */
-      const dpr = Math.min(devicePixelRatio || 1, 2);
+      /* DENSIDADE MENOR EM TELA PEQUENA. O shader é um fragmento por
+         pixel, toda vez: o custo é a CONTA DE PIXELS, não a área em
+         centímetros. Num telefone com dpr 3, uma tela de 390 css-px
+         renderiza mais pixels do que muitos monitores.
+
+         E este fundo é uma mancha difusa e desfocada — não há detalhe
+         para perder. 1.25 num telefone e 1.75 no resto derrubam a conta
+         quase pela metade sem diferença visível. */
+      const teto = window.innerWidth < 900 ? 1.25 : 1.75;
+      const dpr = Math.min(devicePixelRatio || 1, teto);
       const w = Math.floor(cv.clientWidth * dpr);
       const h = Math.floor(cv.clientHeight * dpr);
       if (cv.width === w && cv.height === h) return;

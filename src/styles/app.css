@@ -59,6 +59,10 @@
   --pad: max(clamp(20px, 5.5vw, 90px), env(safe-area-inset-left));
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --h-tarja: 34px;
+  /* a faixa que a capa reserva para a lata em coluna única. Mora aqui
+     porque DUAS regras dependem dela: o respiro do topo da capa e a
+     altura do palco. */
+  --faixa-lata: 40vh;
 }
 
 *,
@@ -483,20 +487,44 @@ ol {
   cursor: pointer;
 }
 
+/* O MENU É UMA FOLHA DE TELA CHEIA.
+
+   Antes era um painel curto colado embaixo da barra, e ele se perdia:
+   fica sobre um fundo animado, sem borda de fora, no exato lugar onde a
+   pessoa acabou de tocar. Em tela cheia não há dúvida de que abriu.
+
+   `z-index` acima da tarja: a tarja é fixa e vinha por cima, cortando o
+   topo da folha. */
 .nv-folha {
+  position: fixed;
+  z-index: 95;
+  inset: calc(var(--h-tarja) + 64px) 0 0;
   display: grid;
+  align-content: start;
+  gap: 0;
   background: var(--preto);
-  border-bottom: 1px solid var(--linha);
+  border-top: 1px solid var(--linha);
   padding: 0.5rem var(--pad) calc(1rem + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .nv-folha a {
-  padding: 1rem 0;
+  padding: 1.1rem 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   font-family: var(--display);
   font-weight: 600;
   font-size: 1.6rem;
   text-transform: uppercase;
   letter-spacing: 0.01em;
+}
+.nv-folha-cta {
+  margin-top: 1.2rem;
+  padding: 1rem !important;
+  border: 0 !important;
+  background: var(--verde);
+  color: var(--preto) !important;
+  text-align: center;
+  border-radius: 2px;
 }
 
 @media (max-width: 1080px) {
@@ -572,8 +600,20 @@ ol {
   position: absolute;
   inset: 0;
   z-index: 0;
-  backdrop-filter: blur(26px) saturate(1.2) brightness(0.62);
-  -webkit-backdrop-filter: blur(26px) saturate(1.2) brightness(0.62);
+  /* AQUI O DESFOQUE FICA: é ele que põe o shader no fundo do plano
+     focal, e o herói é a única tela onde ele aparece de fato.
+
+     Mas o raio caiu de 26 para 14. O custo de um desfoque cresce com o
+     raio, e a diferença entre 26 e 14 sobre um fundo que já é uma mancha
+     difusa é quase invisível — enquanto o custo por quadro não é.
+
+     `saturate` e `brightness` saíram do filtro e viraram uma camada de
+     cor por cima: cada função no `backdrop-filter` é um passo a mais
+     sobre a área inteira, e escurecer com um véu custa uma pintura
+     chapada. */
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background: rgba(0, 0, 0, 0.38);
   pointer-events: none;
 }
 
@@ -737,7 +777,20 @@ ol {
        em `cena.js`). A reserva é proporcional à tela e não os 300px
        cravados de antes: num aparelho baixo, 300px comiam metade da
        altura e o texto começava fora da dobra. */
-    padding-block: calc(var(--h-tarja) + 38vh) clamp(36px, 6vh, 60px);
+    padding-block: calc(var(--h-tarja) + var(--faixa-lata))
+      clamp(36px, 6vh, 60px);
+  }
+  /* O PALCO VIRA UMA FAIXA. Em telas largas o canvas cobre a seção
+     inteira para a cena e o texto se cruzarem; em coluna única isso é
+     justamente o problema, porque a seção fica altíssima e a lata, que
+     ocupa uma fração da ALTURA DA CENA, vira centenas de pixels em cima
+     do texto.
+
+     Limitando o palco ao respiro do topo, a lata passa a caber por
+     construção: a mesma fração de uma caixa menor. */
+  .cp-palco {
+    inset: calc(var(--h-tarja) + 8px) 0 auto 0;
+    height: var(--faixa-lata);
   }
   .cp-h1 {
     font-size: clamp(2.1rem, 11vw, 3.4rem);
@@ -941,10 +994,17 @@ ol {
 
 .dt {
   padding: clamp(70px, 12vh, 140px) var(--pad);
-  /* quase opaco, não opaco: deixa o shader passar por baixo sem tirar
-     contraste da ficha */
-  background: rgba(8, 8, 8, 0.86);
-  backdrop-filter: blur(8px);
+  /* SEÇÃO INTEIRA COM `backdrop-filter` É O QUE MAIS CUSTA NESTA PÁGINA.
+
+     O fundo é um shader animado: ele muda TODO quadro. Um desfoque de
+     pano de fundo sobre uma área do tamanho da tela precisa então ser
+     recalculado todo quadro, durante a rolagem, que é justamente quando
+     não sobra orçamento.
+
+     E o desfoque nem aparecia: sobre um fundo a 86% de opacidade, o que
+     passa é 14% de uma imagem já desfocada. O ganho visual era nulo e o
+     custo era por quadro. Fica só a cor, agora opaca. */
+  background: #080808;
   border-block: 1px solid var(--linha);
 }
 .dt-topo {
@@ -1004,8 +1064,9 @@ ol {
 
 .ln {
   padding: clamp(70px, 12vh, 140px) var(--pad);
-  background: rgba(5, 5, 5, 0.9);
-  backdrop-filter: blur(8px);
+  /* opaca pelo mesmo motivo da seção acima: desfoque de tela cheia por
+     quadro, para 10% de fundo aparecendo */
+  background: #050505;
   border-block: 1px solid var(--linha);
   transition: --c 0.9s var(--ease);
 }
@@ -1096,8 +1157,9 @@ ol {
   aspect-ratio: 1;
   border: 1px solid var(--linha);
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.42);
-  backdrop-filter: blur(12px);
+  /* sem desfoque: o círculo tem 46px e fica sobre o canvas, que já é
+     escuro — o vidro aqui era custo por quadro para ninguém ver */
+  background: rgba(0, 0, 0, 0.62);
   color: var(--tinta-fraca);
   cursor: pointer;
   transition:

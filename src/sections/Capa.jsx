@@ -67,7 +67,7 @@ export default function Capa() {
       if (prefersReduced()) return;
 
       gsap
-        .timeline({ delay: 2.1 })
+        .timeline({ delay: 1.5 })
         .from(".cp-l span", {
           yPercent: 112,
           duration: 1,

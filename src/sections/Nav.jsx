@@ -47,7 +47,7 @@ export default function Nav() {
         y: -18,
         autoAlpha: 0,
         duration: 0.7,
-        delay: 2.4,
+        delay: 1.7,
       });
 
       if (!trilho.current || !pastilha.current) return;
@@ -161,16 +161,25 @@ export default function Nav() {
           <motion.nav
             className="nv-folha"
             aria-label="Menu"
-            initial={{ opacity: 0, y: -10 }}
+            initial={{ opacity: 0, y: -14 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
+            exit={{ opacity: 0, y: -14 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
           >
             {MENU.map(([id, rot]) => (
-              <a key={id} href={`#${id}`}>
+              <a key={id} href={`#${id}`} onClick={() => setMenu(false)}>
                 {rot}
               </a>
             ))}
+            {/* a ação principal some da barra em telefone; sem ela aqui,
+                o menu lista tudo menos o que a página quer que aconteça */}
+            <a
+              className="nv-folha-cta"
+              href="#onde"
+              onClick={() => setMenu(false)}
+            >
+              onde encontrar
+            </a>
           </motion.nav>
         )}
       </AnimatePresence>
