@@ -157,7 +157,10 @@ ol {
   color: var(--acento);
 }
 .destaque {
-  color: var(--acento);
+  /* verde da MARCA, não o acento do sabor. O acento muda com a lata — na
+     Black ele é cinza —, e a manchete não pode perder a cor da marca
+     porque o sabor mudou. */
+  color: var(--verde);
 }
 
 .btn {
@@ -167,8 +170,10 @@ ol {
   gap: 0.6rem;
   min-height: 52px;
   padding: 0 1.8rem;
-  border: 1px solid var(--acento);
-  background: var(--acento);
+  /* verde da MARCA. O acento muda com o sabor — na Black ele é cinza —, e
+     um botão cinza deixa de ser o destino óbvio da página. */
+  border: 1px solid var(--verde);
+  background: var(--verde);
   color: #000;
   font-family: var(--mono);
   font-size: 0.82rem;
@@ -179,7 +184,7 @@ ol {
 }
 .btn:hover {
   background: transparent;
-  color: var(--acento);
+  color: var(--verde);
 }
 .btn.vazio {
   background: transparent;
@@ -187,8 +192,8 @@ ol {
   border-color: var(--linha);
 }
 .btn.vazio:hover {
-  border-color: var(--acento);
-  color: var(--acento);
+  border-color: var(--verde);
+  color: var(--verde);
 }
 
 /* ---------- 01 · abertura ---------- */
@@ -321,15 +326,28 @@ ol {
   }
 }
 
-/* ---------- barra ---------- */
+/* ---------- barra ----------
+
+   Ela estava errada em três coisas ao mesmo tempo, e cada uma sozinha já
+   a deixava ruim:
+
+   · o logotipo em 26px, largo e cheio de detalhe, virava um borrão —
+     essa arte só se lê a partir de uns 40px de altura;
+   · os links flutuavam sem trilho, e a pastilha que desliza atrás deles
+     não tinha onde se apoiar visualmente;
+   · não havia CTA, então a barra não levava a lugar nenhum.
+
+   O desenho é o de vitrine: logotipo à esquerda, navegação centrada num
+   trilho próprio, ação à direita.
+*/
 
 .nv {
   position: fixed;
   z-index: 88;
   inset: var(--h-tarja) 0 auto;
-  border-bottom: 1px solid transparent;
   transition: translate 0.45s var(--ease), background 0.35s var(--ease),
     border-color 0.35s var(--ease);
+  border-bottom: 1px solid transparent;
 }
 .nv[data-oculta='1'] {
   translate: 0 -160%;
@@ -337,69 +355,100 @@ ol {
 .nv[data-fundo='1'] {
   /* vidro fosco em vez de preto sólido: sob a barra passa a cena, e é o
      desfoque que mantém o link legível sem apagar o que está atrás */
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: saturate(1.8) blur(20px);
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: saturate(1.8) blur(22px);
   border-bottom-color: rgba(255, 255, 255, 0.08);
 }
 .nv-in {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  gap: 1.2rem;
+  gap: 1rem;
   max-width: 1440px;
   margin-inline: auto;
-  padding: 0.9rem var(--pad);
+  padding: 0.85rem var(--pad);
 }
-/* altura fixa, largura automática — nunca o contrário: o logotipo é
-   largo (802×363), e `width: 100%` faria dele um bloco de tela inteira */
+.nv-marca {
+  justify-self: start;
+}
+/* altura fixa, largura automática — nunca o contrário: a arte é 802×363,
+   e `width: 100%` faria dela um bloco de tela inteira */
 .nv-marca img {
   display: block;
   width: auto;
-  height: 26px;
+  height: 42px;
 }
-/* o trilho é a régua da pastilha: ela mede a posição dos links em
-   relação a ele */
+
+/* o trilho é a régua da pastilha e o fundo que dá corpo à navegação */
 .nv-trilho {
   position: relative;
+  justify-self: center;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
 }
 .nv-links {
   position: relative;
   z-index: 1;
   display: flex;
   font-family: var(--sans);
-  font-size: 0.94rem;
+  font-size: 0.95rem;
   font-weight: 500;
-  letter-spacing: 0.01em;
 }
 .nv-links a {
-  padding: 0.5rem 1.05rem;
-  color: rgba(255, 255, 255, 0.82);
+  padding: 0.55rem 1.1rem;
+  border-radius: var(--r-pill);
+  color: rgba(255, 255, 255, 0.78);
   transition: color 0.2s var(--ease);
+  white-space: nowrap;
 }
 .nv-links a:hover {
-  color: #fff;
+  color: #000;
 }
-/* A pastilha: um elemento que VIAJA entre os links. Um fundo por item
-   que acende e apaga daria um corte seco entre dois estados; o elemento
-   que percorre o caminho é o que o olho lê como deslize. */
+/* A pastilha VIAJA entre os links: um elemento só, movido com quickTo.
+   Um fundo por item que acende e apaga daria um corte seco entre dois
+   estados; o elemento que percorre o caminho é o que lê como deslize. */
 .nv-pastilha {
   position: absolute;
-  top: 50%;
+  top: 4px;
   left: 0;
-  height: 34px;
-  margin-top: -17px;
+  height: calc(100% - 8px);
   border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--verde);
   visibility: hidden;
   opacity: 0;
   will-change: transform, width;
 }
+
+.nv-cta {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 1.3rem;
+  border-radius: var(--r-pill);
+  background: var(--verde);
+  color: #000;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: filter 0.2s var(--ease);
+}
+.nv-cta:hover {
+  filter: brightness(1.12);
+}
+
 .nv-menu {
   display: none;
   place-items: center;
+  justify-self: end;
   width: 44px;
   height: 44px;
-  border: 1px solid var(--linha);
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 .nv-folha {
   display: grid;
@@ -411,9 +460,157 @@ ol {
   padding: 1rem 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   font-family: var(--display);
-  font-size: 1.7rem;
+  font-weight: 600;
+  font-size: 1.6rem;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
+}
+
+@media (max-width: 1080px) {
+  /* abaixo disto o trilho central espreme o logotipo; a navegação vai
+     para o menu e a barra fica com marca e ação */
+  .nv-trilho {
+    display: none;
+  }
+  .nv-in {
+    grid-template-columns: 1fr auto;
+  }
+  .nv-menu {
+    display: grid;
+  }
+  .nv-cta {
+    display: none;
+  }
+}
+
+/* ---------- 02 · capa ----------
+
+   Coluna única, centrada, com a lata no meio. Ela girava deslocada à
+   direita e o texto vivia à esquerda; com o objeto centrado, texto ao
+   lado sobraria de um lado só e a composição ficaria torta.
+
+   O tipo fica ACIMA e a ficha ABAIXO — nada por cima da lata, que é
+   onde o branco sobre preto some.
+*/
+
+.cp {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  align-items: center;
+  min-height: 100svh;
+  padding: calc(var(--h-tarja) + 92px) var(--pad) clamp(40px, 7vh, 72px);
+  overflow: hidden;
+  isolation: isolate;
+  text-align: center;
+}
+
+/* SEM camada de foto no herói.
+
+   As fotos desfocadas resolveram o plano focal, mas somadas ao shader
+   viraram dois fundos animados disputando a mesma tela — e o do shader é
+   o que combina com a página inteira. Aqui a profundidade vem da névoa
+   da cena 3D e do campo de partículas, que já respondem à câmera.
+
+   As fotos seguem em `public/fotos` para as seções de conteúdo, onde
+   sustentam bloco sem competir com objeto.
+*/
+
+.cp-palco {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.cp-palco canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.cp-topo,
+.cp-pe {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+}
+.cp-h1 {
+  display: grid;
+  font-size: clamp(2.4rem, 7.5vw, 6.4rem);
+  line-height: 0.9;
+  will-change: transform;
+  text-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+}
+.cp-l {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.08em;
+}
+.cp-l > span {
+  display: block;
+}
+.cp-sub {
+  max-width: 40ch;
+  font-size: 1.04rem;
+  color: var(--tinta-fraca);
+  will-change: transform;
+}
+
+.cp-ficha {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem clamp(20px, 4vw, 52px);
+  will-change: transform;
+}
+.cp-ficha div {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+}
+.cp-ficha dt {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1.2rem, 2vw, 1.7rem);
+  color: var(--verde);
+}
+.cp-ficha dd {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+}
+
+.cp-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  will-change: transform;
+}
+
+/* marcador da entrada escalonada; sem estilo próprio para não competir
+   com o layout de cada elemento */
+.cp-ap {
+  position: relative;
+}
+
+@media (max-width: 900px) {
+  .cp {
+    padding-block: calc(var(--h-tarja) + 76px) clamp(36px, 6vh, 60px);
+  }
+  .cp-h1 {
+    font-size: clamp(2.1rem, 11vw, 3.4rem);
+  }
+  .cp-acoes {
+    width: 100%;
+    display: grid;
+  }
 }
 
 /* ---------- 03 · manifesto (direção D) ----------
@@ -896,54 +1093,15 @@ ol {
 
    Bokeh de verdade tem forma, cor e grão — desenhar isso com partículas
    custa caro e nunca convence, que foi o problema da versão anterior. */
-.cp-fotos {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-}
-.cp-foto {
-  position: absolute;
-  inset: -8%;
-  will-change: transform;
-}
-.cp-foto img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 /* o fundo: muito desfocado, muito escuro — é atmosfera, não imagem */
-.cp-foto--fundo img {
-  filter: blur(26px) brightness(0.45) saturate(1.1);
-  transform: scale(1.16);
-}
 /* a capa cobre o shader: ela já tem plano focal próprio, e dois fundos
    animados na mesma tela brigam pelo mesmo olho */
-.cp-fotos::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.55);
-}
 /* o gelo: menos desfocado e mascarado só na base, onde ele encosta na
    lata. Sem a máscara, a foto inteira apareceria e viraria uma segunda
    cena competindo com a primeira. */
-.cp-foto--gelo {
-  inset: auto -8% -14%;
-  height: 62%;
-}
-.cp-foto--gelo img {
-  filter: blur(9px) brightness(0.7);
-  transform: scale(1.06);
-}
-.cp-foto--gelo {
-  -webkit-mask-image: linear-gradient(to top, #000 30%, transparent);
-  mask-image: linear-gradient(to top, #000 30%, transparent);
-}
-
-/* o palco cobre a seção inteira, mas a lata é enquadrada à direita pela
-   própria câmera — assim o campo de partículas atravessa o texto também,
-   e a cena é uma só em vez de um retângulo colado ao lado */
+/* o palco cobre a seção inteira: a lata fica no centro e o campo de
+   partículas atravessa o texto, então a cena é uma só em vez de um
+   retângulo colado ao lado */
 .cp-palco {
   position: absolute;
   inset: 0;
@@ -955,14 +1113,6 @@ ol {
   height: 100% !important;
 }
 
-.cp-texto {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  justify-items: start;
-  gap: 1.15rem;
-  max-width: 34rem;
-}
 .cp-h1 {
   display: grid;
   font-size: clamp(2.6rem, 7vw, 6rem);

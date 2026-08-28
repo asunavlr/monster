@@ -112,6 +112,10 @@ export default function Nav() {
           </nav>
         </div>
 
+        <a className="nv-cta" href="#onde">
+          onde encontrar
+        </a>
+
         <button
           type="button"
           className="nv-menu"

@@ -60,10 +60,11 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
   camera.position.set(0, 0.25, 9);
   camera.lookAt(0, 0, 0);
 
-  /* A lata vive à DIREITA do quadro. Deslocar o grupo em vez de mover a
-     câmera mantém o campo de partículas centrado — ele precisa cobrir a
-     seção inteira, inclusive a metade do texto. */
-  const DESVIO_X = 2.1;
+  /* A lata fica CENTRADA. Ela chegou a viver deslocada à direita, e o
+     deslocamento era a causa do movimento errado: o grupo era transladado
+     e DEPOIS rotacionado, então a rotação acontecia em torno da origem da
+     cena e não do objeto — a lata orbitava em vez de girar. */
+  const DESVIO_X = 0;
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   cena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -129,6 +130,10 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
   const grupo = new THREE.Group();
   cena.add(grupo);
 
+  /* A DIAGONAL. 24° é o ângulo em que a lata deixa de estar de pé e passa
+     a estar caindo — abaixo disso ela lê como "torta". */
+  const TOMBO = -0.42;
+
   const carregador = new GLTFLoader();
   const carregar = (url) =>
     new Promise((ok) => carregador.load(url, (g) => ok(g.scene), undefined, () => ok(null)));
@@ -145,6 +150,9 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
     const e = 2.5 / tam.y;
     obj.scale.setScalar(e);
     obj.position.sub(centro.multiplyScalar(e));
+    /* a pose diagonal vive AQUI, no objeto: o grupo que gira fica livre
+       para rodar só em Y, e a inclinação não vira parte do movimento */
+    obj.rotation.set(-0.1, 0, TOMBO);
 
     obj.traverse((n) => {
       if (!n.isMesh) return;
@@ -190,10 +198,6 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
 
   /* ---------- estado do movimento ---------- */
 
-  /* A DIAGONAL. Era -0.2 rad (11°), que de longe lê como lata torta, não
-     como lata em diagonal. -0.42 (24°) é o ângulo em que ela deixa de
-     estar de pé e passa a estar caindo — que é a pose que a marca usa. */
-  const TOMBO = -0.42;
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
   const entrada = { z: -46, giro: -7.2, escala: 0.55 };
   let giro = 0;
@@ -213,9 +217,16 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
     mouse.x += (mouse.tx - mouse.x) * 0.055;
     mouse.y += (mouse.ty - mouse.y) * 0.055;
 
-    /* o tombo entra também no eixo X: inclinada só no Z ela parece um
-       adesivo girado; nos dois eixos, ela tem eixo próprio no espaço */
-    grupo.rotation.set(-0.12 + mouse.y * -0.28, giro + entrada.giro + mouse.x * -0.5, TOMBO);
+    /* GIRO NO PRÓPRIO EIXO, e só nele.
+
+       A lata roda em Y — o eixo dela — e mais nada se mexe: X e Z ficam
+       fixos. Antes o mouse somava rotação nos três eixos e o resultado
+       era um cambalhota, não um giro.
+
+       A inclinação diagonal continua, mas mora no OBJETO (aplicada uma
+       vez, na preparação) e não no grupo que gira. Assim ela é a pose da
+       lata, não uma volta a mais no movimento. */
+    grupo.rotation.set(0, giro + entrada.giro, 0);
     grupo.position.set(DESVIO_X, rolagem * 1.5, entrada.z);
     grupo.scale.setScalar(entrada.escala);
 
@@ -224,10 +235,12 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
        velocidade */
     /* a câmera anda MAIS: é o deslocamento dela que produz o paralaxe do
        campo inteiro, e com 1.1 ele passava despercebido */
-    camera.position.x += (mouse.x * 2.4 - camera.position.x) * 0.04;
-    camera.position.y += (0.25 + mouse.y * -1.4 - camera.position.y) * 0.04;
+    /* o mouse move a CÂMERA, não o objeto: é o que produz paralaxe do
+       campo inteiro sem interferir no giro da lata */
+    camera.position.x += (mouse.x * 1.8 - camera.position.x) * 0.04;
+    camera.position.y += (0.25 + mouse.y * -1.0 - camera.position.y) * 0.04;
     camera.position.z = 9 + rolagem * 2.4;
-    camera.lookAt(DESVIO_X * 0.45, rolagem * 0.6, 0);
+    camera.lookAt(0, rolagem * 0.6, 0);
 
     /* as partículas sobem e reaparecem embaixo */
     const p = geoPo.attributes.position.array;

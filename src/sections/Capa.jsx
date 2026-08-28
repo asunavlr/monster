@@ -18,10 +18,9 @@ import { SABORES } from '../dados.js';
    o trabalho de um herói de produto: o nome, o número que importa e a
    ocasião. O resto da página tem espaço para o discurso.
 
-   COMPOSIÇÃO: a manchete saiu de cima da lata e foi para a coluna
-   esquerda. Texto centralizado sobre o objeto disputava com ele e
-   perdia — sobre uma lata preta, tipo branco fica ilegível justo no
-   meio, que é onde a lata é mais escura.
+   COMPOSIÇÃO: coluna única, com o tipo ACIMA da lata e a ficha ABAIXO.
+   Nada por cima do objeto — sobre uma lata preta, tipo branco some justo
+   no meio, que é onde ela é mais escura.
    ============================================================ */
 
 export default function Capa() {
@@ -128,28 +127,9 @@ export default function Capa() {
       data-pronto={pronto ? '1' : '0'}
       style={{ '--acento': sabor.acento }}
     >
-      {/* PROFUNDIDADE FOTOGRÁFICA.
-
-          Duas camadas de foto real atrás da lata 3D: a de trás bem
-          desfocada e escura, a da frente com o gelo, quase sem foco. As
-          duas andam com o mouse em velocidades diferentes.
-
-          É isto que o campo de partículas não conseguia dar. Bokeh de
-          verdade tem forma, cor e grão — desenhar isso com pontos custa
-          caro e nunca convence. Com a foto no fundo e o objeto nítido na
-          frente, a cena ganha o plano focal que faltava. */}
-      <div className="cp-fotos" aria-hidden="true">
-        <div className="cp-foto cp-foto--fundo" data-z="0.1">
-          <img src="/fotos/8130174.jpg" alt="" loading="eager" />
-        </div>
-        <div className="cp-foto cp-foto--gelo" data-z="0.3">
-          <img src="/fotos/8155195.jpg" alt="" loading="lazy" />
-        </div>
-      </div>
-
       <div className="cp-palco" ref={palco} aria-hidden="true" />
 
-      <div className="cp-texto">
+      <div className="cp-topo">
         <p className="rotulo cp-ap" data-z="0.9">
           {sabor.nome} · 473 ml
         </p>
@@ -166,7 +146,9 @@ export default function Capa() {
         <p className="cp-sub cp-ap" data-z="0.7">
           {sabor.perfil}
         </p>
+      </div>
 
+      <div className="cp-pe">
         <dl className="cp-ficha cp-ap" data-z="0.85">
           <div>
             <dt>160 mg</dt>
