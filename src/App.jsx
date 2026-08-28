@@ -1,16 +1,16 @@
-import { useCallback, useRef, useState } from 'react';
-import { useLenis } from './lib/anim.js';
-import Fundo from './components/Fundo.jsx';
-import Abertura from './sections/Abertura.jsx';
-import Tarja from './sections/Tarja.jsx';
-import Nav from './sections/Nav.jsx';
-import Capa from './sections/Capa.jsx';
-import Corte from './sections/Corte.jsx';
-import Sabores from './sections/Sabores.jsx';
-import Dentro from './sections/Dentro.jsx';
-import Mundo from './sections/Mundo.jsx';
-import Onde from './sections/Onde.jsx';
-import Rodape from './sections/Rodape.jsx';
+import { useCallback, useRef, useState } from "react";
+import { useLenis } from "./lib/anim.js";
+import Fundo from "./components/Fundo.jsx";
+import Abertura from "./sections/Abertura.jsx";
+import Tarja from "./sections/Tarja.jsx";
+import Nav from "./sections/Nav.jsx";
+import Capa from "./sections/Capa.jsx";
+import Invertido from "./sections/Invertido.jsx";
+import Linha from "./sections/Linha.jsx";
+import Dentro from "./sections/Dentro.jsx";
+import Galeria from "./sections/Galeria.jsx";
+import Onde from "./sections/Onde.jsx";
+import Rodape from "./sections/Rodape.jsx";
 
 export default function App() {
   const root = useRef(null);
@@ -20,7 +20,7 @@ export default function App() {
   const fechar = useCallback(() => setAberto(true), []);
 
   return (
-    <div ref={root} data-pronto={aberto ? '1' : '0'}>
+    <div ref={root} data-pronto={aberto ? "1" : "0"}>
       <Fundo />
 
       <Abertura aoFechar={fechar} />
@@ -34,10 +34,10 @@ export default function App() {
 
       <main id="main">
         <Capa />
-        <Corte />
-        <Sabores />
+        <Invertido />
+        <Linha />
         <Dentro />
-        <Mundo />
+        <Galeria />
         <Onde />
       </main>
 

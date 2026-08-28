@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from "react";
 
 /* ============================================================
    O fundo animado — shader "Silk" (21st.dev Shader Builder).
@@ -298,7 +298,11 @@ export default function Fundo() {
     const cv = canvas.current;
     if (!cv) return;
 
-    const gl = cv.getContext('webgl', { antialias: false, alpha: false, depth: false });
+    const gl = cv.getContext("webgl", {
+      antialias: false,
+      alpha: false,
+      depth: false,
+    });
     if (!gl) return;
 
     const compilar = (tipo, fonte) => {
@@ -328,20 +332,24 @@ export default function Fundo() {
        vezes. Um só, maior que a tela, cobre tudo sem emenda. */
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, 'a_pos');
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 3, -1, -1, 3]),
+      gl.STATIC_DRAW,
+    );
+    const loc = gl.getAttribLocation(prog, "a_pos");
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
     const u = (n) => gl.getUniformLocation(prog, n);
-    const uCores = u('u_colors[0]');
-    const uScene = u('u_scene');
-    const uShape = u('u_shape');
-    const uSurface = u('u_surface');
-    const uFinish = u('u_finish');
-    const uTransform = u('u_transform');
-    const uSpace = u('u_space');
-    const uCursor = u('u_cursor');
+    const uCores = u("u_colors[0]");
+    const uScene = u("u_scene");
+    const uShape = u("u_shape");
+    const uSurface = u("u_surface");
+    const uFinish = u("u_finish");
+    const uTransform = u("u_transform");
+    const uSpace = u("u_space");
+    const uCursor = u("u_cursor");
 
     const plano = new Float32Array(8 * 3);
     CORES.forEach((c, i) => plano.set(c, i * 3));
@@ -395,21 +403,21 @@ export default function Fundo() {
         raf = requestAnimationFrame(quadro);
       }
     };
-    document.addEventListener('visibilitychange', visibilidade);
+    document.addEventListener("visibilitychange", visibilidade);
 
     const perdeu = (e) => {
       e.preventDefault();
       vivo = false;
       cancelAnimationFrame(raf);
     };
-    cv.addEventListener('webglcontextlost', perdeu);
+    cv.addEventListener("webglcontextlost", perdeu);
 
     return () => {
       vivo = false;
       cancelAnimationFrame(raf);
       ro.disconnect();
-      document.removeEventListener('visibilitychange', visibilidade);
-      cv.removeEventListener('webglcontextlost', perdeu);
+      document.removeEventListener("visibilitychange", visibilidade);
+      cv.removeEventListener("webglcontextlost", perdeu);
       gl.deleteBuffer(buf);
       gl.deleteProgram(prog);
       gl.deleteShader(vs);

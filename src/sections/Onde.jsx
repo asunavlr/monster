@@ -1,4 +1,4 @@
-import { ONDE } from '../dados.js';
+import { ONDE } from "../dados.js";
 
 /* ============================================================
    07 · ONDE ENCONTRAR

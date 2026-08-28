@@ -9,13 +9,13 @@
    Todo o resto deriva dele.
    ============================================================ */
 
-@import 'tailwindcss';
+@import "tailwindcss";
 
 @theme {
   --color-preto: #000000;
   --color-verde: #a6ff00;
-  --font-sans: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-sans: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 :root {
@@ -34,9 +34,9 @@
   --tinta-tenue: rgba(255, 255, 255, 0.46);
   --linha: rgba(255, 255, 255, 0.14);
 
-  --display: 'Oswald', 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
-  --sans: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --display: "Oswald", "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+  --sans: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
 
   --r: 4px;
   --r-pill: 100px;
@@ -180,7 +180,9 @@ ol {
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  transition: background 0.25s var(--ease), color 0.25s var(--ease);
+  transition:
+    background 0.25s var(--ease),
+    color 0.25s var(--ease);
 }
 .btn:hover {
   background: transparent;
@@ -215,24 +217,24 @@ ol {
   background: var(--preto);
   transition: translate 0.9s cubic-bezier(0.7, 0, 0.2, 1);
 }
-.ab-lamina[data-i='0'] {
+.ab-lamina[data-i="0"] {
   clip-path: polygon(0 0, 38% 0, 26% 100%, 0 100%);
 }
-.ab-lamina[data-i='1'] {
+.ab-lamina[data-i="1"] {
   clip-path: polygon(38% 0, 72% 0, 60% 100%, 26% 100%);
   transition-delay: 0.08s;
 }
-.ab-lamina[data-i='2'] {
+.ab-lamina[data-i="2"] {
   clip-path: polygon(72% 0, 100% 0, 100% 100%, 60% 100%);
   transition-delay: 0.16s;
 }
-.ab[data-saindo='1'] .ab-lamina[data-i='0'] {
+.ab[data-saindo="1"] .ab-lamina[data-i="0"] {
   translate: -110% 0;
 }
-.ab[data-saindo='1'] .ab-lamina[data-i='1'] {
+.ab[data-saindo="1"] .ab-lamina[data-i="1"] {
   translate: 0 -110%;
 }
-.ab[data-saindo='1'] .ab-lamina[data-i='2'] {
+.ab[data-saindo="1"] .ab-lamina[data-i="2"] {
   translate: 110% 0;
 }
 
@@ -244,7 +246,7 @@ ol {
   gap: 0.6rem;
   transition: opacity 0.3s var(--ease);
 }
-.ab[data-saindo='1'] .ab-meio {
+.ab[data-saindo="1"] .ab-meio {
   opacity: 0;
 }
 .ab-marca {
@@ -280,7 +282,6 @@ ol {
   background: var(--acento);
   transform-origin: left;
 }
-
 
 /* ---------- tarja ---------- */
 
@@ -348,14 +349,16 @@ ol {
   position: fixed;
   z-index: 88;
   inset: var(--h-tarja) 0 auto;
-  transition: translate 0.45s var(--ease), background 0.35s var(--ease),
+  transition:
+    translate 0.45s var(--ease),
+    background 0.35s var(--ease),
     border-color 0.35s var(--ease);
   border-bottom: 1px solid transparent;
 }
-.nv[data-oculta='1'] {
+.nv[data-oculta="1"] {
   translate: 0 -160%;
 }
-.nv[data-fundo='1'] {
+.nv[data-fundo="1"] {
   /* vidro fosco em vez de preto sólido: sob a barra passa a cena, e é o
      desfoque que mantém o link legível sem apagar o que está atrás */
   background: rgba(0, 0, 0, 0.55);
@@ -364,10 +367,10 @@ ol {
 }
 /* no topo da página a barra também precisa de vidro: o shader é claro
    ali, e sem placa o link some contra o verde */
-.nv[data-fundo='0'] .nv-in {
+.nv[data-fundo="0"] .nv-in {
   position: relative;
 }
-.nv[data-fundo='0'] .nv-trilho {
+.nv[data-fundo="0"] .nv-trilho {
   background: rgba(0, 0, 0, 0.42);
   backdrop-filter: saturate(1.5) blur(16px);
   -webkit-backdrop-filter: saturate(1.5) blur(16px);
@@ -611,7 +614,8 @@ ol {
   -webkit-backdrop-filter: saturate(1.6) blur(20px);
   /* a luz na borda de cima é o que dá espessura à placa: sem ela, é um
      retângulo escuro, não vidro */
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18),
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
     0 30px 60px -30px rgba(0, 0, 0, 0.85);
 }
 .cp-h1 {
@@ -712,191 +716,164 @@ ol {
   }
 }
 
-/* ---------- 03 · o corte ----------
+/* a seta de rolar: fica no rodapé da capa, fora das colunas de vidro */
+.cp-desce {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  translate: -50% 0;
+  bottom: clamp(22px, 4vh, 38px);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+  will-change: transform;
+}
+.cp-desce span {
+  width: 1px;
+  height: 34px;
+  background: linear-gradient(to bottom, var(--acento), transparent);
+  animation: cp-desce 2.6s var(--ease) infinite;
+}
+/* a linha desce, some, e volta a nascer do topo — não é um vaivém */
+@keyframes cp-desce {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  50.1% {
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp-desce span {
+    animation: none;
+  }
+}
 
-   Uma faixa diagonal de verde, e a mesma palavra em duas cópias: a de
-   baixo verde, a de cima preta e recortada pela faixa. Na divisa o tipo
-   troca de cor sem sobreposição — é a mesma palavra, cortada.
+/* ---------- 03 · a inversão ----------
 
-   Duas cópias e não um gradiente: `background-clip: text` com gradiente
-   falha no meio do glifo (a transição cai dentro da letra e borra), e
-   `mix-blend-mode` muda a cor mas não deixa escolher qual.
+   A única tela verde da página. Preto é superfície em todo o resto; aqui
+   os dois papéis trocam por uma seção só, e é a troca — não o verde —
+   que dá o susto. Repetir o gesto o gastaria.
+
+   Todo o texto daqui é PRETO SOBRE VERDE. O contrário (branco sobre
+   verde-limão) some: o --verde é claro demais para segurar tinta clara.
 */
 
-.co {
+.iv {
   position: relative;
   display: grid;
-  align-content: center;
-  gap: clamp(20px, 4vh, 40px);
-  min-height: 88svh;
-  padding: clamp(60px, 10vh, 120px) var(--pad);
-  background: #050505;
-  overflow: hidden;
-}
-
-/* a faixa: um polígono diagonal, animado por clip-path para CORTAR a
-   tela em vez de aparecer pronta */
-.co-faixa {
-  position: absolute;
-  inset: 0;
+  gap: clamp(30px, 5vh, 56px);
+  padding: clamp(64px, 11vh, 130px) var(--pad);
   background: var(--verde);
-  clip-path: polygon(0 100%, 100% 0, 100% 34%, 0 100%);
-  pointer-events: none;
-}
-
-.co-tipo {
-  position: relative;
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: clamp(2.6rem, 11vw, 9.5rem);
-  line-height: 0.9;
-  letter-spacing: 0.005em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.co-linha {
-  display: block;
+  color: var(--preto);
   overflow: hidden;
-  padding-bottom: 0.08em;
-}
-.co-linha > span {
-  display: block;
-}
-/* a cópia de baixo: verde, visível onde o fundo é preto */
-.co-linha--base > span {
-  color: var(--verde);
-}
-/* a de cima: preta, recortada pela MESMA diagonal da faixa — então ela
-   só existe onde há verde atrás */
-.co-linha--corte {
-  position: absolute;
-  inset: 0;
-  clip-path: polygon(0 100%, 100% 0, 100% 34%, 0 100%);
-}
-.co-linha--corte > span {
-  color: #050505;
+  /* o corte no topo e na base é reto de propósito: a diagonal já é o
+     assunto da capa, e duas diagonais brigam */
+  border-block: 1px solid rgba(0, 0, 0, 0.2);
 }
 
-.co-apoio {
-  position: relative;
-  max-width: 42ch;
-  font-size: clamp(1rem, 1.5vw, 1.16rem);
-  line-height: 1.55;
-  color: var(--tinta-fraca);
+/* o logotipo em escala de outdoor, quase da cor do fundo: dá textura
+   sem virar elemento. `mix-blend-mode: multiply` escurece o verde na
+   forma da garra em vez de colar uma imagem cinza por cima. */
+.iv-agua {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(120%, 1100px);
+  opacity: 0.14;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  user-select: none;
   will-change: transform;
 }
 
-@media (max-width: 760px) {
-  .co {
-    min-height: auto;
-    padding-block: clamp(50px, 9vh, 80px);
-  }
-  .co-tipo {
-    /* em 390px a frase inteira numa linha fica ilegível; ela quebra e a
-       diagonal acompanha */
-    white-space: normal;
-    font-size: clamp(2.2rem, 13vw, 3.6rem);
-  }
-  .co-faixa,
-  .co-linha--corte {
-    clip-path: polygon(0 100%, 100% 20%, 100% 62%, 0 100%);
-  }
-}
-
-/* ---------- 04 · sabores ---------- */
-
-.sb {
-  padding: clamp(70px, 12vh, 140px) var(--pad);
-  /* a troca de acento é animada aqui em cima: assim borda, garra e
-     brilho mudam juntos, em vez de cada um no seu tempo */
-  transition: --acento 0.5s var(--ease);
-}
-.sb-topo {
-  display: grid;
-  gap: 0.8rem;
-  padding-bottom: clamp(26px, 5vh, 50px);
-}
-.sb-grade {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: clamp(24px, 4vw, 60px);
-  align-items: start;
-}
-.sb-lista {
-  display: grid;
-  gap: 2px;
-}
-.sb-lista button {
+.iv-topo {
   position: relative;
+  display: grid;
+  gap: clamp(14px, 2.5vh, 24px);
+}
+
+.iv-titulo {
   display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  width: 100%;
-  min-height: 62px;
-  padding: 0 1.2rem;
-  border-top: 1px solid var(--linha);
+  flex-wrap: wrap;
+  gap: 0 0.28em;
   font-family: var(--display);
-  font-size: 1.5rem;
+  font-weight: 700;
+  font-size: clamp(2.8rem, 12vw, 9rem);
+  line-height: 0.88;
+  letter-spacing: 0.005em;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
-  color: var(--tinta-tenue);
-  transition: color 0.25s var(--ease);
 }
-.sb-lista li:last-child button {
-  border-bottom: 1px solid var(--linha);
+/* cada palavra é uma persiana: o `span` de dentro sobe de baixo e o
+   `overflow` de fora corta o começo do movimento */
+.iv-linha {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
 }
-.sb-lista button[aria-selected='true'] {
-  color: var(--tinta);
-}
-/* a pastilha é UM elemento que viaja entre os itens (layoutId), não
-   quatro que acendem: é o que faz a escolha parecer movimento */
-.sb-marca {
-  position: absolute;
-  inset: 0;
-  background: color-mix(in srgb, var(--cor) 12%, transparent);
-  border-left: 3px solid var(--cor);
-}
-.sb-lista i {
-  position: relative;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--cor);
-}
-.sb-lista b {
-  position: relative;
-  font-weight: 400;
+.iv-linha > span {
+  display: block;
 }
 
-.sb-painel {
+.iv-frase {
+  max-width: 46ch;
+  font-size: clamp(1.05rem, 1.7vw, 1.3rem);
+  line-height: 1.5;
+  color: rgba(0, 0, 0, 0.72);
+}
+
+.iv-blocos {
   position: relative;
   display: grid;
-  gap: 0.7rem;
-  padding: clamp(26px, 4vw, 44px);
-  border: 1px solid var(--linha);
-  background: var(--carvao);
-  overflow: hidden;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: clamp(20px, 3vw, 44px);
+  list-style: none;
 }
-.sb-nome {
-  font-family: var(--display);
-  font-size: clamp(2rem, 5vw, 3.4rem);
-  line-height: 1;
-  text-transform: uppercase;
-  color: var(--acento);
+.iv-bloco {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  padding-top: clamp(14px, 2vh, 20px);
+  border-top: 2px solid var(--preto);
 }
-.sb-nota {
+.iv-num {
   font-family: var(--mono);
-  font-size: 0.82rem;
-  letter-spacing: 0.08em;
-  color: var(--tinta-tenue);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  color: rgba(0, 0, 0, 0.55);
 }
-.sb-perfil {
-  max-width: 40ch;
-  font-size: 1.05rem;
-  color: var(--tinta-fraca);
+.iv-bloco h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.iv-desc {
+  /* curto por regra: em cor saturada a leitura despenca depois de umas
+     três linhas */
+  max-width: 34ch;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: rgba(0, 0, 0, 0.74);
 }
 
-/* ---------- 05 · dentro ---------- */
+/* ---------- 04 · dentro ---------- */
 
 .dt {
   padding: clamp(70px, 12vh, 140px) var(--pad);
@@ -953,64 +930,207 @@ ol {
   color: var(--tinta-tenue);
 }
 
-/* ---------- 06 · mundo ---------- */
+/* ---------- 05 · a linha ----------
 
-.mu {
+   A grade de produtos, como a loja deles mostra. Cada cartão herda a cor
+   da sua linha em `--c`, e é só isso que muda entre eles: mesma caixa,
+   mesmo tipo, cor diferente. É assim que uma família de produto se lê
+   como família.
+*/
+
+.ln {
+  padding: clamp(70px, 12vh, 140px) var(--pad);
+  background: rgba(6, 6, 6, 0.86);
+  backdrop-filter: blur(8px);
+  border-block: 1px solid var(--linha);
+}
+.ln-topo {
+  display: grid;
+  gap: 0.8rem;
+  padding-bottom: clamp(26px, 5vh, 50px);
+}
+.ln-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 1px;
+  background: var(--linha);
+  border: 1px solid var(--linha);
+  list-style: none;
+}
+.ln-item {
+  display: grid;
+  gap: 0.9rem;
+  padding: clamp(22px, 3vw, 32px);
+  background: var(--carvao);
+  /* o brilho da cor da linha nasce no pé do cartão, como a luz de
+     vitrine que a loja deles usa atrás das latas */
+  background-image: radial-gradient(
+    120% 60% at 50% 118%,
+    color-mix(in srgb, var(--c) 26%, transparent),
+    transparent 70%
+  );
+  transition: background-color 0.3s var(--ease);
+}
+.ln-item:hover {
+  background-color: var(--fumaca);
+}
+.ln-item h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: var(--c);
+}
+.ln-lata {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 4;
+}
+.ln-lata img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* a silhueta: forma de lata na cor da linha, assumidamente vazia. Um
+   cilindro com o topo mais claro basta para ler como lata a essa
+   escala — desenhar rótulo aqui viraria produto falso. */
+.ln-silhueta {
   position: relative;
-  min-height: 100svh;
-  display: grid;
-  align-content: center;
-  overflow: hidden;
+  display: block;
+  width: min(58%, 92px);
+  height: 100%;
+  border-radius: 12px / 7px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--c) 22%, #0a0a0a),
+    color-mix(in srgb, var(--c) 60%, #0a0a0a) 38%,
+    color-mix(in srgb, var(--c) 18%, #0a0a0a)
+  );
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
 }
-.mu-janela {
-  overflow: hidden;
+/* a tampa */
+.ln-silhueta i {
+  position: absolute;
+  inset: 4px 4px auto;
+  height: 9px;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.24);
 }
-.mu-trilho {
-  display: flex;
-  align-items: center;
-  gap: clamp(20px, 3vw, 44px);
-  width: max-content;
-  padding-inline: var(--pad);
-  will-change: transform;
-}
-.mu-abre {
-  display: grid;
-  gap: 1rem;
-  width: min(80vw, 34rem);
-  flex: none;
-}
-.mu-sub {
-  max-width: 36ch;
+.ln-desc {
+  font-size: 0.95rem;
+  line-height: 1.45;
   color: var(--tinta-fraca);
 }
-.mu-card {
-  position: relative;
-  display: grid;
-  align-content: end;
-  gap: 0.5rem;
-  flex: none;
-  width: min(74vw, 26rem);
-  aspect-ratio: 3 / 4;
-  padding: clamp(22px, 3vw, 34px);
-  border: 1px solid var(--linha);
-  background: linear-gradient(180deg, var(--carvao), #060606);
-  overflow: hidden;
-}
-.mu-num {
+.ln-nota {
+  padding-top: clamp(18px, 3vh, 28px);
+  max-width: 60ch;
   font-family: var(--mono);
   font-size: 0.72rem;
-  letter-spacing: 0.2em;
-  color: var(--acento);
+  line-height: 1.6;
+  color: var(--tinta-tenue);
 }
-.mu-card h3 {
-  font-family: var(--display);
-  font-size: clamp(2rem, 4vw, 3rem);
-  line-height: 1;
-  text-transform: uppercase;
-  font-weight: 400;
+
+/* ---------- 06 · a galeria ----------
+
+   Colunas de foto na diagonal, empurradas pela rolagem em velocidades
+   diferentes (Skiper 30 dentro da moldura girada do marquee diagonal do
+   21st.dev).
+
+   TRÊS MEDIDAS QUE PRECISAM CASAR, ou aparece vão:
+   · `.gl` tem `overflow: hidden` — o conjunto é maior que a seção de
+     propósito, e é a seção que decide o que se vê;
+   · `.gl-conjunto` é bem MAIOR que a tela nos dois eixos: girado a 22°,
+     um retângulo do tamanho da tela deixa as quatro quinas de fora;
+   · cada `.gl-col` começa recuada para cima (o `margin-top` negativo vem
+     do JSX, derivado da própria velocidade) para ter caminho a descer.
+*/
+
+.gl {
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-height: 100svh;
+  padding: clamp(70px, 12vh, 140px) var(--pad);
+  background: #040404;
+  overflow: hidden;
 }
-.mu-card p {
-  max-width: 30ch;
+
+.gl-conjunto {
+  position: absolute;
+  /* o excesso é o que esconde as quinas da rotação */
+  top: -35%;
+  left: -25%;
+  width: 150%;
+  height: 170%;
+  display: flex;
+  justify-content: center;
+  gap: clamp(10px, 1.4vw, 22px);
+  rotate: -22deg;
+  pointer-events: none;
+}
+
+.gl-col {
+  display: grid;
+  gap: clamp(10px, 1.4vw, 22px);
+  flex: 1 1 0;
+  min-width: 0;
+  height: max-content;
+  will-change: transform;
+}
+
+.gl-quadro {
+  overflow: hidden;
+  border-radius: 2px;
+  /* proporção fixa: sem ela as fotos de alturas diferentes fazem as
+     colunas terminarem em pontos aleatórios e o campo perde ritmo */
+  aspect-ratio: 3 / 4;
+  background: var(--fumaca);
+}
+.gl-quadro img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* as fotos são cenário do texto, não o assunto: dessaturadas e
+     escurecidas, param de competir com a copy que fica por cima */
+  filter: grayscale(1) brightness(0.5) contrast(1.15);
+}
+
+/* as pontas morrem no preto nas duas direções da diagonal */
+.gl-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 34%;
+  pointer-events: none;
+}
+.gl-fade--topo {
+  top: 0;
+  background: linear-gradient(180deg, #040404, rgba(4, 4, 4, 0));
+}
+.gl-fade--base {
+  bottom: 0;
+  background: linear-gradient(0deg, #040404, rgba(4, 4, 4, 0));
+}
+
+.gl-titulo {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  text-align: center;
+  /* o texto flutua sobre o campo; o véu impede que uma foto clara passe
+     por trás de uma palavra e a apague */
+  padding: clamp(30px, 5vw, 56px);
+  background: radial-gradient(
+    70% 130% at 50% 50%,
+    rgba(0, 0, 0, 0.86),
+    rgba(0, 0, 0, 0)
+  );
+}
+.gl-sub {
+  max-width: 44ch;
   color: var(--tinta-fraca);
 }
 
@@ -1059,49 +1179,102 @@ ol {
   color: var(--tinta-tenue);
 }
 
-/* ---------- rodapé ---------- */
+/* ---------- rodapé ----------
+
+   Fecha a página em três faixas: o grito, os destinos, o miúdo legal.
+   A garra sangra pela base atrás de tudo — carimbo, não ilustração.
+*/
 
 .rp {
+  position: relative;
   display: grid;
-  gap: clamp(20px, 3vh, 34px);
-  padding: clamp(50px, 8vh, 90px) var(--pad)
+  gap: clamp(30px, 5vh, 60px);
+  padding: clamp(60px, 10vh, 120px) var(--pad)
     calc(clamp(24px, 4vh, 40px) + env(safe-area-inset-bottom));
   border-top: 1px solid var(--linha);
+  background: #030303;
+  overflow: hidden;
+  isolation: isolate;
 }
-.rp-topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
+
+/* a garra em escala de carimbo, cortada pela base da página */
+.rp-garra {
+  position: absolute;
+  z-index: -1;
+  right: -6%;
+  bottom: -34%;
+  width: min(58%, 640px);
+  height: auto;
+  opacity: 0.07;
+  pointer-events: none;
+  user-select: none;
 }
+
 .rp-grito {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+}
+.rp-grito p {
   font-family: var(--display);
-  font-size: clamp(2rem, 7vw, 5rem);
-  line-height: 0.9;
+  font-weight: 700;
+  font-size: clamp(2.4rem, 9vw, 7rem);
+  line-height: 0.88;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+}
+.rp-grito span {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+
+.rp-grade {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: clamp(24px, 4vw, 60px);
+  padding-top: clamp(24px, 4vh, 40px);
+  border-top: 1px solid var(--linha);
+}
+.rp-col {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+}
+.rp-col h3 {
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+}
+.rp-col ul {
+  display: grid;
+  gap: 0.45rem;
+  list-style: none;
+}
+.rp-col a {
+  font-family: var(--display);
+  font-size: 1.15rem;
   text-transform: uppercase;
   letter-spacing: 0.01em;
-}
-.rp-logo {
-  width: auto;
-  height: clamp(38px, 7vw, 72px);
-  flex: none;
-}
-.rp-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem 1.8rem;
-  padding-top: clamp(14px, 2vh, 22px);
-  border-top: 1px solid var(--linha);
-  font-family: var(--mono);
-  font-size: 0.76rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.rp-links a {
   color: var(--tinta-fraca);
+  transition: color 0.2s var(--ease);
 }
-.rp-links a:hover {
+.rp-col a:hover {
   color: var(--acento);
+}
+
+.rp-pe {
+  position: relative;
+  display: grid;
+  gap: 0.8rem;
+  padding-top: clamp(18px, 3vh, 28px);
+  border-top: 1px solid var(--linha);
 }
 /* o aviso fica legível de propósito: peça conceito que se confunde com
    material oficial é um problema, não um elogio */
@@ -1129,55 +1302,48 @@ ol {
    ============================================================ */
 
 @media (max-width: 900px) {
-  .sb-grade {
-    grid-template-columns: minmax(0, 1fr);
-  }
   /* Sem altura de tela cheia: empilhado, o conteúdo é mais curto que a
      tela e sobrava preto vazio em cima e embaixo. */
-  .cp,
-  .mu {
+  .cp {
     min-height: auto;
   }
-  /* A CAPA EMPILHA no celular. Manter a lata sobre a manchete em 390px
-     não é a mesma composição encolhida: as letras ficam menores que a
-     lata e o corte deixa de ser corte — vira lata em cima de texto.
-
-     Então o gesto muda de natureza: o tipo em cima, a lata embaixo, e a
-     segunda linha continua vazada para manter a assinatura. */
-  .mf {
-    min-height: auto;
-    padding-block: clamp(56px, 10vh, 90px);
-  }
-  .mf-palavra {
-    font-size: clamp(4.5rem, 34vw, 9rem);
-  }
-  .mf-texto {
-    position: relative;
-    left: auto;
-    bottom: auto;
-    padding-top: clamp(20px, 4vh, 34px);
+  /* a seta de rolar some: em telefone a rolagem é gesto óbvio, e ela
+     acabaria em cima do primeiro cartão */
+  .cp-desce {
+    display: none;
   }
 
-  /* o travelling vira lista: prender rolagem em telefone custa mais do
-     que entrega, e o gesto não sobrevive a 360px */
-  .mu-janela {
-    overflow: visible;
-  }
-  .mu-trilho {
-    flex-direction: column;
-    align-items: stretch;
-    width: auto;
-    transform: none !important;
-    gap: 14px;
+  /* A INVERSÃO em coluna: os três blocos empilham, e o título perde a
+     escala de outdoor — a 390px ele passaria de duas palavras por linha
+     e viraria um bloco de letras sem forma. */
+  .iv {
     padding-block: clamp(50px, 9vh, 80px);
   }
-  .mu-abre,
-  .mu-card {
-    width: auto;
+  .iv-titulo {
+    font-size: clamp(2.6rem, 15vw, 4.4rem);
   }
-  .mu-card {
-    aspect-ratio: auto;
-    min-height: 260px;
+  .iv-agua {
+    width: 160%;
+    opacity: 0.11;
+  }
+
+  /* A GALERIA fica mais alta e mais estreita: com menos colunas, cada
+     foto cresce e o campo continua legível como imagem, em vez de virar
+     um mosaico de selos. */
+  .gl {
+    min-height: 78svh;
+  }
+  .gl-conjunto {
+    left: -45%;
+    width: 190%;
+    rotate: -18deg;
+  }
+  /* as duas últimas colunas saem da conta em vez de encolher */
+  .gl-col:nth-child(n + 4) {
+    display: none;
+  }
+  .gl-titulo {
+    padding: clamp(24px, 7vw, 40px);
   }
 }
 
@@ -1198,9 +1364,12 @@ ol {
   textarea {
     font-size: 16px;
   }
-  .rp-topo {
-    flex-direction: column;
-    align-items: flex-start;
+  .rp-garra {
+    /* menor e mais apagada: em 390px ela ocupava metade do rodapé e o
+       texto passava a ser lido por cima de um desenho */
+    width: 78%;
+    bottom: -16%;
+    opacity: 0.05;
   }
 }
 
@@ -1212,183 +1381,5 @@ ol {
   }
   .ab-lamina {
     transition: none;
-  }
-}
-
-
-/* ---------- 02 · capa ----------
-
-   Duas colunas: o texto à esquerda, a lata à direita. A composição
-   centralizada saiu porque tipo branco sobre lata preta fica ilegível
-   justo no meio, que é onde a lata é mais escura — e onde a manchete
-   caía.
-*/
-
-.cp {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
-  align-items: center;
-  gap: clamp(20px, 3vw, 56px);
-  min-height: 100svh;
-  padding: calc(var(--h-tarja) + 84px) var(--pad) clamp(48px, 8vh, 84px);
-  overflow: hidden;
-  isolation: isolate;
-}
-
-/* ---- as camadas fotográficas ----
-
-   Duas fotos reais atrás do objeto 3D, desfocadas em graus diferentes.
-   O desfoque não é enfeite: ele é o PLANO FOCAL da cena. Com tudo
-   nítido, o olho não sabe onde olhar; com o fundo fora de foco, a lata
-   nítida vira o assunto sem precisar ser maior.
-
-   Bokeh de verdade tem forma, cor e grão — desenhar isso com partículas
-   custa caro e nunca convence, que foi o problema da versão anterior. */
-/* o fundo: muito desfocado, muito escuro — é atmosfera, não imagem */
-/* a capa cobre o shader: ela já tem plano focal próprio, e dois fundos
-   animados na mesma tela brigam pelo mesmo olho */
-/* o gelo: menos desfocado e mascarado só na base, onde ele encosta na
-   lata. Sem a máscara, a foto inteira apareceria e viraria uma segunda
-   cena competindo com a primeira. */
-/* o palco cobre a seção inteira: a lata fica no centro e o campo de
-   partículas atravessa o texto, então a cena é uma só em vez de um
-   retângulo colado ao lado */
-.cp-palco {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-}
-.cp-palco canvas {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-}
-
-.cp-h1 {
-  display: grid;
-  font-size: clamp(2.6rem, 7vw, 6rem);
-  line-height: 0.92;
-  will-change: transform;
-}
-.cp-l {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.1em;
-  margin-bottom: -0.08em;
-}
-.cp-l > span {
-  display: block;
-}
-.cp-sub {
-  max-width: 34ch;
-  font-size: 1.06rem;
-  color: var(--tinta-fraca);
-  /* o verde entra na copy pela PRIMEIRA LINHA, não no parágrafo todo:
-     texto corrido em verde ácido sobre preto cansa em três linhas e a
-     leitura cai */
-  border-left: 2px solid var(--acento);
-  padding-left: 0.9rem;
-  will-change: transform;
-}
-
-.cp-ficha {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 clamp(18px, 3vw, 40px);
-  padding-top: 0.9rem;
-  margin-top: 0.2rem;
-  border-top: 1px solid var(--linha);
-  width: 100%;
-  will-change: transform;
-}
-.cp-ficha dt {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: clamp(1.2rem, 2vw, 1.7rem);
-  color: var(--acento);
-}
-.cp-ficha dd {
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--tinta-tenue);
-}
-
-.cp-acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  will-change: transform;
-}
-
-/* marcador da entrada escalonada; sem estilo próprio para não competir
-   com o layout de cada elemento */
-.cp-ap {
-  position: relative;
-}
-
-.cp-desce {
-  position: absolute;
-  z-index: 3;
-  left: var(--pad);
-  bottom: clamp(22px, 4vh, 38px);
-  display: grid;
-  gap: 8px;
-  font-family: var(--mono);
-  font-size: 0.64rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--tinta-tenue);
-  will-change: transform;
-}
-.cp-desce span {
-  width: 1px;
-  height: 34px;
-  background: linear-gradient(to bottom, var(--acento), transparent);
-  animation: cp-desce 2.6s var(--ease) infinite;
-}
-@keyframes cp-desce {
-  0% {
-    transform: scaleY(0);
-    transform-origin: top;
-  }
-  50% {
-    transform: scaleY(1);
-    transform-origin: top;
-  }
-  50.1% {
-    transform-origin: bottom;
-  }
-  100% {
-    transform: scaleY(0);
-    transform-origin: bottom;
-  }
-}
-
-@media (max-width: 900px) {
-  .cp {
-    grid-template-columns: minmax(0, 1fr);
-    padding-block: calc(var(--h-tarja) + 300px) clamp(40px, 7vh, 70px);
-  }
-  /* a lata sobe para o topo da seção e o texto ocupa o resto: em coluna
-     única, sobrepor os dois deixa a manchete sobre a parte escura da
-     lata, que é o problema que a versão de mesa acabou de resolver */
-  .cp-h1 {
-    font-size: clamp(2.2rem, 11vw, 3.4rem);
-  }
-  .cp-acoes {
-    width: 100%;
-    display: grid;
-  }
-  .cp-desce {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cp-desce span {
-    animation: none;
   }
 }

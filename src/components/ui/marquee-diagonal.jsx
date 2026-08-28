@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { cn } from "@/lib/utils";
 
 /* ============================================================
    Marquee diagonal — port do "Great UI Diagonal Marquee Carousel"
@@ -22,11 +22,7 @@ import { cn } from '@/lib/utils';
 
 function Cartao({ item }) {
   return (
-    <div
-      className="mq-cartao"
-      style={{ '--cor': item.cor }}
-      aria-hidden="true"
-    >
+    <div className="mq-cartao" style={{ "--cor": item.cor }} aria-hidden="true">
       <span className="mq-num">{item.num}</span>
       <span className="mq-nome">{item.nome}</span>
     </div>
@@ -37,8 +33,8 @@ function Fileira({ itens, velocidade, direcao }) {
   return (
     <div className="mq-fileira">
       <div
-        className={cn('mq-trilho', direcao === -1 ? 'mq-esq' : 'mq-dir')}
-        style={{ '--v': `${velocidade}s` }}
+        className={cn("mq-trilho", direcao === -1 ? "mq-esq" : "mq-dir")}
+        style={{ "--v": `${velocidade}s` }}
       >
         {/* duas cópias e a animação até -50%: no corte, a segunda está
             onde a primeira começou, então o laço não tem emenda */}
@@ -54,15 +50,23 @@ function Fileira({ itens, velocidade, direcao }) {
   );
 }
 
-export default function MarqueeDiagonal({ itens, angulo = -22, base = 120, className }) {
+export default function MarqueeDiagonal({
+  itens,
+  angulo = -22,
+  base = 120,
+  className,
+}) {
   /* três repetições por fileira: uma cópia precisa ser MAIS LARGA QUE A
      TELA, senão aparece um vão no meio do percurso */
   const fila = [...itens, ...itens, ...itens];
   const inversa = [...fila].reverse();
 
   return (
-    <div className={cn('mq', className)} aria-hidden="true">
-      <div className="mq-conjunto" style={{ transform: `rotate(${angulo}deg)` }}>
+    <div className={cn("mq", className)} aria-hidden="true">
+      <div
+        className="mq-conjunto"
+        style={{ transform: `rotate(${angulo}deg)` }}
+      >
         <Fileira itens={fila} velocidade={base} direcao={-1} />
         <Fileira itens={inversa} velocidade={base - 18} direcao={1} />
         <Fileira itens={fila} velocidade={base + 16} direcao={-1} />

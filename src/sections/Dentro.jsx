@@ -1,6 +1,6 @@
-import { useRef } from 'react';
-import { gsap, useGSAP, prefersReduced } from '../lib/anim.js';
-import { DENTRO } from '../dados.js';
+import { useRef } from "react";
+import { gsap, useGSAP, prefersReduced } from "../lib/anim.js";
+import { DENTRO } from "../dados.js";
 
 /* ============================================================
    05 · O QUE TEM DENTRO
@@ -18,16 +18,16 @@ export default function Dentro() {
   useGSAP(
     () => {
       if (prefersReduced()) return;
-      gsap.from('.dt-item', {
+      gsap.from(".dt-item", {
         y: 24,
         autoAlpha: 0,
         duration: 0.6,
         stagger: 0.08,
-        ease: 'power2.out',
-        scrollTrigger: { trigger: root.current, start: 'top 72%', once: true },
+        ease: "power2.out",
+        scrollTrigger: { trigger: root.current, start: "top 72%", once: true },
       });
     },
-    { scope: root }
+    { scope: root },
   );
 
   return (

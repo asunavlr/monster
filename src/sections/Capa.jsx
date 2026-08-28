@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { gsap, useGSAP, prefersReduced } from '../lib/anim.js';
-import { SABORES } from '../dados.js';
+import { useEffect, useRef, useState } from "react";
+import { gsap, useGSAP, prefersReduced } from "../lib/anim.js";
+import { SABORES } from "../dados.js";
 
 /* ============================================================
    02 · A CAPA
@@ -41,10 +41,8 @@ export default function Capa() {
     let c = null;
     let parar = null;
 
-    import('../lib/cena.js')
-      .then(({ montarCena }) =>
-        montarCena(palco.current, { sabores: SABORES })
-      )
+    import("../lib/cena.js")
+      .then(({ montarCena }) => montarCena(palco.current, { sabores: SABORES }))
       .then((r) => {
         if (!vivo) return r?.destruir();
         if (!r) return;
@@ -70,19 +68,33 @@ export default function Capa() {
 
       gsap
         .timeline({ delay: 2.1 })
-        .from('.cp-l span', { yPercent: 112, duration: 1, ease: 'power3.out', stagger: 0.1 })
-        .from('.cp-ap', { autoAlpha: 0, y: 16, duration: 0.6, stagger: 0.07 }, '-=0.55');
+        .from(".cp-l span", {
+          yPercent: 112,
+          duration: 1,
+          ease: "power3.out",
+          stagger: 0.1,
+        })
+        .from(
+          ".cp-ap",
+          { autoAlpha: 0, y: 16, duration: 0.6, stagger: 0.07 },
+          "-=0.55",
+        );
 
       gsap.to(
         { p: 0 },
         {
           p: 1,
-          ease: 'none',
-          scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: 0.6 },
+          ease: "none",
+          scrollTrigger: {
+            trigger: root.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.6,
+          },
           onUpdate() {
             cena.current?.setRolagem(this.targets()[0].p);
           },
-        }
+        },
       );
 
       /* Paralaxe por camada. Cada elemento declara `data-z` — a
@@ -90,11 +102,13 @@ export default function Capa() {
          cada um na medida da sua distância. A palavra de fundo quase não
          anda; a legenda da frente anda muito. É essa diferença, e não o
          tamanho, que produz a sensação de espaço. */
-      const camadas = gsap.utils.toArray('[data-z]', root.current).map((el) => ({
-        x: gsap.quickTo(el, 'x', { duration: 1, ease: 'power3' }),
-        y: gsap.quickTo(el, 'y', { duration: 1, ease: 'power3' }),
-        amp: 54 * Number(el.dataset.z),
-      }));
+      const camadas = gsap.utils
+        .toArray("[data-z]", root.current)
+        .map((el) => ({
+          x: gsap.quickTo(el, "x", { duration: 1, ease: "power3" }),
+          y: gsap.quickTo(el, "y", { duration: 1, ease: "power3" }),
+          amp: 54 * Number(el.dataset.z),
+        }));
 
       const alvo = root.current;
       const mover = (e) => {
@@ -112,16 +126,16 @@ export default function Capa() {
         camadas.forEach((c) => (c.x(0), c.y(0)));
       };
 
-      if (window.matchMedia('(pointer: fine)').matches) {
-        alvo.addEventListener('mousemove', mover);
-        alvo.addEventListener('mouseleave', sair);
+      if (window.matchMedia("(pointer: fine)").matches) {
+        alvo.addEventListener("mousemove", mover);
+        alvo.addEventListener("mouseleave", sair);
       }
       return () => {
-        alvo.removeEventListener('mousemove', mover);
-        alvo.removeEventListener('mouseleave', sair);
+        alvo.removeEventListener("mousemove", mover);
+        alvo.removeEventListener("mouseleave", sair);
       };
     },
-    { scope: root }
+    { scope: root },
   );
 
   return (
@@ -129,15 +143,13 @@ export default function Capa() {
       className="cp"
       id="topo"
       ref={root}
-      data-pronto={pronto ? '1' : '0'}
-      style={{ '--acento': sabor.acento }}
+      data-pronto={pronto ? "1" : "0"}
+      style={{ "--acento": sabor.acento }}
     >
       <div className="cp-desfoque" aria-hidden="true" />
 
       <div className="cp-topo vidro" data-z="0.55">
-        <p className="rotulo cp-ap">
-          {sabor.nome} · 473 ml
-        </p>
+        <p className="rotulo cp-ap">{sabor.nome} · 473 ml</p>
 
         <h1 className="titulo cp-h1">
           <span className="cp-l">
@@ -148,9 +160,7 @@ export default function Capa() {
           </span>
         </h1>
 
-        <p className="cp-sub cp-ap">
-          {sabor.perfil}
-        </p>
+        <p className="cp-sub cp-ap">{sabor.perfil}</p>
       </div>
 
       <div className="cp-pe vidro" data-z="0.8">
@@ -170,9 +180,11 @@ export default function Capa() {
         </dl>
 
         <ul className="cp-selos cp-ap">
-          {['taurina', 'ginseng', 'zero gordura', 'gelada é melhor'].map((t) => (
-            <li key={t}>{t}</li>
-          ))}
+          {["taurina", "ginseng", "zero gordura", "gelada é melhor"].map(
+            (t) => (
+              <li key={t}>{t}</li>
+            ),
+          )}
         </ul>
 
         <div className="cp-acoes cp-ap">

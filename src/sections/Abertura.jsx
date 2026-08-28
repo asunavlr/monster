@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { gsap, useGSAP, prefersReduced, pausarRolagem } from '../lib/anim.js';
-import { MARCA } from '../dados.js';
+import { useEffect, useRef, useState } from "react";
+import { gsap, useGSAP, prefersReduced, pausarRolagem } from "../lib/anim.js";
+import { MARCA } from "../dados.js";
 
 /* ============================================================
    01 · A ABERTURA — o corte
@@ -44,7 +44,7 @@ export default function Abertura({ aoFechar }) {
   useEffect(() => {
     if (prefersReduced() || saindo) return;
     const raiz = document.documentElement;
-    raiz.classList.add('travado');
+    raiz.classList.add("travado");
 
     let tentar = 0;
     const insistir = setInterval(() => {
@@ -52,19 +52,27 @@ export default function Abertura({ aoFechar }) {
     }, 50);
 
     const comer = (e) => e.preventDefault();
-    window.addEventListener('wheel', comer, { passive: false });
-    window.addEventListener('touchmove', comer, { passive: false });
-    const teclas = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
+    window.addEventListener("wheel", comer, { passive: false });
+    window.addEventListener("touchmove", comer, { passive: false });
+    const teclas = [
+      "ArrowUp",
+      "ArrowDown",
+      "PageUp",
+      "PageDown",
+      "Home",
+      "End",
+      " ",
+    ];
     const barrar = (e) => teclas.includes(e.key) && e.preventDefault();
-    window.addEventListener('keydown', barrar, { passive: false });
+    window.addEventListener("keydown", barrar, { passive: false });
 
     return () => {
       clearInterval(insistir);
-      raiz.classList.remove('travado');
+      raiz.classList.remove("travado");
       pausarRolagem(false);
-      window.removeEventListener('wheel', comer);
-      window.removeEventListener('touchmove', comer);
-      window.removeEventListener('keydown', barrar);
+      window.removeEventListener("wheel", comer);
+      window.removeEventListener("touchmove", comer);
+      window.removeEventListener("keydown", barrar);
     };
   }, [saindo]);
 
@@ -74,20 +82,30 @@ export default function Abertura({ aoFechar }) {
       tocou.current = true;
 
       const tl = gsap.timeline();
-      tl.from('.ab-marca span', {
+      tl.from(".ab-marca span", {
         yPercent: 110,
         duration: 0.9,
-        ease: 'power3.out',
+        ease: "power3.out",
         stagger: 0.06,
       })
-        .from('.ab-grito', { autoAlpha: 0, y: 10, duration: 0.5 }, '-=0.4')
-        .fromTo('.ab-barra i', { scaleX: 0 }, { scaleX: 1, duration: DURACAO - 0.9, ease: 'none' }, 0);
+        .from(".ab-grito", { autoAlpha: 0, y: 10, duration: 0.5 }, "-=0.4")
+        .fromTo(
+          ".ab-barra i",
+          { scaleX: 0 },
+          { scaleX: 1, duration: DURACAO - 0.9, ease: "none" },
+          0,
+        );
     },
-    { scope: root }
+    { scope: root },
   );
 
   return (
-    <div className="ab" ref={root} data-saindo={saindo ? '1' : '0'} aria-hidden={saindo}>
+    <div
+      className="ab"
+      ref={root}
+      data-saindo={saindo ? "1" : "0"}
+      aria-hidden={saindo}
+    >
       {/* as três faixas do rasgo; cada uma abre com atraso próprio */}
       <span className="ab-lamina" data-i="0" />
       <span className="ab-lamina" data-i="1" />
@@ -95,7 +113,7 @@ export default function Abertura({ aoFechar }) {
 
       <div className="ab-meio">
         <p className="ab-marca">
-          {'MONSTER'.split('').map((c, i) => (
+          {"MONSTER".split("").map((c, i) => (
             <span key={i}>{c}</span>
           ))}
         </p>

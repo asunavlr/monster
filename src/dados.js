@@ -8,26 +8,26 @@
    ============================================================ */
 
 export const MARCA = {
-  nome: 'Monster Energy',
-  grito: 'unleash the beast',
-  tagline: 'energia para quem não desacelera',
+  nome: "Monster Energy",
+  grito: "unleash the beast",
+  tagline: "energia para quem não desacelera",
 };
 
 /* A tarja rolante: frases curtas, caixa alta, sem ponto final. É a voz
    da marca em estado bruto. */
 export const TARJA = [
-  'unleash the beast',
-  '160mg de cafeína',
-  'a garra corta',
-  'desde 2002',
-  'moto · música · games · esporte',
+  "unleash the beast",
+  "160mg de cafeína",
+  "a garra corta",
+  "desde 2002",
+  "moto · música · games · esporte",
 ];
 
 export const MENU = [
-  ['sabores', 'sabores'],
-  ['dentro', 'o que tem dentro'],
-  ['mundo', 'o mundo monster'],
-  ['onde', 'onde encontrar'],
+  ["linha", "a linha"],
+  ["dentro", "o que tem dentro"],
+  ["mundo", "o mundo monster"],
+  ["onde", "onde encontrar"],
 ];
 
 /* Cada sabor traz o próprio acento. A página inteira lê deste valor: o
@@ -46,39 +46,59 @@ export const MENU = [
    renders, não três sabores. */
 export const SABORES = [
   {
-    id: 'black',
-    nome: 'Black',
-    modelo: '/modelo/lata-preta.glb',
-    acento: '#c9c9c9',
-    chamada: 'o preto',
-    nota: 'mesma carga, outro humor',
-    perfil: 'mais seco e menos doce. a versão que não pede licença.',
+    id: "black",
+    nome: "Black",
+    modelo: "/modelo/lata-preta.glb",
+    acento: "#c9c9c9",
+    chamada: "o preto",
+    nota: "mesma carga, outro humor",
+    perfil: "mais seco e menos doce. a versão que não pede licença.",
   },
 ];
 
 /* A ficha. Números do rótulo brasileiro de 473 ml. */
 export const DENTRO = [
-  { t: '160 mg', r: 'cafeína', d: 'na lata de 473 ml' },
-  { t: 'taurina', r: 'aminoácido', d: 'presente na fórmula desde o início' },
-  { t: 'ginseng', r: 'extrato', d: 'panax, na mistura de ervas' },
-  { t: 'vitaminas B', r: 'B3 · B6 · B12', d: 'as que a marca destaca no rótulo' },
+  { t: "160 mg", r: "cafeína", d: "na lata de 473 ml" },
+  { t: "taurina", r: "aminoácido", d: "presente na fórmula desde o início" },
+  { t: "ginseng", r: "extrato", d: "panax, na mistura de ervas" },
+  {
+    t: "vitaminas B",
+    r: "B3 · B6 · B12",
+    d: "as que a marca destaca no rótulo",
+  },
 ];
 
 /* Os territórios. A Monster não patrocina esporte: ela mora nele. */
 export const MUNDO = [
-  { id: 'moto', t: 'moto', d: 'supercross, motocross, MotoGP. onde a marca nasceu grande.' },
-  { id: 'musica', t: 'música', d: 'metal, rap e festival. a garra em palco desde 2002.' },
-  { id: 'games', t: 'games', d: 'esports e madrugada. o público que a marca entendeu primeiro.' },
-  { id: 'esporte', t: 'esporte', d: 'skate, surf, fórmula. velocidade em qualquer superfície.' },
+  {
+    id: "moto",
+    t: "moto",
+    d: "supercross, motocross, MotoGP. onde a marca nasceu grande.",
+  },
+  {
+    id: "musica",
+    t: "música",
+    d: "metal, rap e festival. a garra em palco desde 2002.",
+  },
+  {
+    id: "games",
+    t: "games",
+    d: "esports e madrugada. o público que a marca entendeu primeiro.",
+  },
+  {
+    id: "esporte",
+    t: "esporte",
+    d: "skate, surf, fórmula. velocidade em qualquer superfície.",
+  },
 ];
 
 /* Não há e-commerce: a Monster vende em varejo. A seção é localizador,
    não carrinho — e essa diferença muda o desenho inteiro dela. */
 export const ONDE = [
-  { t: 'mercado', d: 'redes nacionais e regionais, refrigerados e gôndola' },
-  { t: 'conveniência', d: 'postos e lojas 24h, onde a compra é por impulso' },
-  { t: 'delivery', d: 'aplicativos de entrega rápida' },
-  { t: 'academia', d: 'lojas de suplemento e boxes' },
+  { t: "mercado", d: "redes nacionais e regionais, refrigerados e gôndola" },
+  { t: "conveniência", d: "postos e lojas 24h, onde a compra é por impulso" },
+  { t: "delivery", d: "aplicativos de entrega rápida" },
+  { t: "academia", d: "lojas de suplemento e boxes" },
 ];
 
 /* ---------- a linha do tempo ----------
@@ -96,24 +116,128 @@ export const ONDE = [
    com o corpo de quem bebe. */
 export const HORAS = [
   {
-    h: '22:00',
-    t: 'ainda é cedo',
-    d: 'o turno vira, o servidor cai, o set começa. o dia dos outros acabou.',
+    h: "22:00",
+    t: "ainda é cedo",
+    d: "o turno vira, o servidor cai, o set começa. o dia dos outros acabou.",
   },
   {
-    h: '00:00',
-    t: 'a virada',
-    d: 'quem ia embora foi. quem ficou tem trabalho pela frente.',
+    h: "00:00",
+    t: "a virada",
+    d: "quem ia embora foi. quem ficou tem trabalho pela frente.",
   },
   {
-    h: '03:00',
-    t: 'a hora',
-    d: 'a lata abre. 160 mg, taurina, ginseng — e mais três horas de estrada.',
+    h: "03:00",
+    t: "a hora",
+    d: "a lata abre. 160 mg, taurina, ginseng — e mais três horas de estrada.",
     acende: true,
   },
   {
-    h: '06:00',
-    t: 'o resto do mundo acorda',
-    d: 'você já está do outro lado.',
+    h: "06:00",
+    t: "o resto do mundo acorda",
+    d: "você já está do outro lado.",
+  },
+];
+
+/* A seção verde invertida. Ela funcionava como gesto e falhava como
+   conteúdo — uma palavra gigante e nada em volta. Estes três blocos são
+   o que faltava: a marca dizendo o que ela é, em três frases curtas que
+   cabem num fundo de cor cheia sem virar parágrafo. */
+export const INVERTIDO = {
+  titulo: "a garra corta",
+  linha: "não é sobre a lata — é sobre a hora.",
+  blocos: [
+    {
+      n: "01",
+      t: "nasceu no barulho",
+      d: "supercross, metal, madrugada. a marca não patrocinou esses lugares: ela apareceu dentro deles.",
+    },
+    {
+      n: "02",
+      t: "nunca pediu licença",
+      d: "lata preta, garra verde, nada de mascote simpático. o desenho é o mesmo desde 2002.",
+    },
+    {
+      n: "03",
+      t: "anda onde você anda",
+      d: "mercado, posto, academia, entrega. sempre gelada, sempre a um braço de distância.",
+    },
+  ],
+};
+
+/* ---------- a linha de produtos ----------
+
+   A família como a loja apresenta: nome, cor da linha e o que ela é. As
+   IMAGENS ESTÃO FALTANDO — temos duas latas em 3D e quatro fotos livres,
+   nenhuma por sabor. Cada item traz `img: null`, e o cartão desenha uma
+   silhueta com a cor da linha no lugar.
+
+   É deliberado: silhueta assumida diz "falta a foto"; uma foto errada no
+   lugar diz "este é o produto", e aí a peça mente sobre o catálogo. */
+export const LINHA = [
+  {
+    id: "energy",
+    nome: "Monster Energy",
+    cor: "#a6ff00",
+    d: "o original. 473 ml, 160 mg.",
+    img: null,
+  },
+  {
+    id: "ultra",
+    nome: "Monster Ultra",
+    cor: "#e8eef2",
+    d: "zero açúcar, corpo leve.",
+    img: null,
+  },
+  {
+    id: "juice",
+    nome: "Juice Monster",
+    cor: "#ff8a3d",
+    d: "suco de verdade na mistura.",
+    img: null,
+  },
+  {
+    id: "dragon",
+    nome: "Dragon Tea",
+    cor: "#7ad13a",
+    d: "chá gelado com cafeína.",
+    img: null,
+  },
+  {
+    id: "java",
+    nome: "Java Monster",
+    cor: "#c08a5a",
+    d: "café com leite e energia.",
+    img: null,
+  },
+];
+
+/* O rodapé em colunas, como um site de marca de verdade: produto,
+   institucional e canais. Os destinos são âncoras da própria página ou
+   `#`, porque a peça é conceito e um link morto que finge ir a uma loja
+   real é pior que um link declarado inerte. */
+export const RODAPE = [
+  {
+    t: "produto",
+    l: [
+      ["#linha", "a linha"],
+      ["#dentro", "o que tem dentro"],
+      ["#onde", "onde encontrar"],
+    ],
+  },
+  {
+    t: "a marca",
+    l: [
+      ["#mundo", "o mundo monster"],
+      ["#", "atletas"],
+      ["#", "eventos"],
+    ],
+  },
+  {
+    t: "canais",
+    l: [
+      ["#", "instagram"],
+      ["#", "youtube"],
+      ["#", "tiktok"],
+    ],
   },
 ];

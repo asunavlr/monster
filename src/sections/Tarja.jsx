@@ -1,4 +1,4 @@
-import { TARJA } from '../dados.js';
+import { TARJA } from "../dados.js";
 
 /* A tarja de frases. Duas metades idênticas e a animação até -50%: no
    corte, a segunda está exatamente onde a primeira começou, então o laço
@@ -19,7 +19,7 @@ const metade = (chave) => (
           {t}
           <i aria-hidden="true">/</i>
         </b>
-      ))
+      )),
     )}
   </span>
 );
@@ -28,8 +28,8 @@ export default function Tarja() {
   return (
     <div className="tj" role="complementary" aria-label="Frases da marca">
       <div className="tj-trilho">
-        {metade('a')}
-        <span aria-hidden="true">{metade('b').props.children}</span>
+        {metade("a")}
+        <span aria-hidden="true">{metade("b").props.children}</span>
       </div>
     </div>
   );

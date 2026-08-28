@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
-import { gsap, ScrollTrigger, useGSAP } from '../lib/anim.js';
-import { MENU } from '../dados.js';
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Menu, X } from "lucide-react";
+import { gsap, ScrollTrigger, useGSAP } from "../lib/anim.js";
+import { MENU } from "../dados.js";
 
 /* ============================================================
    A barra.
@@ -33,24 +33,39 @@ export default function Nav() {
 
   useGSAP(
     () => {
-      ScrollTrigger.create({ start: 100, end: 'max', onToggle: (s) => setFundo(s.isActive) });
+      ScrollTrigger.create({
+        start: 100,
+        end: "max",
+        onToggle: (s) => setFundo(s.isActive),
+      });
       ScrollTrigger.create({
         start: 240,
-        end: 'max',
+        end: "max",
         onUpdate: (s) => setOculta(s.direction === 1 && !menu),
       });
-      gsap.from(root.current, { y: -18, autoAlpha: 0, duration: 0.7, delay: 2.4 });
+      gsap.from(root.current, {
+        y: -18,
+        autoAlpha: 0,
+        duration: 0.7,
+        delay: 2.4,
+      });
 
       if (!trilho.current || !pastilha.current) return;
 
       /* quickTo e não gsap.to por evento: o mouse atravessa vários links
          por segundo, e cada gsap.to criaria uma tween nova */
       const anda = {
-        x: gsap.quickTo(pastilha.current, 'x', { duration: 0.4, ease: 'power3' }),
-        w: gsap.quickTo(pastilha.current, 'width', { duration: 0.4, ease: 'power3' }),
+        x: gsap.quickTo(pastilha.current, "x", {
+          duration: 0.4,
+          ease: "power3",
+        }),
+        w: gsap.quickTo(pastilha.current, "width", {
+          duration: 0.4,
+          ease: "power3",
+        }),
       };
 
-      const links = gsap.utils.toArray('.nv-links a', trilho.current);
+      const links = gsap.utils.toArray(".nv-links a", trilho.current);
       const mover = (el) => {
         const base = trilho.current.getBoundingClientRect();
         const r = el.getBoundingClientRect();
@@ -58,30 +73,31 @@ export default function Nav() {
         anda.x(r.left - base.left);
         anda.w(r.width);
       };
-      const sair = () => gsap.to(pastilha.current, { autoAlpha: 0, duration: 0.25 });
+      const sair = () =>
+        gsap.to(pastilha.current, { autoAlpha: 0, duration: 0.25 });
 
       links.forEach((el) => {
-        el.addEventListener('mouseenter', () => mover(el));
-        el.addEventListener('focus', () => mover(el));
+        el.addEventListener("mouseenter", () => mover(el));
+        el.addEventListener("focus", () => mover(el));
       });
-      trilho.current.addEventListener('mouseleave', sair);
+      trilho.current.addEventListener("mouseleave", sair);
 
-      return () => trilho.current?.removeEventListener('mouseleave', sair);
+      return () => trilho.current?.removeEventListener("mouseleave", sair);
     },
-    { scope: root, dependencies: [menu] }
+    { scope: root, dependencies: [menu] },
   );
 
   /* o menu fecha ao navegar: sem isto, tocar num link rola por baixo de
      uma folha que continua cobrindo a tela */
   useEffect(() => {
     if (!menu) return;
-    const clicou = (e) => e.target.closest('a') && setMenu(false);
-    const esc = (e) => e.key === 'Escape' && setMenu(false);
-    document.addEventListener('click', clicou);
-    document.addEventListener('keydown', esc);
+    const clicou = (e) => e.target.closest("a") && setMenu(false);
+    const esc = (e) => e.key === "Escape" && setMenu(false);
+    document.addEventListener("click", clicou);
+    document.addEventListener("keydown", esc);
     return () => {
-      document.removeEventListener('click', clicou);
-      document.removeEventListener('keydown', esc);
+      document.removeEventListener("click", clicou);
+      document.removeEventListener("keydown", esc);
     };
   }, [menu]);
 
@@ -89,14 +105,23 @@ export default function Nav() {
     <header
       className="nv"
       ref={root}
-      data-oculta={oculta ? '1' : '0'}
-      data-fundo={fundo ? '1' : '0'}
+      data-oculta={oculta ? "1" : "0"}
+      data-fundo={fundo ? "1" : "0"}
     >
       <div className="nv-in">
         {/* o logotipo oficial, fornecido pelo cliente. Substituiu um
             desenho nosso que existia enquanto não havia o real. */}
-        <a className="nv-marca" href="#topo" aria-label="Monster Energy — início">
-          <img src="/marca/claw.png" alt="Monster Energy" width="802" height="363" />
+        <a
+          className="nv-marca"
+          href="#topo"
+          aria-label="Monster Energy — início"
+        >
+          <img
+            src="/marca/claw.png"
+            alt="Monster Energy"
+            width="802"
+            height="363"
+          />
         </a>
 
         <div className="nv-trilho" ref={trilho}>
@@ -121,9 +146,13 @@ export default function Nav() {
           className="nv-menu"
           onClick={() => setMenu((v) => !v)}
           aria-expanded={menu}
-          aria-label={menu ? 'Fechar menu' : 'Abrir menu'}
+          aria-label={menu ? "Fechar menu" : "Abrir menu"}
         >
-          {menu ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+          {menu ? (
+            <X size={20} aria-hidden="true" />
+          ) : (
+            <Menu size={20} aria-hidden="true" />
+          )}
         </button>
       </div>
 

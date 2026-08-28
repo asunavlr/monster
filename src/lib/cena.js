@@ -18,9 +18,11 @@
 
 export function temWebGL() {
   try {
-    const c = document.createElement('canvas');
-    const gl = c.getContext('webgl2') || c.getContext('webgl');
-    return !!gl && !!gl.getShaderPrecisionFormat(gl.VERTEX_SHADER, gl.HIGH_FLOAT);
+    const c = document.createElement("canvas");
+    const gl = c.getContext("webgl2") || c.getContext("webgl");
+    return (
+      !!gl && !!gl.getShaderPrecisionFormat(gl.VERTEX_SHADER, gl.HIGH_FLOAT)
+    );
   } catch {
     return false;
   }
@@ -29,13 +31,19 @@ export function temWebGL() {
 export async function montarCena(host, { sabores, aoTrocar } = {}) {
   if (!temWebGL()) return null;
 
-  const THREE = await import('three');
-  const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
-  const { RoomEnvironment } = await import('three/examples/jsm/environments/RoomEnvironment.js');
+  const THREE = await import("three");
+  const { GLTFLoader } =
+    await import("three/examples/jsm/loaders/GLTFLoader.js");
+  const { RoomEnvironment } =
+    await import("three/examples/jsm/environments/RoomEnvironment.js");
 
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      powerPreference: "high-performance",
+    });
   } catch {
     return null;
   }
@@ -108,7 +116,7 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
     vel[i] = 0.12 + rnd(i + 13) * 0.22;
   }
   const geoPo = new THREE.BufferGeometry();
-  geoPo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geoPo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
 
   const matPo = new THREE.PointsMaterial({
     color: 0xa6ff00,
@@ -142,7 +150,14 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
 
   const carregador = new GLTFLoader();
   const carregar = (url) =>
-    new Promise((ok) => carregador.load(url, (g) => ok(g.scene), undefined, () => ok(null)));
+    new Promise((ok) =>
+      carregador.load(
+        url,
+        (g) => ok(g.scene),
+        undefined,
+        () => ok(null),
+      ),
+    );
 
   const preparar = (obj) => {
     /* escala e origem vêm arbitrárias do GLB; normalizar pela caixa
@@ -247,7 +262,7 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
     grupo.position.set(
       DESVIO_X + mouse.x * 0.55,
       rolagem * 1.5 + mouse.y * -0.3,
-      entrada.z
+      entrada.z,
     );
     grupo.scale.setScalar(entrada.escala);
 
@@ -288,7 +303,7 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
     vivo = false;
     cancelAnimationFrame(raf);
   };
-  renderer.domElement.addEventListener('webglcontextlost', perdeu);
+  renderer.domElement.addEventListener("webglcontextlost", perdeu);
 
   let relogio = null;
 
@@ -296,7 +311,13 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
     entrar(gsap) {
       /* o giro da entrada termina em zero, e o zero agora é a face da
          marca: a lata chega mostrando a garra e só depois começa a rodar */
-      return gsap.to(entrada, { z: 0, giro: 0, escala: 1, duration: 2.3, ease: 'power3.out' });
+      return gsap.to(entrada, {
+        z: 0,
+        giro: 0,
+        escala: 1,
+        duration: 2.3,
+        ease: "power3.out",
+      });
     },
 
     /* A TROCA. Uma lata some enquanto a outra aparece, e as duas giram
@@ -312,28 +333,40 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
       atual = i;
 
       entra.obj.visible = true;
-      gsap.to({ v: 0 }, {
-        v: 1,
+      gsap.to(
+        { v: 0 },
+        {
+          v: 1,
+          duration: 0.9,
+          ease: "power2.inOut",
+          onUpdate() {
+            const v = this.targets()[0].v;
+            opacidade(entra.obj, v);
+            opacidade(sai.obj, 1 - v);
+          },
+          onComplete() {
+            sai.obj.visible = false;
+          },
+        },
+      );
+      gsap.to(contra.color, {
+        ...new THREE.Color(entra.sabor.acento),
         duration: 0.9,
-        ease: 'power2.inOut',
-        onUpdate() {
-          const v = this.targets()[0].v;
-          opacidade(entra.obj, v);
-          opacidade(sai.obj, 1 - v);
-        },
-        onComplete() {
-          sai.obj.visible = false;
-        },
       });
-      gsap.to(contra.color, { ...new THREE.Color(entra.sabor.acento), duration: 0.9 });
-      gsap.to(matPo.color, { ...new THREE.Color(entra.sabor.acento), duration: 0.9 });
+      gsap.to(matPo.color, {
+        ...new THREE.Color(entra.sabor.acento),
+        duration: 0.9,
+      });
       aoTrocar?.(i);
     },
 
     /* a roda de sabores anda sozinha; parar exige gesto de quem lê */
     girarSabores(gsap, intervalo = 4200) {
       clearInterval(relogio);
-      relogio = setInterval(() => this.trocar(gsap, (atual + 1) % latas.length), intervalo);
+      relogio = setInterval(
+        () => this.trocar(gsap, (atual + 1) % latas.length),
+        intervalo,
+      );
       return () => clearInterval(relogio);
     },
     pararSabores() {
@@ -363,21 +396,22 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
       clearInterval(relogio);
       cancelAnimationFrame(raf);
       ro.disconnect();
-      renderer.domElement.removeEventListener('webglcontextlost', perdeu);
+      renderer.domElement.removeEventListener("webglcontextlost", perdeu);
       latas.forEach(({ obj }) =>
         obj.traverse((n) => {
           if (!n.isMesh) return;
           n.geometry.dispose();
           n.material.map?.dispose();
           n.material.dispose();
-        })
+        }),
       );
       geoPo.dispose();
       matPo.dispose();
       pmrem.dispose();
       cena.environment?.dispose();
       renderer.dispose();
-      host.contains(renderer.domElement) && host.removeChild(renderer.domElement);
+      host.contains(renderer.domElement) &&
+        host.removeChild(renderer.domElement);
     },
   };
 }

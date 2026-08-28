@@ -1,15 +1,16 @@
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
-import Lenis from 'lenis';
-import { useEffect } from 'react';
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import Lenis from "lenis";
+import { useEffect } from "react";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-export const EASE = 'power3.out';
+export const EASE = "power3.out";
 
 export const prefersReduced = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * Scroll suave compartilhado pelas duas páginas.
@@ -41,7 +42,7 @@ export function useLenis() {
     // gsap.ticker entrega segundos; lenis.raf espera milissegundos.
     const raf = (time) => lenis.raf(time * 1000);
     gsap.ticker.add(raf);
-    lenis.on('scroll', ScrollTrigger.update);
+    lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.lagSmoothing(0);
 
     /* Âncoras também rolam suave.
@@ -58,8 +59,8 @@ export function useLenis() {
       const a = e.target.closest?.('a[href^="#"]');
       if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
 
-      const id = a.getAttribute('href');
-      if (!id || id === '#') return;
+      const id = a.getAttribute("href");
+      if (!id || id === "#") return;
       const alvo = document.querySelector(id);
       if (!alvo) return;
 
@@ -68,13 +69,13 @@ export function useLenis() {
       lenis.scrollTo(alvo, { offset: -84, duration: 1.25 });
       /* a URL continua guardando onde a pessoa está, sem provocar o salto
          que o comportamento padrão faria */
-      history.pushState(null, '', id);
+      history.pushState(null, "", id);
     };
 
-    document.addEventListener('click', clicou);
+    document.addEventListener("click", clicou);
 
     return () => {
-      document.removeEventListener('click', clicou);
+      document.removeEventListener("click", clicou);
       gsap.ticker.remove(raf);
       lenis.destroy();
       lenisVivo = null;
@@ -88,22 +89,22 @@ export function useLenis() {
  */
 export function splitChars(el) {
   const text = el.textContent;
-  el.textContent = '';
-  el.setAttribute('aria-label', text);
+  el.textContent = "";
+  el.setAttribute("aria-label", text);
 
   const chars = [];
   text.split(/(\s+)/).forEach((chunk) => {
     if (/^\s+$/.test(chunk)) {
-      el.appendChild(document.createTextNode(' '));
+      el.appendChild(document.createTextNode(" "));
       return;
     }
-    const word = document.createElement('span');
-    word.style.display = 'inline-block';
-    word.style.whiteSpace = 'nowrap';
-    word.setAttribute('aria-hidden', 'true');
+    const word = document.createElement("span");
+    word.style.display = "inline-block";
+    word.style.whiteSpace = "nowrap";
+    word.setAttribute("aria-hidden", "true");
     for (const ch of chunk) {
-      const span = document.createElement('span');
-      span.style.display = 'inline-block';
+      const span = document.createElement("span");
+      span.style.display = "inline-block";
       span.textContent = ch;
       word.appendChild(span);
       chars.push(span);
@@ -115,16 +116,16 @@ export function splitChars(el) {
 
 /** Espera as webfonts antes de medir/animar texto (evita reflow feio). */
 export function whenFontsReady(cb) {
-  if (typeof document === 'undefined') return;
-  if (document.fonts?.status === 'loaded') cb();
+  if (typeof document === "undefined") return;
+  if (document.fonts?.status === "loaded") cb();
   else document.fonts?.ready.then(cb) ?? cb();
 }
 
 /* Depois de uma troca de tema as medidas do ScrollTrigger ficam velhas
    (a View Transition mexe no layout durante o retrato). Sem este refresh
    as seções presas ficam ancoradas no lugar errado e a página trava. */
-if (typeof window !== 'undefined') {
-  window.addEventListener('theme:changed', () => ScrollTrigger.refresh());
+if (typeof window !== "undefined") {
+  window.addEventListener("theme:changed", () => ScrollTrigger.refresh());
 }
 
 export { gsap, ScrollTrigger, useGSAP };
