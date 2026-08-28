@@ -24,22 +24,37 @@ export default function Invertido() {
     () => {
       if (prefersReduced()) return;
 
-      gsap.from(".iv-linha span", {
+      /* UMA LINHA DO TEMPO SÓ, e não dois ScrollTrigger disparando quase
+         juntos: dois gatilhos separados a 72% e a 58% caíam a poucos
+         quadros de distância um do outro, e o segundo pegava o navegador
+         ainda montando as camadas do primeiro.
+
+         Ao terminar, o `will-change` das camadas é devolvido: mantê-lo
+         para sempre segura memória de textura à toa em sete elementos que
+         não se movem mais. */
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: root.current, start: "top 72%", once: true },
+        onComplete: () => {
+          gsap.set(".iv-linha span, .iv-bloco", { clearProps: "willChange" });
+        },
+      });
+
+      tl.from(".iv-linha span", {
         yPercent: 110,
         duration: 0.9,
         ease: "power3.out",
         stagger: 0.08,
-        scrollTrigger: { trigger: root.current, start: "top 72%", once: true },
-      });
-
-      gsap.from(".iv-bloco", {
-        y: 26,
-        autoAlpha: 0,
-        duration: 0.6,
-        stagger: 0.1,
-        ease: "power2.out",
-        scrollTrigger: { trigger: root.current, start: "top 58%", once: true },
-      });
+      }).from(
+        ".iv-bloco",
+        {
+          y: 26,
+          autoAlpha: 0,
+          duration: 0.6,
+          stagger: 0.1,
+          ease: "power2.out",
+        },
+        "-=0.45",
+      );
 
       /* a marca d'água anda devagar no sentido contrário à rolagem: é o
          que impede o bloco de cor de ficar completamente parado */

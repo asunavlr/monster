@@ -943,8 +943,23 @@ ol {
   overflow: hidden;
   padding-bottom: 0.06em;
 }
+/* A PROMOÇÃO VEM ANTES DO TWEEN, e é isso que tira o engasgo ao entrar
+   na seção.
+
+   Sem `will-change`, o navegador só descobre que precisa de uma camada
+   quando a animação começa: no primeiro quadro ele rasteriza de novo
+   quatro palavras em corpo de outdoor (até 9rem) e monta quatro camadas,
+   tudo dentro do orçamento de um quadro. O resultado é uma engasgada no
+   exato momento em que a seção aparece.
+
+   Declarando aqui, a camada existe desde a pintura inicial e o tween só
+   move uma textura pronta. São sete elementos ao todo — barato. */
 .iv-linha > span {
   display: block;
+  will-change: transform;
+}
+.iv-bloco {
+  will-change: transform, opacity;
 }
 
 .iv-frase {
@@ -1331,9 +1346,25 @@ ol {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* as fotos são cenário do texto, não o assunto: dessaturadas e
-     escurecidas, param de competir com a copy que fica por cima */
-  filter: grayscale(1) brightness(0.5) contrast(1.15);
+  /* O PRETO E BRANCO ESTÁ GRAVADO NO ARQUIVO, não aplicado por CSS.
+
+     As fotos são cenário do texto e precisam ser dessaturadas, mas
+     `filter` num <img> obriga o navegador a manter uma superfície
+     filtrada por imagem — e são 45 delas, em cinco colunas que se movem
+     durante a rolagem. Convertidas em escala de cinza no próprio arquivo
+     (que de quebra caiu de 2,8 MB para 1,5 MB), voltam a ser textura
+     comum, e o escurecimento vira um véu chapado sobre o conjunto. */
+  opacity: 0.55;
+}
+
+/* o véu que escurece o conjunto inteiro, no lugar do brightness que
+   estava em cada imagem */
+.gl-conjunto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 4, 4, 0.35);
+  pointer-events: none;
 }
 
 /* as pontas morrem no preto nas duas direções da diagonal */
