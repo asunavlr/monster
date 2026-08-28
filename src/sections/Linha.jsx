@@ -71,33 +71,70 @@ export default function Linha() {
     let vivo = true;
     let c = null;
 
-    const obs = new IntersectionObserver(
+    /* MONTAR CEDO, NÃO "AO SE APROXIMAR".
+
+       A montagem cria um contexto WebGL e gera o mapa de ambiente, e
+       isso é trabalho síncrono. Amarrado à aproximação da seção, ele
+       caía no meio de uma rolagem — o mesmo erro que fazia os modelos
+       serem decodificados ali.
+
+       Agora acontece na primeira folga do navegador depois que a página
+       assentou. O observador continua, mas só como rede: se a pessoa
+       rolar direto até aqui antes de a folga chegar, ele monta na hora.
+
+       `requestIdleCallback` não existe no Safari; o `setTimeout` cobre. */
+    /* declarados antes de `montar` de propósito: ele fecha sobre os dois,
+       e depender de a chamada acontecer só depois seria contar com a
+       temporização em vez de garantir */
+    let obs = null;
+    let atraso = null;
+    let montou = false;
+
+    const montar = () => {
+      if (montou || !vivo) return;
+      montou = true;
+      obs?.disconnect();
+      cancelar();
+
+      import("../lib/esteira.js")
+        .then(({ montarEsteira }) =>
+          montarEsteira(palco.current, {
+            itens: ITENS,
+            aoTrocar: (k) => setI(k),
+          }),
+        )
+        .then((r) => {
+          if (!vivo) return r?.destruir();
+          if (!r) return;
+          c = r;
+          esteira.current = r;
+          setPronto(true);
+        })
+        .catch(() => {});
+    };
+
+    const ocioso = window.requestIdleCallback;
+    const cancelar = () =>
+      ocioso && window.cancelIdleCallback
+        ? cancelIdleCallback(atraso)
+        : clearTimeout(atraso);
+
+    atraso = ocioso
+      ? ocioso(montar, { timeout: 4000 })
+      : setTimeout(montar, 2500);
+
+    obs = new IntersectionObserver(
       (es) => {
-        if (!es.some((e) => e.isIntersecting)) return;
-        obs.disconnect();
-        import("../lib/esteira.js")
-          .then(({ montarEsteira }) =>
-            montarEsteira(palco.current, {
-              itens: ITENS,
-              aoTrocar: (k) => setI(k),
-            }),
-          )
-          .then((r) => {
-            if (!vivo) return r?.destruir();
-            if (!r) return;
-            c = r;
-            esteira.current = r;
-            setPronto(true);
-          })
-          .catch(() => {});
+        if (es.some((e) => e.isIntersecting)) montar();
       },
-      { rootMargin: "300px" },
+      { rootMargin: "600px" },
     );
     obs.observe(alvo);
 
     return () => {
       vivo = false;
-      obs.disconnect();
+      obs?.disconnect();
+      cancelar();
       c?.destruir();
       esteira.current = null;
     };

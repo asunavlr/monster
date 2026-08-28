@@ -23,6 +23,8 @@
    verde no metal sem queimar o realce. */
 export const VERDE_AMBIENTE = 0x4e7d0a;
 
+import { pegarModelo } from "./modelos.js";
+
 export function temWebGL() {
   try {
     const c = document.createElement("canvas");
@@ -48,8 +50,6 @@ export async function montarCena(
   if (!temWebGL()) return null;
 
   const THREE = await import("three");
-  const { GLTFLoader } =
-    await import("three/examples/jsm/loaders/GLTFLoader.js");
   const { RoomEnvironment } =
     await import("three/examples/jsm/environments/RoomEnvironment.js");
 
@@ -269,16 +269,10 @@ export async function montarCena(
      entrada assenta antes de o giro contínuo começar. */
   const FRENTE = Math.PI;
 
-  const carregador = new GLTFLoader();
-  const carregar = (url) =>
-    new Promise((ok) =>
-      carregador.load(
-        url,
-        (g) => ok(g.scene),
-        undefined,
-        () => ok(null),
-      ),
-    );
+  /* o carregamento vive no depósito compartilhado: assim o GLB já vem
+     decodificado da tela de abertura, em vez de parar a rolagem para
+     decodificar no meio do caminho */
+  const carregar = (url) => pegarModelo(url);
 
   const preparar = (obj) => {
     /* escala e origem vêm arbitrárias do GLB; normalizar pela caixa

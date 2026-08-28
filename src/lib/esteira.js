@@ -24,13 +24,12 @@
    ============================================================ */
 
 import { temWebGL, VERDE_AMBIENTE } from "./cena.js";
+import { pegarModelo } from "./modelos.js";
 
 export async function montarEsteira(host, { itens, aoTrocar } = {}) {
   if (!temWebGL() || !itens?.length) return null;
 
   const THREE = await import("three");
-  const { GLTFLoader } =
-    await import("three/examples/jsm/loaders/GLTFLoader.js");
   const { RoomEnvironment } =
     await import("three/examples/jsm/environments/RoomEnvironment.js");
 
@@ -165,16 +164,9 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
   const TOMBO = -0.42;
   const FRENTE = Math.PI;
 
-  const carregador = new GLTFLoader();
-  const carregar = (url) =>
-    new Promise((ok) =>
-      carregador.load(
-        url,
-        (g) => ok(g.scene),
-        undefined,
-        () => ok(null),
-      ),
-    );
+  /* mesmo depósito da cena do herói: o GLB chega decodificado da tela
+     de abertura em vez de parar a rolagem para decodificar aqui */
+  const carregar = (url) => pegarModelo(url);
 
   const preparar = (obj) => {
     const caixa = new THREE.Box3().setFromObject(obj);
