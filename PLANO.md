@@ -2,9 +2,16 @@
 
 Peça de demonstração. Comply Inc., ago/2026.
 
-> **Aviso.** A Monster não encomendou este trabalho. Marca, garra e nomes
-> de sabor pertencem a ela; isto é um conceito de redesenho para mostrar
-> capacidade. Publicar exigiria aprovação e os assets oficiais.
+> **Aviso.** A Monster não encomendou este trabalho, e a marca desta peça
+> é ORIGINAL — a garra deles não foi reproduzida, nem os assets baixados
+> (o site bloqueia acesso automatizado, e reproduzir marca registrada de
+> terceiro não é coisa que se faça numa peça de portfólio).
+>
+> O que existe aqui é uma identidade própria no mesmo território: preto
+> como superfície, verde ácido como corte. Se um dia virar conversa com a
+> marca, o logo real entra no lugar e o sistema continua de pé.
+>
+> As direções visuais estão em `mockups/`, publicadas em canvas.
 
 ---
 
@@ -48,11 +55,24 @@ Daí saem três decisões que valem para tudo:
 **01 · Abertura** — o corte. Três garras rasgam o preto e a página está
 atrás.
 
-**02 · Capa** — a lata em 3D girando devagar, tipografia em corpo de
-outdoor, garra atravessando as letras.
+**02 · Capa** ✔ feito — a PAREDE DE TIPO (direção B dos estudos). A
+manchete ocupa a tela e a lata ATRAVESSA as letras; a segunda linha é
+vazada, e é dentro dela que o produto aparece. O produto não ilustra o
+texto: ele o interrompe.
 
-**03 · O gole** — sequência dirigida pela rolagem: a lata abre, o líquido
-sobe, o verde toma a tela.
+Não há 3D. Havia — um cilindro em three.js com o rótulo desenhado em
+canvas — e saiu pelo motivo certo: sem a arte real do produto, uma lata
+renderizada INVENTA um rótulo, e rótulo inventado numa peça de marca é
+pior do que não ter lata. A silhueta em CSS é honesta sobre o que é, e
+some sem prejuízo no dia em que a foto entrar. Saíram junto ~185KB de
+three.js da primeira dobra.
+
+**03 · Manifesto** ✔ feito — a QUEBRA (direção D). O sistema se inverte:
+verde é superfície, preto é corte. Entra exatamente uma vez na página, e
+isso não é economia de ideia: verde chapado repetido transforma a marca
+em qualquer energético; uma vez, no meio do percurso, é um susto. Por
+isso também é curta — quebra de ritmo que ocupa muito tempo vira
+capítulo.
 
 **04 · Sabores** — a paleta inteira muda com o sabor escolhido, como no
 daps, mas aqui o fundo é preto e só o acento troca.
@@ -75,7 +95,6 @@ ela quebra.
 - **React + Vite**, **Tailwind v4** pelo plugin
 - **GSAP + ScrollTrigger** para a câmera e as sequências
 - **Lenis** para a rolagem
-- **three.js** sob demanda, só para a lata
 - **framer-motion** só para transição de estado de componente
 
 ## 6. Regras herdadas dos projetos anteriores
