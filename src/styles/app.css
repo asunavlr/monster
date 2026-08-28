@@ -991,13 +991,11 @@ ol {
    descobre que precisa de camada quando a animação começa, e aí
    rasteriza quatro palavras em corpo de outdoor dentro do orçamento de
    um quadro. São sete elementos, é barato — e o `clearProps` no fim
-   devolve a memória. */
+   devolve a memória. (O `.iv-bloco` recebe a dele na regra própria,
+   abaixo.) */
 .iv-linha > span {
   display: block;
   will-change: transform;
-}
-.iv-bloco {
-  will-change: transform, opacity;
 }
 
 .iv-frase {
@@ -1018,6 +1016,8 @@ ol {
   display: grid;
   gap: 0.5rem;
   align-content: start;
+  /* promovido antes do tween, pelo mesmo motivo das palavras do título */
+  will-change: transform, opacity;
   padding-top: clamp(14px, 2vh, 20px);
   border-top: 2px solid var(--preto);
 }
@@ -1121,9 +1121,15 @@ ol {
      quadro, para 10% de fundo aparecendo */
   background: #050505;
   border-block: 1px solid var(--linha);
-  /* a transição desta seção está mais abaixo, junto com a inversão da
-     Ultra: `transition` é atalho, e declarar duas vezes substitui em vez
-     de somar */
+  /* UMA DECLARAÇÃO SÓ, com tudo o que muda: `transition` é um atalho, e
+     uma segunda declaração substitui a primeira em vez de somar. Separar
+     a cor do tema da rampa de `--c` apagaria a segunda.
+
+     `--c` é a cor da linha ativa; as outras são a inversão da Ultra. */
+  transition:
+    --c 0.9s var(--ease),
+    background-color 0.7s var(--ease),
+    color 0.7s var(--ease);
 }
 .ln-topo {
   display: grid;
@@ -1359,17 +1365,7 @@ ol {
   color: #0b0b0b;
 }
 
-/* a cor de fundo e a do tipo levam o mesmo tempo da névoa da cena.
-
-   `--c` entra na MESMA declaração: `transition` é um atalho, e uma
-   segunda declaração não soma à primeira, substitui. Separadas, esta
-   apagaria a rampa da cor da linha ativa. */
-.ln {
-  transition:
-    --c 0.9s var(--ease),
-    background-color 0.7s var(--ease),
-    color 0.7s var(--ease);
-}
+/* o resto da seção acompanha o mesmo tempo da névoa da cena */
 .ln .titulo,
 .ln .ln-ficha h3,
 .ln .ln-desc,
