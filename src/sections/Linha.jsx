@@ -1,71 +1,152 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap, useGSAP, prefersReduced } from "../lib/anim.js";
 import { LINHA } from "../dados.js";
 
 /* ============================================================
    05 · A LINHA
 
-   O catálogo. Quatro latas reais, em PNG recortado, sobre um plinto de
-   luz na cor de cada linha.
+   O catálogo virou VITRINE 3D: a lata escolhida fica no centro do palco,
+   girando no próprio eixo como no herói, e trocar de produto dissolve
+   uma lata na outra em vez de trocar de foto.
 
-   TRÊS MOVIMENTOS, e cada um faz uma coisa diferente:
+   É a mesma `montarCena` do herói, montada uma segunda vez com dois
+   parâmetros diferentes: `desvio: 0` (aqui a lata é o assunto e fica
+   centrada — no herói ela vive na metade direita, porque o texto ocupa a
+   esquerda) e escala maior, já que nada disputa a área.
 
-   · PARALAXE — cada lata sobe num ritmo próprio enquanto a página rola.
-     Não é enfeite: latas paradas numa grade lêem como planilha, e o
-     deslocamento diferente entre vizinhas é o que dá volume à fileira.
+   TRÊS CUIDADOS QUE VALE ENTENDER ANTES DE MEXER:
 
-   · ZOOM — passar o mouse aproxima a lata e acende o plinto. É a
-     vitrine: o produto vem à frente, o resto recua.
+   · A CENA SÓ MONTA QUANDO A SEÇÃO CHEGA. Dois contextos WebGL vivos
+     desde o primeiro quadro custam memória e bateria numa página que
+     abre no herói. O IntersectionObserver adia isso para quando o
+     catálogo entra em cena — e uma vez montado, fica.
 
-     O zoom para em 1.35. As fotos têm 148 px de largura nativa, e além
-     disso o navegador passa a inventar pixel — a lata ficaria macia
-     justo no momento em que o olho foi convidado a olhar de perto.
+   · AS QUATRO APONTAM PARA O MESMO GLB por ora. A cena guarda um cache
+     por URL e clona, senão o mesmo arquivo de 2,5 MB seria decodificado
+     quatro vezes.
 
-   · DESTAQUE — a comum ocupa duas colunas e abre a fila. Catálogo sem
-     hierarquia é lista de preço.
+   · AS MINIATURAS CONTINUAM SENDO OS PNG. Elas precisam ser legíveis a
+     72px e carregar antes do 3D — um segundo canvas por item seria caro
+     e ilegível nesse tamanho.
    ============================================================ */
 
 export default function Linha() {
   const root = useRef(null);
+  const palco = useRef(null);
+  const cena = useRef(null);
+  const [i, setI] = useState(0);
+  const [pronto, setPronto] = useState(false);
+
+  const p = LINHA[i];
+
+  /* monta a cena na primeira vez que a seção aparece */
+  useEffect(() => {
+    const alvo = root.current;
+    if (!alvo) return;
+
+    let vivo = true;
+    let c = null;
+
+    const montar = () => {
+      import("../lib/cena.js")
+        .then(({ montarCena }) =>
+          montarCena(palco.current, {
+            sabores: LINHA,
+            desvio: 0,
+            escala: 4.2,
+            aoTrocar: (k) => setI(k),
+          }),
+        )
+        .then((r) => {
+          if (!vivo) return r?.destruir();
+          if (!r) return;
+          c = r;
+          cena.current = r;
+          setPronto(true);
+          if (!prefersReduced()) r.entrar(gsap);
+        })
+        .catch(() => {});
+    };
+
+    const obs = new IntersectionObserver(
+      (entradas) => {
+        if (!entradas.some((e) => e.isIntersecting)) return;
+        obs.disconnect();
+        montar();
+      },
+      { rootMargin: "300px" },
+    );
+    obs.observe(alvo);
+
+    return () => {
+      vivo = false;
+      obs.disconnect();
+      c?.destruir();
+      cena.current = null;
+    };
+  }, []);
 
   useGSAP(
     () => {
       if (prefersReduced()) return;
 
-      gsap.from(".ln-item", {
-        y: 40,
+      gsap.from(".ln-topo > *", {
+        y: 26,
         autoAlpha: 0,
-        duration: 0.7,
+        duration: 0.6,
         stagger: 0.08,
-        ease: "power2.out",
         scrollTrigger: { trigger: root.current, start: "top 76%", once: true },
       });
 
-      /* o paralaxe por lata. A distância vem do índice, então vizinhas
-         nunca andam juntas — que é o ponto. */
-      gsap.utils.toArray(".ln-lata", root.current).forEach((lata, k) => {
-        gsap.fromTo(
-          lata,
-          { yPercent: 6 + (k % 3) * 5 },
-          {
-            yPercent: -(6 + ((k + 1) % 3) * 5),
-            ease: "none",
-            immediateRender: false,
-            scrollTrigger: {
-              trigger: root.current,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.8,
-            },
-          },
-        );
+      gsap.from(".ln-opcao", {
+        y: 30,
+        autoAlpha: 0,
+        duration: 0.5,
+        stagger: 0.06,
+        ease: "power2.out",
+        scrollTrigger: { trigger: ".ln-lista", start: "top 88%", once: true },
       });
+
+      /* o mouse move a lata do palco, como no herói: sem isso a vitrine
+         parece um vídeo em loop em vez de um objeto na sala */
+      const mover = (e) => {
+        const r = palco.current?.getBoundingClientRect();
+        if (!r) return;
+        cena.current?.setAlvo(
+          ((e.clientX - r.left) / r.width) * 2 - 1,
+          ((e.clientY - r.top) / r.height) * 2 - 1,
+        );
+      };
+      const sai = () => cena.current?.solta();
+      const el = palco.current;
+      el?.addEventListener("pointermove", mover);
+      el?.addEventListener("pointerleave", sai);
+      return () => {
+        el?.removeEventListener("pointermove", mover);
+        el?.removeEventListener("pointerleave", sai);
+      };
     },
     { scope: root },
   );
 
+  const escolher = (k) => {
+    if (k === i) return;
+    /* o React acompanha a cena, não o contrário: `trocar` dispara o
+       `aoTrocar`, que chama o `setI`. Assim texto e lata nunca ficam
+       fora de sincronia se a dissolução for interrompida. */
+    if (cena.current) cena.current.trocar(gsap, k);
+    else setI(k);
+  };
+
   return (
-    <section className="ln" id="linha" ref={root} aria-labelledby="ln-t">
+    <section
+      className="ln"
+      id="linha"
+      ref={root}
+      style={{ "--c": p.cor }}
+      data-pronto={pronto ? "1" : "0"}
+      aria-labelledby="ln-t"
+    >
       <header className="ln-topo">
         <p className="rotulo">05 · a linha</p>
         <h2 className="titulo" id="ln-t">
@@ -73,30 +154,39 @@ export default function Linha() {
         </h2>
       </header>
 
-      <ul className="ln-grade">
-        {LINHA.map((p) => (
-          <li
-            className={`ln-item${p.destaque ? " ln-item--destaque" : ""}`}
-            key={p.id}
-            style={{ "--c": p.cor }}
-          >
-            <div className="ln-palco">
-              {/* o plinto: a luz da cor da linha no chão da vitrine */}
-              <span className="ln-luz" aria-hidden="true" />
-              <img
-                className="ln-lata"
-                src={p.img}
-                alt={`Lata de ${p.nome} ${p.sub}`}
-                loading="lazy"
-                draggable={false}
-              />
-            </div>
+      <div className="ln-vitrine">
+        {/* o palco 3D. A lata escolhida gira aqui; a troca dissolve uma
+            na outra dentro da própria cena. */}
+        <div className="ln-palco" ref={palco} aria-hidden="true" />
 
-            <div className="ln-texto">
-              <p className="ln-sub">{p.sub}</p>
-              <h3>{p.nome}</h3>
-              <p className="ln-desc">{p.d}</p>
-            </div>
+        {/* enquanto o WebGL não sobe (ou não existe), o PNG segura o
+            lugar — a vitrine nunca fica vazia */}
+        <img className="ln-reserva" src={p.img} alt="" aria-hidden="true" />
+
+        {/* a ficha vive fora do canvas: texto dentro de WebGL não é
+            selecionável nem lido por leitor de tela */}
+        <div className="ln-ficha" key={p.id}>
+          <p className="ln-sub">{p.sub}</p>
+          <h3>{p.nome}</h3>
+          <p className="ln-desc">{p.d}</p>
+        </div>
+      </div>
+
+      <ul className="ln-lista" role="tablist" aria-label="linha de produtos">
+        {LINHA.map((o, k) => (
+          <li key={o.id}>
+            <button
+              className="ln-opcao"
+              type="button"
+              role="tab"
+              aria-selected={k === i}
+              style={{ "--c": o.cor }}
+              onClick={() => escolher(k)}
+            >
+              <img src={o.img} alt="" aria-hidden="true" loading="lazy" />
+              <b>{o.nome}</b>
+              <i>{o.sub}</i>
+            </button>
           </li>
         ))}
       </ul>

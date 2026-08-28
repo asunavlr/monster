@@ -28,7 +28,16 @@ export function temWebGL() {
   }
 }
 
-export async function montarCena(host, { sabores, aoTrocar } = {}) {
+/* `desvio` e `escala` são parâmetros porque a cena passou a ser usada em
+   dois lugares com composições diferentes: no herói a lata vive na
+   metade DIREITA (o texto ocupa a esquerda), e no catálogo ela fica
+   CENTRADA, porque lá a lata é o assunto e a lista corre por baixo. Sem
+   isso, o catálogo herdaria o deslocamento do herói e a lata escolhida
+   apareceria torta no palco. */
+export async function montarCena(
+  host,
+  { sabores, aoTrocar, desvio = 2.15, escala = 3.7 } = {},
+) {
   if (!temWebGL()) return null;
 
   const THREE = await import("three");
@@ -81,7 +90,7 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
      origem da cena).
 
      Em telefone volta a zero: em coluna única não há metade direita. */
-  const DESVIO_X = 2.15;
+  const DESVIO_X = desvio;
   const estreito = () => window.innerWidth < 900;
 
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -187,7 +196,7 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
        manchete. Com o texto à esquerda e a lata na metade direita, o
        limite deixa de ser o texto e passa a ser a moldura — 3.7 chega
        perto de encher a altura da cena, que é onde ela impõe. */
-    const e = 3.7 / tam.y;
+    const e = escala / tam.y;
     obj.scale.setScalar(e);
     obj.position.sub(centro.multiplyScalar(e));
     /* o objeto fica DIREITO aqui; quem inclina é o grupo, abaixo */
@@ -211,9 +220,20 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
     return obj;
   };
 
+  /* CACHE POR URL. O catálogo aponta quatro sabores para o mesmo GLB
+     enquanto os outros modelos não chegam, e sem isto o mesmo arquivo de
+     2,5 MB seria decodificado quatro vezes — o download vem do cache do
+     navegador, mas o parse não. Clonar custa a geometria compartilhada e
+     um material novo, que `preparar` já cria de qualquer forma. */
+  const cache = new Map();
   const latas = [];
   for (const s of sabores) {
-    const o = await carregar(s.modelo);
+    let base = cache.get(s.modelo);
+    if (base === undefined) {
+      base = await carregar(s.modelo);
+      cache.set(s.modelo, base);
+    }
+    const o = base ? base.clone(true) : null;
     if (!o) continue;
     preparar(o);
     o.visible = false;

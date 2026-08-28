@@ -187,6 +187,11 @@ export const LINHA = [
     cor: "#a6ff00",
     d: "a receita de 2002. taurina, ginseng, 160 mg de cafeína.",
     img: "/produtos/original.png",
+    /* TODAS APONTAM PARA A MESMA LATA POR ORA. Os modelos por sabor
+       ainda não chegaram, e a cena já sabe trocar entre eles: quando os
+       GLB reais entrarem, só este campo muda. */
+    modelo: "/modelo/lata-preta.glb",
+    acento: "#a6ff00",
     /* o favorito da casa: ganha o dobro de espaço na grade e é o único
        que abre a fila. Catálogo sem hierarquia é lista de preço. */
     destaque: true,
@@ -198,6 +203,8 @@ export const LINHA = [
     cor: "#e8eef2",
     d: "corpo leve, sem açúcar, mesma cafeína.",
     img: "/produtos/ultra.png",
+    modelo: "/modelo/lata-preta.glb",
+    acento: "#e8eef2",
   },
   {
     id: "dragon",
@@ -206,6 +213,8 @@ export const LINHA = [
     cor: "#d9e04c",
     d: "chá gelado com limão e cafeína.",
     img: "/produtos/dragon.png",
+    modelo: "/modelo/lata-preta.glb",
+    acento: "#d9e04c",
   },
   {
     id: "juice",
@@ -214,6 +223,8 @@ export const LINHA = [
     cor: "#ff7a5c",
     d: "suco de fruta na mistura, à base de guaraná.",
     img: "/produtos/juice.png",
+    modelo: "/modelo/lata-preta.glb",
+    acento: "#ff7a5c",
   },
 ];
 
