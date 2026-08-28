@@ -16,6 +16,13 @@
    `null` e a página segue sem cena.
    ============================================================ */
 
+/* O verde que a lata REFLETE. Não é o `--verde` da marca (#a6ff00) por
+   um motivo físico: aquele é a cor da tinta sob luz branca, e usá-lo
+   como cor de LUZ soma duas vezes — o reflexo estoura em amarelo-limão e
+   o alumínio perde o desenho. Este é o mesmo tom rebaixado, que devolve
+   verde no metal sem queimar o realce. */
+const VERDE_AMBIENTE = 0x4e7d0a;
+
 export function temWebGL() {
   try {
     const c = document.createElement("canvas");
@@ -93,8 +100,34 @@ export async function montarCena(
   const DESVIO_X = desvio;
   const estreito = () => window.innerWidth < 900;
 
+  /* ---------- o ambiente ----------
+
+     O QUE A LATA REFLETE É ISTO. Metal não tem cor própria em render
+     físico: ele devolve o que está em volta. Com o `RoomEnvironment`
+     puro — um estúdio branco — a lata reflete cinza, e era daí que vinha
+     o brilho lavado.
+
+     Aqui o estúdio vira um ambiente montado: as luzes brancas do quarto
+     padrão são substituídas por painéis VERDES, e sobra uma só faixa
+     branca no alto. A branca é o que mantém a leitura do formato — um
+     ambiente 100% verde tira toda referência neutra e o alumínio deixa
+     de parecer alumínio, vira plástico pintado. */
+  const ambiente = () => {
+    const q = new RoomEnvironment();
+    q.traverse((n) => {
+      if (!n.isMesh || !n.material?.isMeshStandardMaterial) return;
+      const alto = n.position.y > 0.8;
+      /* a faixa do teto fica branca e fraca; o resto vira verde forte */
+      n.material.color.set(alto ? 0xffffff : 0x0a0a0a);
+      if (n.material.emissive) {
+        n.material.emissive.set(alto ? 0xdfe9d0 : VERDE_AMBIENTE);
+      }
+    });
+    return q;
+  };
+
   const pmrem = new THREE.PMREMGenerator(renderer);
-  cena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  cena.environment = pmrem.fromScene(ambiente(), 0.04).texture;
 
   const chave = new THREE.DirectionalLight(0xffffff, 2.6);
   chave.position.set(2.6, 3.4, 4.2);

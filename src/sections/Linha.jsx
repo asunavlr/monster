@@ -30,6 +30,10 @@ import { LINHA } from "../dados.js";
      e ilegível nesse tamanho.
    ============================================================ */
 
+/* as latas que têm GLB, e de quebra o mapa entre os dois índices */
+const COM_MODELO = LINHA.filter((o) => o.modelo);
+const NA_CENA = LINHA.map((o) => COM_MODELO.findIndex((m) => m.id === o.id));
+
 export default function Linha() {
   const root = useRef(null);
   const palco = useRef(null);
@@ -52,10 +56,13 @@ export default function Linha() {
       import("../lib/cena.js")
         .then(({ montarCena }) =>
           montarCena(palco.current, {
-            sabores: LINHA,
+            /* SÓ AS QUE TÊM MODELO entram na cena — carregar `null`
+               derrubaria o loader. Como isso torna o índice da cena
+               diferente do índice do catálogo, a tradução vive em
+               COM_MODELO e é usada nos dois sentidos. */
+            sabores: COM_MODELO,
             desvio: 0,
             escala: 4.2,
-            aoTrocar: (k) => setI(k),
           }),
         )
         .then((r) => {
@@ -130,27 +137,82 @@ export default function Linha() {
     { scope: root },
   );
 
-  /* o carrossel segue a escolha. Vale para o clique numa lata fora da
-     vista e para as setas, que podem dar a volta do último ao primeiro —
-     sem isto a seta avançaria o 3D e o trilho ficaria para trás. */
+  /* O CARROSSEL SEGUE A ESCOLHA — e a escolha segue o carrossel.
+
+     São dois sentidos e eles se mordem: rolar até o centro dispara a
+     seleção, e a seleção rola até o centro. Sem trava, um clique faria a
+     rolagem programada disparar uma nova seleção, que rolaria de novo.
+
+     `dirigindo` é essa trava: ela marca que a rolagem em curso partiu do
+     código, e o ouvinte a ignora até ela terminar. */
+  const dirigindo = useRef(false);
+  const parada = useRef(null);
+
   useEffect(() => {
     const alvo = trilho.current?.children?.[i];
     if (!alvo) return;
+    dirigindo.current = true;
+    clearTimeout(parada.current);
     alvo.scrollIntoView({
       behavior: prefersReduced() ? "auto" : "smooth",
       inline: "center",
       block: "nearest",
     });
+    parada.current = setTimeout(() => {
+      dirigindo.current = false;
+    }, 600);
+    return () => clearTimeout(parada.current);
   }, [i]);
 
+  /* ANDAR PARA O LADO É ESCOLHER. O item mais próximo do centro do
+     trilho vira o selecionado assim que a rolagem descansa — é o gesto
+     de escolher personagem, onde a vaga do meio é a escolhida.
+
+     O debounce de 90ms existe porque o evento de rolagem dispara dezenas
+     de vezes por gesto: sem ele, arrastar de uma ponta à outra montaria
+     e desmontaria a lata em cada item do caminho. */
+  useEffect(() => {
+    const el = trilho.current;
+    if (!el) return;
+    let t = null;
+
+    const descansou = () => {
+      if (dirigindo.current) return;
+      const meio = el.scrollLeft + el.clientWidth / 2;
+      let perto = 0;
+      let menor = Infinity;
+      [...el.children].forEach((li, k) => {
+        const c = li.offsetLeft + li.offsetWidth / 2;
+        const d = Math.abs(c - meio);
+        if (d < menor) {
+          menor = d;
+          perto = k;
+        }
+      });
+      escolherRef.current(perto);
+    };
+
+    const aoRolar = () => {
+      clearTimeout(t);
+      t = setTimeout(descansou, 90);
+    };
+    el.addEventListener("scroll", aoRolar, { passive: true });
+    return () => {
+      clearTimeout(t);
+      el.removeEventListener("scroll", aoRolar);
+    };
+  }, []);
+
+  const escolherRef = useRef(null);
+
   const escolher = (k) => {
-    if (k === i) return;
-    /* o React acompanha a cena, não o contrário: `trocar` dispara o
-       `aoTrocar`, que chama o `setI`. Assim texto e lata nunca ficam
-       fora de sincronia se a dissolução for interrompida. */
-    if (cena.current) cena.current.trocar(gsap, k);
-    else setI(k);
+    if (k === i || k < 0 || k >= LINHA.length) return;
+    setI(k);
+    /* só troca a lata da cena quando a escolhida TEM modelo; nas outras
+       o palco fica com a arte ampliada e a cena para onde estava */
+    if (NA_CENA[k] >= 0) cena.current?.trocar(gsap, NA_CENA[k]);
   };
+  escolherRef.current = escolher;
 
   return (
     <section
@@ -158,7 +220,7 @@ export default function Linha() {
       id="linha"
       ref={root}
       style={{ "--c": p.cor }}
-      data-pronto={pronto ? "1" : "0"}
+      data-pronto={pronto && !!p.modelo ? "1" : "0"}
       aria-labelledby="ln-t"
     >
       <header className="ln-topo">
@@ -178,9 +240,22 @@ export default function Linha() {
             na outra dentro da própria cena. */}
         <div className="ln-palco" ref={palco} aria-hidden="true" />
 
-        {/* enquanto o WebGL não sobe (ou não existe), o PNG segura o
-            lugar — a vitrine nunca fica vazia */}
-        <img className="ln-reserva" src={p.img} alt="" aria-hidden="true" />
+        {/* A ARTE NO PALCO. Faz dois papéis com a mesma tag:
+
+            · reserva, enquanto o WebGL não sobe (ou nunca sobe);
+            · substituta definitiva das latas sem GLB — elas aparecem
+              pela própria arte ampliada, em vez de emprestarem o modelo
+              de outra lata.
+
+            Por isso o `data-3d` não olha só se a cena está pronta: ele
+            pergunta se ESTA lata tem modelo. */}
+        <img
+          className="ln-reserva"
+          src={p.img}
+          alt=""
+          aria-hidden="true"
+          key={p.id}
+        />
 
         {/* a ficha vive fora do canvas: texto dentro de WebGL não é
             selecionável nem lido por leitor de tela */}

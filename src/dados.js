@@ -174,14 +174,13 @@ export const INVERTIDO = {
    A família como a loja apresenta: nome, cor da linha e o que ela é. As
    IMAGENS ESTÃO FALTANDO — temos duas latas em 3D e quatro fotos livres,
    nenhuma por sabor. Cada item traz `img: null`, e o cartão desenha uma
-   DUAS ENTRADAS, PORQUE SÃO DOIS MODELOS. A vitrine é 3D: cada produto
-   aqui precisa de um GLB para girar no palco. Só existem dois — a preta
-   e a Ultra —, e apontar Dragon e Juice para a lata errada faria a peça
-   mentir sobre o catálogo.
+   `modelo` PODE SER NULO. A vitrine gira um GLB no centro, e só duas
+   latas têm modelo: a preta e a Ultra. As outras duas entram assim
+   mesmo, com a própria arte ampliada no palco — o carrossel de escolha
+   precisa da linha inteira para fazer sentido, e emprestar o modelo de
+   uma lata para outra faria a peça mentir sobre o catálogo.
 
-   Os PNG de Dragon Ice Tea e Juice Monster continuam em `public/produtos`
-   à espera dos modelos: quando chegarem, cada um volta como mais um
-   objeto aqui e o carrossel só passa a rolar. */
+   Quando os GLB chegarem, muda só este campo. */
 export const LINHA = [
   {
     id: "energy",
@@ -203,7 +202,31 @@ export const LINHA = [
     modelo: "/modelo/lata-ultra.glb",
     acento: "#e8eef2",
   },
+  {
+    id: "dragon",
+    nome: "Dragon Ice Tea",
+    sub: "lemon",
+    cor: "#d9e04c",
+    d: "chá gelado com limão e cafeína.",
+    img: "/produtos/dragon.png",
+    /* SEM `modelo`: não existe GLB desta lata ainda. No palco ela aparece
+       pela própria arte, ampliada, em vez de emprestar o modelo de outra
+       — emprestar faria a peça mentir sobre o catálogo. */
+    modelo: null,
+    acento: "#d9e04c",
+  },
+  {
+    id: "juice",
+    nome: "Juice Monster",
+    sub: "pacific punch",
+    cor: "#ff7a5c",
+    d: "suco de fruta na mistura, à base de guaraná.",
+    img: "/produtos/juice.png",
+    modelo: null,
+    acento: "#ff7a5c",
+  },
 ];
+
 
 /* O rodapé em colunas, como um site de marca de verdade: produto,
    institucional e canais. Os destinos são âncoras da própria página ou

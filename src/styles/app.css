@@ -1129,6 +1129,14 @@ ol {
      passar a transbordar, `center` puro tornaria o primeiro item
      inalcançável, porque ele sairia pelo lado negativo da rolagem. */
   justify-content: safe center;
+  /* FOLGA NAS PONTAS, e ela precisa ser ESPAÇO DE VERDADE. Sem isso o
+     primeiro e o último item nunca alcançam o centro do trilho — a
+     rolagem acaba antes —, e como é o centro que seleciona, as duas
+     pontas ficariam inescolhíveis pelo gesto.
+
+     `scroll-padding` não serve aqui: ele só reposiciona o alvo de uma
+     rolagem programada, não cria o caminho que falta. */
+  padding-inline: calc(50% - clamp(85px, 12vw, 130px));
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   background: var(--linha);
@@ -1152,9 +1160,6 @@ ol {
   background: var(--carvao);
   text-align: center;
   cursor: pointer;
-  transition:
-    background 0.3s var(--ease),
-    box-shadow 0.3s var(--ease);
 }
 .ln-opcao img {
   width: auto;
@@ -1180,6 +1185,24 @@ ol {
 .ln-opcao:hover img {
   scale: 1.08;
 }
+/* AS VAGAS RECUAM. A do meio é a escolhida — gesto de escolher
+   personagem —, então as outras ficam menores, apagadas e
+   dessaturadas, para o centro ser o único lugar onde o olho para. */
+.ln-opcao:not([aria-selected="true"]) {
+  opacity: 0.4;
+  scale: 0.88;
+  filter: saturate(0.5);
+  transition:
+    opacity 0.4s var(--ease),
+    scale 0.4s var(--ease),
+    filter 0.4s var(--ease),
+    background 0.3s var(--ease),
+    box-shadow 0.3s var(--ease);
+}
+.ln-opcao:hover {
+  opacity: 0.75;
+}
+
 /* a escolhida: barra da cor da linha por dentro da borda de cima. Só
    cor não bastaria — a fila inteira já é colorida pelas latas. */
 .ln-opcao[aria-selected="true"] {
