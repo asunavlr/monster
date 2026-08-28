@@ -198,6 +198,17 @@ export default function Nav() {
               exit={{ opacity: 0, y: -14 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             >
+              {/* a folha cobre a tela toda, então ela precisa da própria
+                  saída: o botão da barra fica escondido atrás dela */}
+              <button
+                type="button"
+                className="nv-folha-x"
+                onClick={fechar}
+                aria-label="Fechar menu"
+              >
+                <X size={22} aria-hidden="true" />
+              </button>
+
               {MENU.map(([id, rot]) => (
                 <a key={id} href={`#${id}`} onClick={fechar}>
                   {rot}

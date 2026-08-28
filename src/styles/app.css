@@ -493,17 +493,23 @@ ol {
    fica sobre um fundo animado, sem borda de fora, no exato lugar onde a
    pessoa acabou de tocar. Em tela cheia não há dúvida de que abriu.
 
-   `z-index` acima da tarja (90) e abaixo da cortina de abertura (150).
-   O número só passou a valer quando a folha saiu do cabeçalho para o
+   COBRE A TELA INTEIRA, tarja incluída. Começava abaixo da barra, e com
+   a tarja correndo por cima o menu parecia estar POR BAIXO do carrossel.
+   Cobrindo tudo não há dúvida: enquanto o menu está aberto, ele é a
+   única coisa na tela.
+
+   `z-index` acima da tarja (90) e abaixo da cortina de abertura (150). O
+   número só passou a valer quando a folha saiu do cabeçalho para o
    `body`, por portal: dentro de `.nv`, que tem z-index 60 e por isso é um
    contexto de empilhamento, qualquer valor de filho só compara com
    irmãos ali dentro. */
 .nv-folha {
   position: fixed;
   z-index: 120;
-  inset: calc(var(--h-tarja) + 64px) 0 0;
+  inset: 0;
   display: grid;
   align-content: start;
+  padding-top: calc(env(safe-area-inset-top) + 12px);
   gap: 0;
   background: var(--preto);
   border-top: 1px solid var(--linha);
@@ -520,6 +526,20 @@ ol {
   text-transform: uppercase;
   letter-spacing: 0.01em;
 }
+.nv-folha-x {
+  justify-self: end;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 0.6rem;
+  border: 1px solid var(--linha);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
 .nv-folha-cta {
   margin-top: 1.2rem;
   padding: 1rem !important;
@@ -780,19 +800,27 @@ ol {
        em `cena.js`). A reserva é proporcional à tela e não os 300px
        cravados de antes: num aparelho baixo, 300px comiam metade da
        altura e o texto começava fora da dobra. */
-    padding-block: calc(var(--h-tarja) + var(--faixa-lata))
-      clamp(36px, 6vh, 60px);
-  }
-  /* O PALCO VIRA UMA FAIXA. Em telas largas o canvas cobre a seção
-     inteira para a cena e o texto se cruzarem; em coluna única isso é
-     justamente o problema, porque a seção fica altíssima e a lata, que
-     ocupa uma fração da ALTURA DA CENA, vira centenas de pixels em cima
-     do texto.
+    /* A LATA FICA EMBAIXO. Ela chegou a ocupar a faixa de cima, e ali
+       ela empurra a manchete para fora da dobra: quem abre a página vê
+       produto antes de saber o que a página diz.
 
-     Limitando o palco ao respiro do topo, a lata passa a caber por
-     construção: a mesma fração de uma caixa menor. */
+       Com o texto primeiro e a lata no rodapé da seção, a leitura começa
+       na manchete e o produto aparece como conclusão — que é a mesma
+       ordem da versão de mesa, onde o olho vai da esquerda para a
+       direita. */
+    padding-block: calc(var(--h-tarja) + 76px)
+      calc(var(--faixa-lata) + clamp(12px, 3vh, 24px));
+  }
+  /* O PALCO VIRA UMA FAIXA, no rodapé. Em telas largas o canvas cobre a
+     seção inteira para a cena e o texto se cruzarem; em coluna única
+     isso é justamente o problema, porque a seção fica altíssima e a
+     lata, que ocupa uma fração da ALTURA DA CENA, vira centenas de
+     pixels em cima do texto.
+
+     Limitando o palco a uma faixa, a lata cabe por construção: a mesma
+     fração de uma caixa menor. */
   .cp-palco {
-    inset: calc(var(--h-tarja) + 8px) 0 auto 0;
+    inset: auto 0 0 0;
     height: var(--faixa-lata);
   }
   .cp-h1 {
