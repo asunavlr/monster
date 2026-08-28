@@ -55,6 +55,8 @@
 }
 
 body {
+  /* transparente sobre o shader; o preto continua sendo a cor de base
+     do documento para quando o WebGL não sobe */
   background: var(--preto);
   color: var(--tinta);
   font-family: var(--sans);
@@ -72,6 +74,23 @@ html.travado {
   scrollbar-gutter: stable;
   touch-action: none;
   overscroll-behavior: none;
+}
+
+/* O shader fica FIXO atrás de tudo. Fixo e não absoluto: rolando, um
+   fundo absoluto de 100svh acabaria no fim da primeira tela e o resto da
+   página ficaria preto — fixo, ele acompanha a leitura inteira.
+
+   As seções que precisam de fundo sólido continuam com o seu; as que não
+   precisam deixam o shader aparecer. É essa alternância que dá ritmo sem
+   pesar: o shader não compete com texto, ele respira entre os blocos. */
+.fundo {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 a {
@@ -532,7 +551,10 @@ ol {
 
 .dt {
   padding: clamp(70px, 12vh, 140px) var(--pad);
-  background: var(--carvao);
+  /* quase opaco, não opaco: deixa o shader passar por baixo sem tirar
+     contraste da ficha */
+  background: rgba(8, 8, 8, 0.86);
+  backdrop-filter: blur(8px);
   border-block: 1px solid var(--linha);
 }
 .dt-topo {
@@ -894,6 +916,14 @@ ol {
 .cp-foto--fundo img {
   filter: blur(26px) brightness(0.45) saturate(1.1);
   transform: scale(1.16);
+}
+/* a capa cobre o shader: ela já tem plano focal próprio, e dois fundos
+   animados na mesma tela brigam pelo mesmo olho */
+.cp-fotos::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
 }
 /* o gelo: menos desfocado e mascarado só na base, onde ele encosta na
    lata. Sem a máscara, a foto inteira apareceria e viraria uma segunda
