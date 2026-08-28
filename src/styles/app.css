@@ -223,13 +223,21 @@ ol {
   place-items: center;
   pointer-events: none;
 }
-/* Três lâminas cobrem a tela e saem em diagonal, com atrasos diferentes.
-   Não é fade: a marca corta, e a cortina tinha de sair pelo mesmo verbo
-   que a página inteira usa. */
+/* A CORTINA É VERDE, e é a única tela verde inteira que a página tem
+   depois da seção da inversão.
+
+   A regra da identidade é que preto é superfície e verde é corte, e
+   pintar tela cheia de verde a quebra — mas aqui a quebra É o assunto:
+   a página começa invertida e as lâminas rasgam o verde para revelar o
+   preto por baixo. A inversão dura dois segundos e nunca mais volta, o
+   que é exatamente o peso que ela deve ter.
+
+   Três lâminas em diagonal, com atrasos diferentes: não é fade, a marca
+   corta, e a cortina sai pelo mesmo verbo que a página inteira usa. */
 .ab-lamina {
   position: absolute;
   inset: 0;
-  background: var(--preto);
+  background: var(--verde);
   transition: translate 0.9s cubic-bezier(0.7, 0, 0.2, 1);
 }
 .ab-lamina[data-i="0"] {
@@ -264,13 +272,16 @@ ol {
 .ab[data-saindo="1"] .ab-meio {
   opacity: 0;
 }
-/* A GARRA OFICIAL, riscada na tela por um clip-path que corre. Soletrar
-   MONSTER em tipo genérico era o recurso de quem não tem logotipo — e a
-   fonte de lá nem era a mesma do rótulo da capa, então a troca aparecia
-   no primeiro segundo. */
+/* A GARRA EM PRETO SOBRE O VERDE, riscada por um clip-path que corre.
+
+   A arte oficial é clara (garra verde, palavra branca) e sobre verde ela
+   sumiria. `brightness(0)` achata o PNG inteiro para preto puro mantendo
+   o canal alfa: é a mesma silhueta, na tinta que o fundo pede — e não
+   depende de eu ter um segundo arquivo do logotipo em preto. */
 .ab-garra {
   width: min(62vw, 520px);
   height: auto;
+  filter: brightness(0);
 }
 .ab-grito {
   margin-top: 0.4rem;
@@ -278,18 +289,19 @@ ol {
   font-size: 0.74rem;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: var(--acento);
+  /* preto sobre verde, como todo o resto da inversão */
+  color: rgba(0, 0, 0, 0.72);
 }
 .ab-barra {
   width: min(46vw, 260px);
   height: 2px;
   margin-top: 0.8rem;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.2);
 }
 .ab-barra i {
   display: block;
   height: 100%;
-  background: var(--acento);
+  background: var(--preto);
   transform-origin: left;
 }
 

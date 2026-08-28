@@ -143,7 +143,7 @@ export default function Galeria() {
           a marca <span className="destaque">mora</span> aqui
         </h2>
         <p className="gl-sub">
-          moto, música, games, esporte. a Monster não patrocina esses lugares —
+          moto, música, games, esporte. a Monster não patrocina esses lugares.
           ela nasceu dentro deles.
         </p>
       </div>

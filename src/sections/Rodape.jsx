@@ -65,7 +65,7 @@ export default function Rodape() {
         <p className="rp-aviso">
           Conceito de redesenho, sem vínculo com a Monster Energy. Marca, garra
           e nomes de produto pertencem a Monster Energy Company. Peça de
-          demonstração — não é material oficial.
+          demonstração, não é material oficial.
         </p>
         <p className="rp-comply">
           Feito por{" "}

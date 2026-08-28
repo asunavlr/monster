@@ -114,7 +114,7 @@ export default function Nav() {
         <a
           className="nv-marca"
           href="#topo"
-          aria-label="Monster Energy — início"
+          aria-label="Monster Energy, início"
         >
           <img
             src="/marca/claw.png"

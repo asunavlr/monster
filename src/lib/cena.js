@@ -244,7 +244,12 @@ export async function montarCena(
         n.material.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
         n.material.map.needsUpdate = true;
       }
-      if (n.material.metalness === undefined || n.material.metalness < 0.2) {
+      /* METAL SÓ ONDE NÃO HÁ TEXTURA. Este atalho existe para GLB sem
+         material PBR decente, onde a lata sairia fosca como papel. Num
+         modelo COM textura ele é destrutivo: um scan fotogramétrico é
+         dielétrico, e forçar metalness 0.82 nele transforma a arte
+         impressa em cromo e apaga o rótulo. */
+      if (!n.material.map && (n.material.metalness ?? 0) < 0.2) {
         n.material.metalness = 0.82;
         n.material.roughness = 0.3;
       }

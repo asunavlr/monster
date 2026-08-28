@@ -128,7 +128,7 @@ export const HORAS = [
   {
     h: "03:00",
     t: "a hora",
-    d: "a lata abre. 160 mg, taurina, ginseng — e mais três horas de estrada.",
+    d: "a lata abre. 160 mg, taurina, ginseng, e mais três horas de estrada.",
     acende: true,
   },
   {

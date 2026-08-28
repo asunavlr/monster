@@ -128,7 +128,12 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
       if (n.material.map) {
         n.material.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
       }
-      if (n.material.metalness === undefined || n.material.metalness < 0.2) {
+      /* METAL SÓ ONDE NÃO HÁ TEXTURA. Este atalho existe para GLB sem
+         material PBR decente, onde a lata sairia fosca como papel. Num
+         modelo COM textura ele é destrutivo: um scan fotogramétrico é
+         dielétrico, e forçar metalness 0.82 nele transforma a arte
+         impressa em cromo e apaga o rótulo. */
+      if (!n.material.map && (n.material.metalness ?? 0) < 0.2) {
         n.material.metalness = 0.82;
         n.material.roughness = 0.3;
       }
@@ -245,10 +250,20 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
       const peso = Math.max(0, 1 - ad);
       v.giro += dt * 0.42 * peso;
       v.obj.rotation.y = FRENTE + v.giro;
-      /* as de fora ficam menores ALÉM da perspectiva: num fov fechado o
-         recuo em Z sozinho quase não separa, e é a diferença de tamanho
-         que diz qual está escolhida */
-      const e = 1 - Math.min(ad, 3) * 0.15;
+      /* SÓ A DO CENTRO CRESCE.
+
+         A tentativa anterior subiu a escala base, e com isso TODAS as
+         latas cresceram — o destaque não vem de aumentar a fileira,
+         vem da diferença entre o meio e o resto.
+
+         A queda é em dois trechos: forte na primeira vaga (é ali que a
+         escolhida se separa) e suave depois, porque da segunda em diante
+         a perspectiva e a névoa já fazem o trabalho. Os valores devolvem
+         as vizinhas exatamente ao tamanho que tinham antes de a
+         escolhida crescer. */
+      const perto = Math.min(ad, 1);
+      const longe = Math.max(0, Math.min(ad, 3) - 1);
+      const e = 1 - perto * 0.29 - longe * 0.046;
       v.berco.scale.setScalar(e);
     });
 
