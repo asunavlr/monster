@@ -96,8 +96,14 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
 
   const cena = new THREE.Scene();
   /* a névoa apaga as latas do fundo da fileira: é ela que transforma
-     "latas menores" em "latas longe" */
+     "latas menores" em "latas longe".
+
+     A COR DELA ACOMPANHA O FUNDO DA SEÇÃO, e isso não é enfeite: névoa
+     é a cor para a qual o distante desaparece. Com a seção clara e a
+     névoa preta, as latas do fundo ESCURECERIAM em vez de sumir — o
+     oposto de profundidade, um borrão escuro sobre fundo claro. */
   cena.fog = new THREE.FogExp2(0x000000, 0.055);
+  const nevoaAlvo = new THREE.Color(0x000000);
 
   const camera = new THREE.PerspectiveCamera(30, larg() / alt(), 0.1, 90);
   camera.position.set(0, 0.2, 9);
@@ -277,6 +283,11 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
     raf = requestAnimationFrame(loop);
     const dt = Math.min(relogio.getDelta(), 0.05);
 
+    /* a névoa persegue o alvo em vez de saltar: a troca de tema tem de
+       durar o mesmo tempo da transição de cor do CSS, ou a cena muda
+       antes da caixa */
+    cena.fog.color.lerp(nevoaAlvo, Math.min(1, dt * 1.6));
+
     desloc += (alvo - desloc) * Math.min(1, dt * 6);
     mouse.x += (mouse.tx - mouse.x) * Math.min(1, dt * 4);
     mouse.y += (mouse.ty - mouse.y) * Math.min(1, dt * 4);
@@ -422,6 +433,10 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
       return vagas.findIndex((v) => v.berco === no);
     },
 
+    /* o tema da cena: a cor para a qual as latas distantes desaparecem */
+    setNevoa(hex) {
+      nevoaAlvo.set(hex);
+    },
     setAlvo(nx, ny) {
       mouse.tx = nx;
       mouse.ty = ny;

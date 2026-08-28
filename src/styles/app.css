@@ -1121,7 +1121,9 @@ ol {
      quadro, para 10% de fundo aparecendo */
   background: #050505;
   border-block: 1px solid var(--linha);
-  transition: --c 0.9s var(--ease);
+  /* a transição desta seção está mais abaixo, junto com a inversão da
+     Ultra: `transition` é atalho, e declarar duas vezes substitui em vez
+     de somar */
 }
 .ln-topo {
   display: grid;
@@ -1288,6 +1290,96 @@ ol {
   font-size: 0.7rem;
   letter-spacing: 0.2em;
   color: var(--tinta-tenue);
+}
+
+/* ---- A INVERSÃO DA ULTRA ----
+
+   A vitrine assume a personalidade de quem está no palco. A Ultra é a
+   lata branca da linha, então a seção inteira vira clara enquanto ela
+   está escolhida.
+
+   Isto não contradiz a regra da página (preto é superfície, verde é
+   corte): aqui quem manda na cor não é a marca, é o PRODUTO. Nenhum
+   outro sabor faz isso, e é justamente por ser exceção que funciona.
+
+   O FUNDO NÃO É BRANCO PURO. A lata da Ultra é branca com prata: sobre
+   #fff ela perderia a silhueta e as bordas do metal sumiriam. Um cinza
+   muito claro devolve o contorno sem parecer sujo.
+
+   A transição é lenta de propósito (0,7s). Instantânea, a troca lê como
+   defeito de renderização; no tempo de um gesto, lê como a seção
+   respondendo à escolha. A névoa da cena 3D corre no mesmo tempo, do
+   lado do JavaScript. */
+
+.ln[data-tema="claro"] {
+  background: #e9e9e6;
+  color: #0b0b0b;
+}
+.ln[data-tema="claro"] .rotulo,
+.ln[data-tema="claro"] .ln-sub,
+.ln[data-tema="claro"] .ln-conta {
+  color: rgba(0, 0, 0, 0.5);
+}
+.ln[data-tema="claro"] .titulo {
+  color: #0b0b0b;
+}
+/* a palavra em destaque do título não pode ficar no verde ácido sobre
+   claro: ele vibra e some. Vai para o preto, e quem carrega a cor da
+   linha é o nome do produto. */
+.ln[data-tema="claro"] .titulo .destaque {
+  color: rgba(0, 0, 0, 0.42);
+}
+.ln[data-tema="claro"] .ln-ficha {
+  border-top-color: rgba(0, 0, 0, 0.2);
+}
+.ln[data-tema="claro"] .ln-ficha h3 {
+  /* a cor da Ultra é quase branca; sobre claro ela desaparece, então o
+     nome fica preto e a identidade vem do próprio produto no palco */
+  color: #0b0b0b;
+}
+.ln[data-tema="claro"] .ln-desc {
+  color: rgba(0, 0, 0, 0.68);
+}
+.ln[data-tema="claro"] .ln-chao {
+  /* a sombra no chão inverte junto: luz sobre preto, sombra sobre claro */
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(0, 0, 0, 0.22),
+    transparent 70%
+  );
+}
+.ln[data-tema="claro"] .ln-seta {
+  border-color: rgba(0, 0, 0, 0.18);
+  background: rgba(255, 255, 255, 0.6);
+  color: rgba(0, 0, 0, 0.6);
+}
+.ln[data-tema="claro"] .ln-seta:hover {
+  border-color: #0b0b0b;
+  background: #fff;
+  color: #0b0b0b;
+}
+
+/* a cor de fundo e a do tipo levam o mesmo tempo da névoa da cena.
+
+   `--c` entra na MESMA declaração: `transition` é um atalho, e uma
+   segunda declaração não soma à primeira, substitui. Separadas, esta
+   apagaria a rampa da cor da linha ativa. */
+.ln {
+  transition:
+    --c 0.9s var(--ease),
+    background-color 0.7s var(--ease),
+    color 0.7s var(--ease);
+}
+.ln .titulo,
+.ln .ln-ficha h3,
+.ln .ln-desc,
+.ln-seta,
+.ln-chao {
+  transition:
+    background-color 0.7s var(--ease),
+    color 0.7s var(--ease),
+    border-color 0.7s var(--ease),
+    background 0.7s var(--ease);
 }
 
 @media (max-width: 900px) {

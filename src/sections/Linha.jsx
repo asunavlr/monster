@@ -50,6 +50,9 @@ export default function Linha() {
   const [pronto, setPronto] = useState(false);
 
   const p = ITENS[i] ?? LINHA[0];
+  /* o tema mora no produto: a Ultra é a lata branca da linha, e a
+     vitrine assume a personalidade de quem está no palco */
+  const tema = p.tema ?? "escuro";
 
   const irRef = useRef(null);
   /* ANDAR, não ir para um índice: o carrossel é um anel com mais vagas do
@@ -140,6 +143,14 @@ export default function Linha() {
     };
   }, []);
 
+  /* A NÉVOA DA CENA SEGUE O TEMA DA SEÇÃO. Sem isto, com a seção clara
+     as latas do fundo escureceriam em vez de sumir — um borrão escuro
+     sobre fundo claro, que é o oposto de profundidade. Os valores batem
+     com os do CSS. */
+  useEffect(() => {
+    esteira.current?.setNevoa(tema === "claro" ? 0xe9e9e6 : 0x000000);
+  }, [tema, pronto]);
+
   /* teclado, arrasto e o mouse que inclina a fileira */
   useEffect(() => {
     const el = palco.current;
@@ -226,6 +237,7 @@ export default function Linha() {
       ref={root}
       style={{ "--c": p.cor }}
       data-3d={pronto ? "1" : "0"}
+      data-tema={tema}
       aria-labelledby="ln-t"
     >
       <header className="ln-topo">

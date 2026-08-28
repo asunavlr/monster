@@ -201,6 +201,14 @@ export const LINHA = [
     img: "/produtos/ultra.png",
     modelo: "/modelo/lata-ultra.glb",
     acento: "#e8eef2",
+    /* A ULTRA INVERTE A SEÇÃO. Ela é a lata branca da linha, e a vitrine
+       assume a personalidade de quem está no palco: fundo claro, tipo
+       preto, névoa clara.
+
+       Não briga com a regra de que verde é corte e preto é superfície:
+       aqui quem manda na cor não é a marca, é o PRODUTO — e a Ultra é
+       branca por definição. Nenhum outro sabor faz isso. */
+    tema: "claro",
   },
   {
     id: "dragon",
