@@ -256,13 +256,6 @@ ol {
   transform-origin: left;
 }
 
-/* ---------- a marca ---------- */
-
-.marca {
-  display: block;
-  width: auto;
-  height: 100%;
-}
 
 /* ---------- tarja ---------- */
 
@@ -337,16 +330,11 @@ ol {
   margin-inline: auto;
   padding: 0.9rem var(--pad);
 }
-.nv-marca {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-family: var(--display);
-  font-size: 1.25rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.nv-marca-svg {
+/* altura fixa, largura automática — nunca o contrário: o logotipo é
+   largo (802×363), e `width: 100%` faria dele um bloco de tela inteira */
+.nv-marca img {
+  display: block;
+  width: auto;
   height: 26px;
 }
 /* o trilho é a régua da pastilha: ela mede a posição dos links em
@@ -520,14 +508,6 @@ ol {
   background: var(--carvao);
   overflow: hidden;
 }
-.sb-marca-svg {
-  position: absolute;
-  top: -10%;
-  right: -4%;
-  height: 130%;
-  opacity: 0.13;
-  pointer-events: none;
-}
 .sb-nome {
   font-family: var(--display);
   font-size: clamp(2rem, 5vw, 3.4rem);
@@ -644,14 +624,6 @@ ol {
   background: linear-gradient(180deg, var(--carvao), #060606);
   overflow: hidden;
 }
-.mu-marca-svg {
-  position: absolute;
-  top: -6%;
-  right: -8%;
-  height: 70%;
-  opacity: 0.16;
-  pointer-events: none;
-}
 .mu-num {
   font-family: var(--mono);
   font-size: 0.72rem;
@@ -737,8 +709,9 @@ ol {
   text-transform: uppercase;
   letter-spacing: 0.01em;
 }
-.rp-marca-svg {
-  height: clamp(50px, 9vw, 96px);
+.rp-logo {
+  width: auto;
+  height: clamp(38px, 7vw, 72px);
   flex: none;
 }
 .rp-links {

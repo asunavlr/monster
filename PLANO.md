@@ -2,14 +2,13 @@
 
 Peça de demonstração. Comply Inc., ago/2026.
 
-> **Aviso.** A Monster não encomendou este trabalho, e a marca desta peça
-> é ORIGINAL — a garra deles não foi reproduzida, nem os assets baixados
-> (o site bloqueia acesso automatizado, e reproduzir marca registrada de
-> terceiro não é coisa que se faça numa peça de portfólio).
+> **Aviso.** A Monster não encomendou este trabalho. Marca, logotipo e
+> modelos de lata pertencem a Monster Energy Company e foram FORNECIDOS
+> pelo cliente para esta peça de demonstração — não foram recriados nem
+> raspados do site deles.
 >
-> O que existe aqui é uma identidade própria no mesmo território: preto
-> como superfície, verde ácido como corte. Se um dia virar conversa com a
-> marca, o logo real entra no lugar e o sistema continua de pé.
+> Publicar exigiria aprovação da marca. O rodapé traz o aviso e a página
+> está com `noindex`.
 >
 > As direções visuais estão em `mockups/`, publicadas em canvas.
 

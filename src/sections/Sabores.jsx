@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { SABORES } from '../dados.js';
-import Marca from './Marca.jsx';
 
 /* ============================================================
    04 · SABORES
@@ -62,7 +61,6 @@ export default function Sabores() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
         >
-          <Marca className="sb-marca-svg" cor="var(--acento)" />
           <p className="sb-nome">{sabor.nome}</p>
           <p className="sb-nota">{sabor.nota}</p>
           <p className="sb-perfil">{sabor.perfil}</p>

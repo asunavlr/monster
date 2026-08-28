@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import { gsap, useGSAP, prefersReduced } from '../lib/anim.js';
 import { MUNDO } from '../dados.js';
-import Marca from './Marca.jsx';
 
 /* ============================================================
    06 · O MUNDO MONSTER
@@ -65,7 +64,6 @@ export default function Mundo() {
 
           {MUNDO.map((m, i) => (
             <article className="mu-card" key={m.id}>
-              <Marca className="mu-marca-svg" cor="var(--acento)" />
               <p className="mu-num">{String(i + 1).padStart(2, '0')}</p>
               <h3>{m.t}</h3>
               <p>{m.d}</p>

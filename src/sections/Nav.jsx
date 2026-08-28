@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { gsap, ScrollTrigger, useGSAP } from '../lib/anim.js';
 import { MENU } from '../dados.js';
-import Marca from './Marca.jsx';
 
 /* ============================================================
    A barra.
@@ -94,9 +93,10 @@ export default function Nav() {
       data-fundo={fundo ? '1' : '0'}
     >
       <div className="nv-in">
+        {/* o logotipo oficial, fornecido pelo cliente. Substituiu um
+            desenho nosso que existia enquanto não havia o real. */}
         <a className="nv-marca" href="#topo" aria-label="Monster Energy — início">
-          <Marca className="nv-marca-svg" cor="var(--acento)" />
-          <b>monster</b>
+          <img src="/marca/claw.png" alt="Monster Energy" width="802" height="363" />
         </a>
 
         <div className="nv-trilho" ref={trilho}>
