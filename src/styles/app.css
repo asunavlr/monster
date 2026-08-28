@@ -636,9 +636,24 @@ ol {
   pointer-events: none;
 }
 
+/* O PALCO OCUPA SÓ A COLUNA DA LATA.
+
+   Ele cobria a seção inteira, e isso custava caro por um motivo que não
+   é o número de pixels desenhados: a lata pinta uma fração da tela, mas
+   a CAMADA tem o tamanho do canvas. Todo quadro o navegador limpa,
+   resolve o antisserrilhamento e compõe uma superfície RGBA do tamanho
+   da janela — e durante a rolagem ele ainda a move junto com a página.
+   Era largura de banda de memória, não sombreamento.
+
+   Reduzido à metade direita, tudo isso cai pela metade. O que se perde é
+   o campo de partículas atravessando o texto; em troca, a rolagem da
+   capa fica lisa, o que vale mais.
+
+   `z-index` e ordem no documento continuam aqui pelo histórico: o canvas
+   precisa vir DEPOIS das placas para ficar por cima delas. */
 .cp-palco {
   position: absolute;
-  inset: 0;
+  inset: 0 0 0 46%;
   z-index: 3;
   pointer-events: none;
   will-change: transform;
@@ -819,6 +834,7 @@ ol {
      Limitando o palco a uma faixa, a lata cabe por construção: a mesma
      fração de uma caixa menor. */
   .cp-palco {
+    /* em coluna única a faixa é toda a largura, no rodapé da seção */
     inset: auto 0 0 0;
     height: var(--faixa-lata);
   }

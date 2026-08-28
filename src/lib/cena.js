@@ -43,7 +43,7 @@ export function temWebGL() {
    apareceria torta no palco. */
 export async function montarCena(
   host,
-  { sabores, aoTrocar, desvio = 2.15, escala = 3.7 } = {},
+  { sabores, aoTrocar, desvio = 0, escala = 3.7 } = {},
 ) {
   if (!temWebGL()) return null;
 
@@ -137,7 +137,15 @@ export async function montarCena(
      a rotação era aplicada depois da translação e girava em torno da
      origem da cena).
 
-     Em telefone volta a zero: em coluna única não há metade direita. */
+     HOJE ELE É ZERO E ISSO É DE PROPÓSITO: quem move a lata para a
+     direita passou a ser a CAIXA, não a cena. O palco ocupa só a metade
+     direita da capa, então dentro dele a lata volta a ser centrada — e
+     um canvas com metade da área custa metade da composição por quadro.
+
+     O parâmetro fica porque o catálogo pode querer outro enquadramento,
+     e porque deslocar aqui é seguro: a inclinação mora no grupo e o giro
+     no eixo do objeto, então transladar move a lata sem fazê-la orbitar
+     (o defeito da primeira versão). */
   const DESVIO_X = desvio;
   const estreito = () => window.innerWidth < 900;
 
