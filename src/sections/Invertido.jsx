@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import { gsap, useGSAP, prefersReduced } from "../lib/anim.js";
 import { INVERTIDO } from "../dados.js";
 
 /* ============================================================
@@ -6,41 +8,67 @@ import { INVERTIDO } from "../dados.js";
    O sistema vira do avesso: verde é superfície, preto é tinta. Entra
    UMA vez na página, e é a única seção assim.
 
-   ESTA SEÇÃO NÃO ANIMA NADA. E é decisão, não esquecimento.
+   A ENTRADA VOLTOU. Ela chegou a sair porque parecia ser a causa do
+   engasgo aqui — não era, e a medição mostrou isso.
 
-   Ela tinha o título entrando palavra a palavra, cada uma numa persiana
-   de `overflow: hidden`, mais os blocos subindo e a textura andando com
-   a rolagem. Travava a página ao entrar, e a causa é o tamanho: o título
-   chega a 9rem, então cada palavra é uma superfície enorme que o
-   navegador precisa rasterizar e transformar em camada — quatro delas,
-   dentro do orçamento de um quadro, no exato instante em que a seção
-   aparece.
-
-   Tentei consertar promovendo as camadas antes com `will-change` e
-   juntando os gatilhos num só. Melhorou e continuou travando, porque o
-   custo não era o AGENDAMENTO, era o tamanho da coisa animada.
-
-   O que se perde: quase nada. Esta seção já é o maior gesto da página —
-   a única tela onde a cor inverte. Ela não precisa de entrada; a
-   inversão É a entrada. O que se ganha é a rolagem lisa no meio do
-   documento, que vale mais do que quatro palavras subindo.
-
-   Se um dia isto voltar, a saída não é animar o tipo grande: é animar
-   um RETÂNGULO por cima dele (uma faixa verde que desliza e o descobre),
-   porque uma cor chapada é barata de compor e o texto fica parado.
+   Ela é feita do jeito barato: as palavras sobem dentro de persianas de
+   `overflow: hidden`, com as camadas promovidas ANTES pelo CSS, e num
+   gatilho só. Promover antes importa porque, sem isso, o navegador
+   descobre que precisa de camada no primeiro quadro do tween e monta
+   quatro superfícies de texto grande de uma vez.
    ============================================================ */
 
 export default function Invertido() {
+  const root = useRef(null);
+
+  useGSAP(
+    () => {
+      if (prefersReduced()) return;
+
+      /* um gatilho só: dois disparando a poucos quadros de distância
+         faziam o segundo pegar o navegador ainda montando as camadas do
+         primeiro. E ao fim o `will-change` é devolvido, para não segurar
+         memória de textura em elementos que não se movem mais. */
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: root.current, start: "top 72%", once: true },
+        onComplete: () =>
+          gsap.set(".iv-linha span, .iv-bloco", { clearProps: "willChange" }),
+      });
+
+      tl.from(".iv-linha span", {
+        yPercent: 110,
+        duration: 0.9,
+        ease: "power3.out",
+        stagger: 0.08,
+      }).from(
+        ".iv-bloco",
+        {
+          y: 26,
+          autoAlpha: 0,
+          duration: 0.6,
+          stagger: 0.1,
+          ease: "power2.out",
+        },
+        "-=0.45",
+      );
+    },
+    { scope: root },
+  );
+
   return (
-    <section className="iv" aria-labelledby="iv-t">
-      {/* a textura: faixas diagonais na cor do próprio fundo, estáticas.
-          Andavam com a rolagem e era mais um custo por quadro na mesma
-          seção que já engasgava. */}
+    <section className="iv" ref={root} aria-labelledby="iv-t">
+      {/* a textura: faixas diagonais na cor do próprio fundo. Ficam
+          PARADAS: animá-las era mais um custo por quadro numa seção que
+          já tem a entrada do título. */}
       <span className="iv-agua" aria-hidden="true" />
 
       <div className="iv-topo">
         <h2 className="iv-titulo" id="iv-t">
-          {INVERTIDO.titulo}
+          {INVERTIDO.titulo.split(" ").map((w) => (
+            <span className="iv-linha" key={w}>
+              <span>{w}</span>
+            </span>
+          ))}
         </h2>
         <p className="iv-frase">{INVERTIDO.linha}</p>
       </div>

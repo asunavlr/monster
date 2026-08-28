@@ -927,7 +927,9 @@ ol {
 }
 
 .iv-titulo {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.28em;
   font-family: var(--display);
   font-weight: 700;
   font-size: clamp(2.8rem, 12vw, 9rem);
@@ -935,10 +937,25 @@ ol {
   letter-spacing: 0.005em;
   text-transform: uppercase;
 }
-/* SEM PERSIANA, SEM PROMOÇÃO DE CAMADA. O título é um bloco de texto e
-   fica parado: era ele, em corpo de até 9rem, que fazia o navegador
-   montar quatro camadas gigantes no quadro em que a seção aparecia.
-   (O porquê inteiro está no comentário de Invertido.jsx.) */
+/* cada palavra é uma persiana: o `span` de dentro sobe de baixo e o
+   `overflow` de fora corta o começo do movimento */
+.iv-linha {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+/* A PROMOÇÃO VEM ANTES DO TWEEN. Sem `will-change`, o navegador só
+   descobre que precisa de camada quando a animação começa, e aí
+   rasteriza quatro palavras em corpo de outdoor dentro do orçamento de
+   um quadro. São sete elementos, é barato — e o `clearProps` no fim
+   devolve a memória. */
+.iv-linha > span {
+  display: block;
+  will-change: transform;
+}
+.iv-bloco {
+  will-change: transform, opacity;
+}
 
 .iv-frase {
   max-width: 46ch;

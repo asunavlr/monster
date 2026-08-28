@@ -50,8 +50,31 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
 
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(larg(), alt());
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  /* ---------- por que o realce insistia em ser branco ----------
+
+     Não era a cor da luz. É o MAPEAMENTO DE TONS.
+
+     O ACES filmic, que estava aqui, dessatura os realces em direção ao
+     branco de propósito: é assim que cinema simula filme queimando. Um
+     realce cuja intensidade passa de 1 vai para branco QUALQUER QUE SEJA
+     a cor da luz — pintar a luz de verde não muda nada, porque o verde
+     satura nos três canais antes de chegar ao olho.
+
+     E a borda de um cilindro é justamente onde o especular se concentra,
+     então era ali que todo realce estourava.
+
+     Duas correções que trabalham juntas:
+
+     · CINEON no lugar do ACES. Ele também é filmico, mas segura a cor
+       muito mais alto na curva: o realce clareia sem lavar.
+
+     · MENOS LUZ DIRETA E MAIS AMBIENTE. Se nada passa de 1, nada estoura.
+       A luz principal cai pela metade e o ambiente verde ganha peso —
+       e o que a lata reflete passa a ser majoritariamente o ambiente,
+       que é verde por construção.
+  */
+  renderer.toneMapping = THREE.CineonToneMapping;
+  renderer.toneMappingExposure = 1.0;
   host.appendChild(renderer.domElement);
 
   const cena = new THREE.Scene();
@@ -70,8 +93,8 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
     q.traverse((n) => {
       if (!n.isMesh || !n.material?.isMeshStandardMaterial) return;
       const alto = n.position.y > 0.8;
-      n.material.color.set(alto ? 0xffffff : 0x0a0a0a);
-      n.material.emissive?.set(alto ? 0x8fa87a : VERDE_AMBIENTE);
+      n.material.color.set(alto ? 0x9ccb3a : 0x0a0a0a);
+      n.material.emissive?.set(alto ? 0x6f9c22 : VERDE_AMBIENTE);
     });
     return q;
   };
@@ -90,7 +113,7 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
      verde, não o verde da marca — luz na cor da tinta soma duas vezes e
      estoura), e a faixa clara do ambiente escurece, porque era ela que
      devolvia branco no reflexo do topo. */
-  const chave = new THREE.DirectionalLight(0xd6f0a8, 2.04);
+  const chave = new THREE.DirectionalLight(0xd6f0a8, 1.0);
   chave.position.set(2.4, 3.2, 4.2);
   cena.add(chave);
 
@@ -149,7 +172,7 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
     obj.traverse((n) => {
       if (!n.isMesh) return;
       n.material = n.material.clone();
-      n.material.envMapIntensity = 1.4;
+      n.material.envMapIntensity = 2.2;
       if (n.material.map) {
         n.material.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
       }
