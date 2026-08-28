@@ -72,7 +72,17 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
      deslocamento era a causa do movimento errado: o grupo era transladado
      e DEPOIS rotacionado, então a rotação acontecia em torno da origem da
      cena e não do objeto — a lata orbitava em vez de girar. */
-  const DESVIO_X = 0;
+
+  /* A LATA VIVE NA METADE DIREITA. O texto ocupa a esquerda, então o
+     objeto sai do centro — e sai com segurança, porque a inclinação mora
+     no GRUPO e o giro no eixo do próprio objeto: deslocar o grupo move a
+     lata, não a faz orbitar (que era o defeito da primeira versão, onde
+     a rotação era aplicada depois da translação e girava em torno da
+     origem da cena).
+
+     Em telefone volta a zero: em coluna única não há metade direita. */
+  const DESVIO_X = 2.15;
+  const estreito = () => window.innerWidth < 900;
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   cena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -170,10 +180,14 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
 
        A 30° de fov e z=9, a cena tem ~4.8 unidades de altura visível.
        Inclinada em 24°, uma lata de altura h ocupa verticalmente
-       h·cos(24°) + d·sen(24°) — sempre MAIS que h. A 3.4 ela passava de
-       70% da tela e atravessava as duas manchetes; a 2.0 fica em torno
-       de 40% e a faixa do meio volta a ser dela sozinha. */
-    const e = 2.0 / tam.y;
+       h·cos(24°) + d·sen(24°) — sempre MAIS que h.
+
+       Ela chegou a encolher para 2.0 quando ainda dividia a coluna com o
+       texto. Isso era remendo: dava lata pequena E ainda por cima da
+       manchete. Com o texto à esquerda e a lata na metade direita, o
+       limite deixa de ser o texto e passa a ser a moldura — 3.7 chega
+       perto de encher a altura da cena, que é onde ela impõe. */
+    const e = 3.7 / tam.y;
     obj.scale.setScalar(e);
     obj.position.sub(centro.multiplyScalar(e));
     /* o objeto fica DIREITO aqui; quem inclina é o grupo, abaixo */
@@ -266,7 +280,7 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
        contrário, os dois se somam: a lata acompanha o gesto e o fundo
        corre atrás dela. */
     grupo.position.set(
-      DESVIO_X + mouse.x * 0.55,
+      (estreito() ? 0 : DESVIO_X) + mouse.x * 0.55,
       rolagem * 1.5 + mouse.y * -0.3,
       entrada.z,
     );

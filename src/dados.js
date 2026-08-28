@@ -174,45 +174,46 @@ export const INVERTIDO = {
    A família como a loja apresenta: nome, cor da linha e o que ela é. As
    IMAGENS ESTÃO FALTANDO — temos duas latas em 3D e quatro fotos livres,
    nenhuma por sabor. Cada item traz `img: null`, e o cartão desenha uma
-   silhueta com a cor da linha no lugar.
+   As FOTOS SÃO REAIS agora — as quatro latas em PNG com fundo
+   transparente. As silhuetas de marcador saíram junto.
 
-   É deliberado: silhueta assumida diz "falta a foto"; uma foto errada no
-   lugar diz "este é o produto", e aí a peça mente sobre o catálogo. */
+   O `destaque` existe porque catálogo sem hierarquia vira lista de
+   preço: a lata comum ocupa o dobro e abre a fila. */
 export const LINHA = [
   {
     id: "energy",
     nome: "Monster Energy",
+    sub: "o original",
     cor: "#a6ff00",
-    d: "o original. 473 ml, 160 mg.",
-    img: null,
+    d: "a receita de 2002. taurina, ginseng, 160 mg de cafeína.",
+    img: "/produtos/original.png",
+    /* o favorito da casa: ganha o dobro de espaço na grade e é o único
+       que abre a fila. Catálogo sem hierarquia é lista de preço. */
+    destaque: true,
   },
   {
     id: "ultra",
     nome: "Monster Ultra",
+    sub: "sem açúcares",
     cor: "#e8eef2",
-    d: "zero açúcar, corpo leve.",
-    img: null,
+    d: "corpo leve, sem açúcar, mesma cafeína.",
+    img: "/produtos/ultra.png",
+  },
+  {
+    id: "dragon",
+    nome: "Dragon Ice Tea",
+    sub: "lemon",
+    cor: "#d9e04c",
+    d: "chá gelado com limão e cafeína.",
+    img: "/produtos/dragon.png",
   },
   {
     id: "juice",
     nome: "Juice Monster",
-    cor: "#ff8a3d",
-    d: "suco de verdade na mistura.",
-    img: null,
-  },
-  {
-    id: "dragon",
-    nome: "Dragon Tea",
-    cor: "#7ad13a",
-    d: "chá gelado com cafeína.",
-    img: null,
-  },
-  {
-    id: "java",
-    nome: "Java Monster",
-    cor: "#c08a5a",
-    d: "café com leite e energia.",
-    img: null,
+    sub: "pacific punch",
+    cor: "#ff7a5c",
+    d: "suco de fruta na mistura, à base de guaraná.",
+    img: "/produtos/juice.png",
   },
 ];
 

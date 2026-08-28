@@ -30,29 +30,39 @@ import { gsap, useGSAP, prefersReduced } from "../lib/anim.js";
      quinas aparecem no canto.
    ============================================================ */
 
+/* As fotos são nomeadas pelo ASSUNTO, não pelo id do banco. A primeira
+   leva veio de ids escolhidos no escuro e trouxe tomate e academia — o
+   nome no arquivo é o que torna esse erro visível antes de subir. */
 const FOTOS = [
-  "/fotos/8155195.jpg",
-  "/fotos/mz-2519374.jpg",
-  "/fotos/8130174.jpg",
-  "/fotos/mz-1409999.jpg",
-  "/fotos/5946045.jpg",
-  "/fotos/mz-260352.jpg",
-  "/fotos/4162483.jpg",
-  "/fotos/mz-2820884.jpg",
-  "/fotos/mz-1119796.jpg",
-  "/fotos/mz-1552242.jpg",
-  "/fotos/mz-2116475.jpg",
+  "/fotos/moto-salto.jpg",
+  "/fotos/skate-noite.jpg",
+  "/fotos/show-palco.jpg",
+  "/fotos/moto-pista.jpg",
+  "/fotos/games-arena.jpg",
+  "/fotos/bmx-ar.jpg",
+  "/fotos/moto-terra.jpg",
+  "/fotos/show-festival.jpg",
+  "/fotos/skate-parque.jpg",
+  "/fotos/moto-alto.jpg",
+  "/fotos/games-setup.jpg",
+  "/fotos/show-plateia.jpg",
+  "/fotos/moto-rua.jpg",
 ];
 
-/* velocidade por coluna. O recuo inicial é DERIVADO dela: a coluna desce
-   `100vh × vel`, então precisa começar ao menos essa distância acima, ou
-   abre vão no topo no meio do percurso. */
+/* Cada coluna tem a sua velocidade — e o COMPRIMENTO tem que acompanhar.
+   Uma coluna que desce `100vh × vel` precisa de altura sobrando nas duas
+   pontas, senão ela acaba no meio do percurso e abre um buraco preto na
+   grade (foi o que apareceu no meio da tela).
+
+   Sete quadros por coluna, contra os quatro de antes: com quadro de 3/4
+   numa coluna de ~19vw, sete somam bem mais que o dobro da tela, que é a
+   folga que a velocidade mais alta (0.85) consome. */
 const COLUNAS = [
-  { i: [0, 3, 6, 9], vel: 0.5 },
-  { i: [1, 4, 7, 10], vel: 0.85 },
-  { i: [2, 5, 8, 0], vel: 0.32 },
-  { i: [7, 1, 5, 3], vel: 0.68 },
-  { i: [9, 6, 2, 8], vel: 0.44 },
+  { i: [0, 5, 10, 2, 7, 12, 4], vel: 0.5 },
+  { i: [1, 6, 11, 3, 8, 0, 9], vel: 0.85 },
+  { i: [2, 7, 12, 4, 9, 1, 6], vel: 0.32 },
+  { i: [3, 8, 0, 5, 10, 2, 11], vel: 0.68 },
+  { i: [4, 9, 1, 6, 11, 3, 8], vel: 0.44 },
 ];
 
 export default function Galeria() {

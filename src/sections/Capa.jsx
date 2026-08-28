@@ -148,52 +148,59 @@ export default function Capa() {
     >
       <div className="cp-desfoque" aria-hidden="true" />
 
-      <div className="cp-topo vidro" data-z="0.55">
-        <p className="rotulo cp-ap">{sabor.nome} · 473 ml</p>
+      {/* A COLUNA DE TEXTO. As duas placas viviam soltas na grade e o
+          herói inteiro era uma pilha centrada — com a lata no meio, ela
+          passava por cima da manchete e da ficha, e encolher a lata só
+          trocava um problema por outro. Agrupadas numa coluna, a leitura
+          fica de um lado e o objeto do outro. */}
+      <div className="cp-coluna">
+        <div className="cp-topo vidro" data-z="0.55">
+          <p className="rotulo cp-ap">{sabor.nome} · 473 ml</p>
 
-        <h1 className="titulo cp-h1">
-          <span className="cp-l">
-            <span>energia</span>
-          </span>
-          <span className="cp-l">
-            <span className="destaque">sem freio</span>
-          </span>
-        </h1>
+          <h1 className="titulo cp-h1">
+            <span className="cp-l">
+              <span>energia</span>
+            </span>
+            <span className="cp-l">
+              <span className="destaque">sem freio</span>
+            </span>
+          </h1>
 
-        <p className="cp-sub cp-ap">{sabor.perfil}</p>
-      </div>
+          <p className="cp-sub cp-ap">{sabor.perfil}</p>
+        </div>
 
-      <div className="cp-pe vidro" data-z="0.8">
-        <dl className="cp-ficha cp-ap">
-          <div>
-            <dt>160 mg</dt>
-            <dd>cafeína</dd>
+        <div className="cp-pe vidro" data-z="0.8">
+          <dl className="cp-ficha cp-ap">
+            <div>
+              <dt>160 mg</dt>
+              <dd>cafeína</dd>
+            </div>
+            <div>
+              <dt>B3 · B6 · B12</dt>
+              <dd>vitaminas</dd>
+            </div>
+            <div>
+              <dt>473 ml</dt>
+              <dd>por lata</dd>
+            </div>
+          </dl>
+
+          <ul className="cp-selos cp-ap">
+            {["taurina", "ginseng", "zero gordura", "gelada é melhor"].map(
+              (t) => (
+                <li key={t}>{t}</li>
+              ),
+            )}
+          </ul>
+
+          <div className="cp-acoes cp-ap">
+            <a className="btn" href="#onde">
+              onde encontrar
+            </a>
+            <a className="btn vazio" href="#dentro">
+              o que tem dentro
+            </a>
           </div>
-          <div>
-            <dt>B3 · B6 · B12</dt>
-            <dd>vitaminas</dd>
-          </div>
-          <div>
-            <dt>473 ml</dt>
-            <dd>por lata</dd>
-          </div>
-        </dl>
-
-        <ul className="cp-selos cp-ap">
-          {["taurina", "ginseng", "zero gordura", "gelada é melhor"].map(
-            (t) => (
-              <li key={t}>{t}</li>
-            ),
-          )}
-        </ul>
-
-        <div className="cp-acoes cp-ap">
-          <a className="btn" href="#onde">
-            onde encontrar
-          </a>
-          <a className="btn vazio" href="#dentro">
-            o que tem dentro
-          </a>
         </div>
       </div>
 
