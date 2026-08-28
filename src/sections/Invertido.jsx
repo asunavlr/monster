@@ -64,14 +64,13 @@ export default function Invertido() {
 
   return (
     <section className="iv" ref={root} aria-labelledby="iv-t">
-      {/* a marca d'água: o logotipo em escala de outdoor, quase da cor do
-          fundo. Dá textura ao bloco sem acrescentar elemento novo. */}
-      <img
-        className="iv-agua"
-        src="/marca/claw.png"
-        alt=""
-        aria-hidden="true"
-      />
+      {/* A TEXTURA DO BLOCO NÃO É UM LOGOTIPO. A versão anterior punha a
+          arte oficial inteira aqui atrás, em escala de outdoor: como ela
+          é um lockup (garra + palavra + "energy"), ampliada saía cortada
+          pela direita e lia como logo mal posicionado, não como marca
+          d'água. Faixas diagonais na cor do próprio fundo dão a textura
+          sem trazer um segundo logotipo para a tela. */}
+      <span className="iv-agua" aria-hidden="true" />
 
       <div className="iv-topo">
         <h2 className="iv-titulo" id="iv-t">

@@ -165,9 +165,15 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
     const caixa = new THREE.Box3().setFromObject(obj);
     const tam = caixa.getSize(new THREE.Vector3());
     const centro = caixa.getCenter(new THREE.Vector3());
-    /* com o tipo acima e a ficha abaixo, a faixa do meio é toda da lata:
-       ela pode crescer sem invadir texto */
-    const e = 3.4 / tam.y;
+    /* A LATA TEM QUE CABER NA FAIXA DO MEIO, entre o painel de cima e o
+       de baixo — e a conta que importa é a da DIAGONAL, não a da altura.
+
+       A 30° de fov e z=9, a cena tem ~4.8 unidades de altura visível.
+       Inclinada em 24°, uma lata de altura h ocupa verticalmente
+       h·cos(24°) + d·sen(24°) — sempre MAIS que h. A 3.4 ela passava de
+       70% da tela e atravessava as duas manchetes; a 2.0 fica em torno
+       de 40% e a faixa do meio volta a ser dela sozinha. */
+    const e = 2.0 / tam.y;
     obj.scale.setScalar(e);
     obj.position.sub(centro.multiplyScalar(e));
     /* o objeto fica DIREITO aqui; quem inclina é o grupo, abaixo */

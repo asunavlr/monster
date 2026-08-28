@@ -786,19 +786,20 @@ ol {
   border-block: 1px solid rgba(0, 0, 0, 0.2);
 }
 
-/* o logotipo em escala de outdoor, quase da cor do fundo: dá textura
-   sem virar elemento. `mix-blend-mode: multiply` escurece o verde na
-   forma da garra em vez de colar uma imagem cinza por cima. */
+/* a textura: faixas diagonais um tom abaixo do fundo. É a mesma
+   inclinação da galeria, então o bloco pertence à página em vez de ser
+   um retângulo de cor solto no meio dela. */
 .iv-agua {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
-  width: min(120%, 1100px);
-  opacity: 0.14;
-  mix-blend-mode: multiply;
+  /* mais largo que a seção porque ele anda: sem a folga, o paralaxe
+     descobriria a borda de um lado */
+  inset: 0 -12%;
+  background: repeating-linear-gradient(
+    -22deg,
+    rgba(0, 0, 0, 0.05) 0 2px,
+    transparent 2px 46px
+  );
   pointer-events: none;
-  user-select: none;
   will-change: transform;
 }
 
@@ -1323,8 +1324,9 @@ ol {
     font-size: clamp(2.6rem, 15vw, 4.4rem);
   }
   .iv-agua {
-    width: 160%;
-    opacity: 0.11;
+    /* faixas mais juntas: na largura de um telefone o espaçamento de mesa
+       cabe umas quatro vezes e a textura some */
+    background-size: 60% 100%;
   }
 
   /* A GALERIA fica mais alta e mais estreita: com menos colunas, cada

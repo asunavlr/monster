@@ -18,7 +18,7 @@ export const MARCA = {
 export const TARJA = [
   "unleash the beast",
   "160mg de cafeína",
-  "a garra corta",
+  "3 da manhã",
   "desde 2002",
   "moto · música · games · esporte",
 ];
@@ -143,8 +143,13 @@ export const HORAS = [
    o que faltava: a marca dizendo o que ela é, em três frases curtas que
    cabem num fundo de cor cheia sem virar parágrafo. */
 export const INVERTIDO = {
-  titulo: "a garra corta",
-  linha: "não é sobre a lata — é sobre a hora.",
+  /* O título da inversão é a frase mais lida da página depois da capa —
+     ela ocupa a tela inteira em preto sobre verde. "a garra corta" saiu:
+     descrevia o logotipo, não a marca, e ninguém compra energético por
+     causa do desenho. Esta fala da HORA, que é o que a marca vende. */
+  titulo: "é sobre a hora",
+  linha:
+    "3 da manhã, último set, última volta. a lata é só o que estava na mão.",
   blocos: [
     {
       n: "01",
