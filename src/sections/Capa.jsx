@@ -1,7 +1,8 @@
 import { useRef } from 'react';
 import { gsap, useGSAP, prefersReduced } from '../lib/anim.js';
-import { MARCA } from '../dados.js';
+import { MARCA, SABORES } from '../dados.js';
 import Lata from './Lata.jsx';
+import MarqueeDiagonal from '../components/ui/marquee-diagonal.jsx';
 
 /* ============================================================
    02 · A CAPA — a parede de tipo
@@ -14,11 +15,26 @@ import Lata from './Lata.jsx';
    A lata vem depois do tipo no documento; é a ordem que a põe por cima,
    sem z-index disputando.
 
+   O FUNDO é um marquee diagonal (port do 21st.dev) com blocos de sabor
+   correndo em cinco fileiras de velocidades diferentes. Ele resolve o
+   problema real desta peça: sem fotografia, a página estava parada, e
+   tipo sozinho não sustenta uma capa de energético. A diferença de
+   velocidade entre as fileiras é o que dá profundidade — não é
+   decoração, é a camada de fundo que faltava.
+
    Não há 3D aqui. Havia, e saiu: sem a arte real do produto, uma lata
    renderizada inventa o rótulo — e numa peça de marca isso é pior do
    que uma silhueta assumida. Saiu junto ~185KB de three.js da primeira
    dobra.
    ============================================================ */
+
+/* os blocos do fundo: um por sabor, mais os territórios da marca. Cor,
+   número e palavra — nada que dependa de foto. */
+const BLOCOS = [
+  ...SABORES.map((s, i) => ({ cor: s.acento, num: String(i + 1).padStart(2, '0'), nome: s.nome })),
+  { cor: '#a6ff00', num: '160', nome: 'mg cafeína' },
+  { cor: '#ffffff', num: '473', nome: 'ml' },
+];
 
 export default function Capa() {
   const root = useRef(null);
@@ -58,6 +74,8 @@ export default function Capa() {
 
   return (
     <section className="cp" id="topo" ref={root}>
+      <MarqueeDiagonal className="cp-fundo" itens={BLOCOS} />
+
       <h1 className="titulo cp-h1">
         <span className="cp-linha">
           <span>desperte</span>
