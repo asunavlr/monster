@@ -600,20 +600,29 @@ ol {
    o que passa POR BAIXO, então o contraste do texto para de depender do
    que o shader está fazendo naquele instante.
 
-   `saturate` acima de 1 antes do blur: desfoque puro lava a cor, e sem
-   ela o verde por baixo virava cinza. */
+   SEM `backdrop-filter`, e é aqui que está a correção que faltava.
+
+   Um elemento com backdrop-filter é composto numa camada própria e passa
+   a vencer vizinhos na ordem de pintura — inclusive um canvas com
+   z-index MAIOR. Foi por isso que a lata continuou atrás do cartão
+   mesmo depois de eu promover o canvas: enquanto o vidro existisse, o
+   empate era decidido pela composição, não pelo z-index.
+
+   O desfoque some; o resto do vidro fica. Um gradiente escuro com a
+   linha de luz na borda de cima dá a mesma leitura de placa — e a
+   espessura vem dessa linha, não do blur. */
 .vidro {
   position: relative;
   padding: clamp(18px, 2.4vw, 30px) clamp(20px, 3vw, 40px);
   border-radius: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(0, 0, 0, 0.32);
-  backdrop-filter: saturate(1.5) blur(18px);
-  -webkit-backdrop-filter: saturate(1.5) blur(18px);
-  /* a luz na borda de cima é o que dá espessura à placa: sem ela, é um
-     retângulo escuro, não vidro */
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 30px 60px -30px rgba(0, 0, 0, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(
+    160deg,
+    rgba(14, 14, 14, 0.82),
+    rgba(4, 4, 4, 0.88)
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 30px 60px -30px rgba(0, 0, 0, 0.85);
 }
 .cp-h1 {
   display: grid;
@@ -713,139 +722,94 @@ ol {
   }
 }
 
-/* ---------- 03 · a hora ----------
+/* ---------- 03 · o corte ----------
 
-   O fundo escurece a cada passo e o verde acende UMA vez, às 3h. A cor
-   como acontecimento, não como superfície: é a diferença entre o corte e
-   a tinta, e é a regra que sustenta a identidade desta peça.
+   Uma faixa diagonal de verde, e a mesma palavra em duas cópias: a de
+   baixo verde, a de cima preta e recortada pela faixa. Na divisa o tipo
+   troca de cor sem sobreposição — é a mesma palavra, cortada.
+
+   Duas cópias e não um gradiente: `background-clip: text` com gradiente
+   falha no meio do glifo (a transição cai dentro da letra e borra), e
+   `mix-blend-mode` muda a cor mas não deixa escolher qual.
 */
 
-.hs {
+.co {
   position: relative;
   display: grid;
-  place-items: center;
-  min-height: 100svh;
-  padding: clamp(60px, 10vh, 110px) var(--pad);
+  align-content: center;
+  gap: clamp(20px, 4vh, 40px);
+  min-height: 88svh;
+  padding: clamp(60px, 10vh, 120px) var(--pad);
+  background: #050505;
   overflow: hidden;
-  /* a cor de fundo é interpolada pelo passo, e a transição longa é o que
-     faz a noite "cair" em vez de piscar entre quatro tons */
-  background: #070707;
-  transition: background 1.1s var(--ease);
-}
-.hs[data-acende='1'] {
-  background: #04120a;
 }
 
-/* o clarão: um jato de verde vindo de baixo, só no passo que acende */
-.hs-clarao {
+/* a faixa: um polígono diagonal, animado por clip-path para CORTAR a
+   tela em vez de aparecer pronta */
+.co-faixa {
   position: absolute;
-  inset: auto 0 -30% 0;
-  height: 90%;
-  background: radial-gradient(
-    50% 60% at 50% 100%,
-    color-mix(in srgb, var(--verde) 55%, transparent),
-    transparent 70%
-  );
-  opacity: 0;
-  filter: blur(40px);
-  transition: opacity 0.9s var(--ease);
+  inset: 0;
+  background: var(--verde);
+  clip-path: polygon(0 100%, 100% 0, 100% 34%, 0 100%);
   pointer-events: none;
 }
-.hs[data-acende='1'] .hs-clarao {
-  opacity: 1;
-}
 
-.hs-in {
+.co-tipo {
   position: relative;
-  z-index: 1;
-  display: grid;
-  justify-items: center;
-  gap: 0.7rem;
-  max-width: 46rem;
-  text-align: center;
-}
-
-/* O RELÓGIO. `tabular-nums` é o que impede a caixa de pular quando o
-   dígito troca — sem ele, cada hora tem uma largura e o número dança no
-   meio da tela a cada passo. */
-.hs-relogio {
-  font-family: var(--mono);
-  font-size: clamp(3.4rem, 13vw, 9rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--tinta);
-  transition: color 0.9s var(--ease);
-}
-.hs[data-acende='1'] .hs-relogio {
-  color: var(--verde);
-}
-
-.hs-titulo {
   font-family: var(--display);
   font-weight: 700;
-  font-size: clamp(1.8rem, 5vw, 3.4rem);
-  line-height: 1;
+  font-size: clamp(2.6rem, 11vw, 9.5rem);
+  line-height: 0.9;
+  letter-spacing: 0.005em;
   text-transform: uppercase;
-  letter-spacing: 0.01em;
+  white-space: nowrap;
 }
-.hs-texto {
-  max-width: 44ch;
-  font-size: clamp(1rem, 1.5vw, 1.18rem);
-  line-height: 1.55;
-  color: var(--tinta-fraca);
+.co-linha {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+.co-linha > span {
+  display: block;
+}
+/* a cópia de baixo: verde, visível onde o fundo é preto */
+.co-linha--base > span {
+  color: var(--verde);
+}
+/* a de cima: preta, recortada pela MESMA diagonal da faixa — então ela
+   só existe onde há verde atrás */
+.co-linha--corte {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 100%, 100% 0, 100% 34%, 0 100%);
+}
+.co-linha--corte > span {
+  color: #050505;
 }
 
-/* a régua: mostra o percurso sem precisar de número de passo */
-.hs-regua {
-  display: flex;
-  gap: clamp(14px, 3vw, 40px);
-  padding-top: clamp(20px, 4vh, 40px);
-}
-.hs-regua li {
-  display: grid;
-  justify-items: center;
-  gap: 0.5rem;
-}
-.hs-regua span {
-  display: block;
-  width: clamp(40px, 8vw, 90px);
-  height: 2px;
-  background: rgba(255, 255, 255, 0.16);
-  transition: background 0.6s var(--ease);
-}
-.hs-regua li[data-on='1'] span {
-  background: rgba(255, 255, 255, 0.7);
-}
-/* o passo que acende fica verde na régua também: assim a marca do
-   momento existe antes e depois dele, e o percurso ganha destino */
-.hs-regua li[data-on='1'][data-acende='1'] span {
-  background: var(--verde);
-}
-.hs-regua b {
-  font-family: var(--mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.12em;
-  color: var(--tinta-tenue);
-  font-variant-numeric: tabular-nums;
-}
-.hs-regua li[data-on='1'] b {
+.co-apoio {
+  position: relative;
+  max-width: 42ch;
+  font-size: clamp(1rem, 1.5vw, 1.16rem);
+  line-height: 1.55;
   color: var(--tinta-fraca);
+  will-change: transform;
 }
 
 @media (max-width: 760px) {
-  .hs-regua {
-    gap: 10px;
+  .co {
+    min-height: auto;
+    padding-block: clamp(50px, 9vh, 80px);
   }
-  .hs-regua span {
-    width: 100%;
+  .co-tipo {
+    /* em 390px a frase inteira numa linha fica ilegível; ela quebra e a
+       diagonal acompanha */
+    white-space: normal;
+    font-size: clamp(2.2rem, 13vw, 3.6rem);
   }
-  .hs-regua li {
-    flex: 1;
-  }
-  .hs-regua {
-    width: 100%;
+  .co-faixa,
+  .co-linha--corte {
+    clip-path: polygon(0 100%, 100% 20%, 100% 62%, 0 100%);
   }
 }
 
