@@ -363,18 +363,26 @@ export default function Fundo() {
     gl.uniform4f(uCursor, 0.0, 2.0, 0.65, 0.46);
 
     const redimensionar = () => {
-      /* DENSIDADE MENOR EM TELA PEQUENA. O shader é um fragmento por
-         pixel, toda vez: o custo é a CONTA DE PIXELS, não a área em
-         centímetros. Num telefone com dpr 3, uma tela de 390 css-px
-         renderiza mais pixels do que muitos monitores.
+      /* O DESFOQUE VIRA RESOLUÇÃO BAIXA, e isto resolve dois problemas
+         com uma linha.
 
-         E este fundo é uma mancha difusa e desfocada — não há detalhe
-         para perder. 1.25 num telefone e 1.75 no resto derrubam a conta
-         quase pela metade sem diferença visível. */
-      const teto = window.innerWidth < 900 ? 1.25 : 1.75;
-      const dpr = Math.min(devicePixelRatio || 1, teto);
-      const w = Math.floor(cv.clientWidth * dpr);
-      const h = Math.floor(cv.clientHeight * dpr);
+         O herói pedia um fundo desfocado, e até agora isso era um
+         `backdrop-filter` de tela inteira: o navegador re-borrava a
+         janela toda a cada quadro, e como o fundo é animado ele nunca
+         podia reaproveitar o resultado. Era o gasto mais caro da página,
+         e caía justamente na rolagem entre a capa e a seção seguinte.
+
+         Mas desfoque é, por definição, jogar detalhe fora. Renderizando
+         a UM TERÇO da resolução e deixando o navegador esticar a imagem,
+         a interpolação bilinear FAZ o desfoque de graça — e o shader
+         passa a calcular um nono dos pixels.
+
+         Um shader de formas suaves é o caso perfeito para isto: não há
+         detalhe a perder porque nunca houve detalhe. */
+      const ESCALA = 1 / 3;
+      const dpr = Math.min(devicePixelRatio || 1, 2) * ESCALA;
+      const w = Math.max(2, Math.floor(cv.clientWidth * dpr));
+      const h = Math.max(2, Math.floor(cv.clientHeight * dpr));
       if (cv.width === w && cv.height === h) return;
       cv.width = w;
       cv.height = h;

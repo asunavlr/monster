@@ -389,9 +389,12 @@ ol {
 /* ao descer da capa, a barra ganha corpo: o fundo animado passa por
    baixo dela e sem isso os links somem em metade dos quadros */
 .nv[data-fundo="1"] {
-  background: rgba(0, 0, 0, 0.72);
-  backdrop-filter: saturate(1.4) blur(16px);
-  -webkit-backdrop-filter: saturate(1.4) blur(16px);
+  /* SEM DESFOQUE DE PANO DE FUNDO. A barra é fixa: enquanto a página
+     rola, o que está atrás dela muda todo quadro, então o desfoque teria
+     de ser refeito todo quadro — durante a rolagem inteira do site, não
+     só numa seção. Um preto quase opaco entrega o mesmo contraste e
+     custa uma pintura de cor. */
+  background: rgba(0, 0, 0, 0.88);
   border-bottom-color: var(--linha);
 }
 
@@ -609,43 +612,30 @@ ol {
    sustentam bloco sem competir com objeto.
 */
 
-/* O DESFOQUE DO FUNDO, só aqui.
+/* O VÉU DO HERÓI.
 
-   O shader corre atrás da página inteira, mas no herói ele fica atrás de
-   texto grande e de um objeto nítido — e fundo nítido atrás de objeto
-   nítido achata a cena, porque tudo disputa o mesmo plano. Desfocado, ele
-   vira o que deve ser: distância.
+   Aqui havia um `backdrop-filter` de tela inteira, e ele era o gasto por
+   quadro mais caro da página inteira: o fundo é animado, então o
+   navegador tinha de re-borrar a janela toda a cada quadro, sem nunca
+   poder reaproveitar o resultado. E o pior momento era a rolagem da capa
+   para a seção seguinte, quando o elemento ainda está visível e a pessoa
+   está justamente rolando.
 
-   `backdrop-filter` numa camada própria em vez de `filter` no canvas: o
-   canvas é fixo e compartilhado com o resto da página, e filtrá-lo
-   desfocaria o fundo das outras seções também. */
+   O desfoque não sumiu: ELE MUDOU DE LUGAR. O shader passou a ser
+   renderizado a um terço da resolução, e a esticada que o navegador faz
+   para preencher a tela produz o mesmo borrão — de graça, uma vez, na
+   textura, em vez de um filtro por quadro. (Ver Fundo.jsx.)
+
+   O que sobra aqui é o que o filtro também fazia e continua sendo
+   barato: escurecer. Um véu chapado custa uma pintura de cor. */
 .cp-desfoque {
   position: absolute;
   inset: 0;
   z-index: 0;
-  /* AQUI O DESFOQUE FICA: é ele que põe o shader no fundo do plano
-     focal, e o herói é a única tela onde ele aparece de fato.
-
-     Mas o raio caiu de 26 para 14. O custo de um desfoque cresce com o
-     raio, e a diferença entre 26 e 14 sobre um fundo que já é uma mancha
-     difusa é quase invisível — enquanto o custo por quadro não é.
-
-     `saturate` e `brightness` saíram do filtro e viraram uma camada de
-     cor por cima: cada função no `backdrop-filter` é um passo a mais
-     sobre a área inteira, e escurecer com um véu custa uma pintura
-     chapada. */
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  background: rgba(0, 0, 0, 0.38);
+  background: rgba(0, 0, 0, 0.42);
   pointer-events: none;
 }
 
-/* A lata passa por cima das placas. O que garante isso é a ORDEM NO
-   DOCUMENTO — o palco é o último filho da seção —, não este z-index; ele
-   está aqui só para o caso de alguém reordenar o markup.
-
-   `pointer-events: none` é obrigatório junto: o canvas cobre a seção
-   inteira, e sem isso engoliria o clique dos botões por baixo dele. */
 .cp-palco {
   position: absolute;
   inset: 0;
@@ -695,9 +685,18 @@ ol {
   padding: clamp(18px, 2.4vw, 30px) clamp(20px, 3vw, 40px);
   border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(0, 0, 0, 0.3);
-  backdrop-filter: saturate(1.6) blur(20px);
-  -webkit-backdrop-filter: saturate(1.6) blur(20px);
+  /* O DESFOQUE SAIU DAQUI, e o vidro continua vidro.
+
+     O que fazia a placa parecer vidro nunca foi só o borrão: é a soma do
+     escuro translúcido, da borda fina e do fio de luz na aresta de cima,
+     que dá espessura. O borrão era a parte cara — e, desde que o shader
+     passou a ser renderizado a um terço da resolução, o que está atrás
+     JÁ CHEGA DESFOCADO. O filtro estava desfocando algo que já estava
+     desfocado, a cada quadro, na seção que a pessoa mais rola.
+
+     A translucidez subiu um pouco para compensar o contraste que o
+     desfoque dava de brinde. */
+  background: rgba(0, 0, 0, 0.42);
   /* a luz na borda de cima é o que dá espessura à placa: sem ela, é um
      retângulo escuro, não vidro */
   box-shadow:
