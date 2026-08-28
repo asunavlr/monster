@@ -32,34 +32,32 @@ export const MENU = [
 
 /* Cada sabor traz o próprio acento. A página inteira lê deste valor: o
    preto não muda, o verde sim. */
+/* Dois sabores porque são DOIS MODELOS. A troca no herói é real — cada
+   lata é um GLB próprio, com a arte que ela tem de verdade. Listar um
+   sabor sem modelo faria a roda mostrar a lata errada, que é pior do que
+   mostrar menos sabores.
+
+   A lata verde saiu: o brilho dela destoava das outras duas, e três
+   objetos com tratamento de luz diferente na mesma roda parecem três
+   renders, não três sabores. */
 export const SABORES = [
   {
-    id: 'original',
-    nome: 'Original',
-    acento: '#a6ff00',
-    nota: 'o verde. o que começou tudo.',
-    perfil: 'cítrico, seco, com a espuma que a marca fez virar assinatura.',
+    id: 'black',
+    nome: 'Black',
+    modelo: '/modelo/lata-preta.glb',
+    acento: '#c9c9c9',
+    chamada: 'o preto',
+    nota: 'mesma carga, outro humor',
+    perfil: 'mais seco e menos doce. a versão que não pede licença.',
   },
   {
     id: 'ultra',
     nome: 'Ultra',
+    modelo: '/modelo/lata-branca.glb',
     acento: '#e6f4ff',
-    nota: 'zero açúcar. leve, quase branco.',
-    perfil: 'cítrico claro, sem o peso do original.',
-  },
-  {
-    id: 'mango',
-    nome: 'Mango Loco',
-    acento: '#ff9f1c',
-    nota: 'manga com o exagero que o nome promete.',
-    perfil: 'tropical, doce, denso.',
-  },
-  {
-    id: 'pipeline',
-    nome: 'Pipeline Punch',
-    acento: '#ff4d6d',
-    nota: 'maracujá, laranja e goiaba.',
-    perfil: 'ácido na frente, doce no fim.',
+    chamada: 'o branco',
+    nota: 'zero açúcar',
+    perfil: 'cítrico claro, leve, sem o peso do original.',
   },
 ];
 

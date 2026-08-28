@@ -1,27 +1,32 @@
 /* ============================================================
-   A cena do herói: a lata de verdade.
+   A cena do herói.
 
-   Diferente da tentativa anterior, aqui NÃO se inventa nada. O GLB traz
-   uma malha com UV, tangentes e três texturas — inclusive a arte da
-   lata. O trabalho é só iluminar e enquadrar.
+   Três latas reais (um GLB por sabor), giro contínuo, troca com
+   dissolução e um campo de partículas EM 3D.
 
-   REGRA 0 — efeito nunca é requisito. Falha de quatro jeitos (sem
-   WebGL, contexto que não responde, GLB que não carrega, contexto
-   perdido) e em todos devolve `null`; quem chama segue sem cena.
+   Por que as partículas passaram do CSS para a cena: pontos em DOM não
+   têm profundidade — eles fingem distância com tamanho e opacidade, mas
+   não se movem com a câmera, então o olho percebe que estão colados na
+   tela. Dentro da cena, cada ponto tem Z de verdade: a perspectiva os
+   encolhe sozinha, o paralaxe da câmera os desloca em velocidades
+   diferentes, e a névoa apaga os do fundo. É a diferença entre desenhar
+   profundidade e ter profundidade.
+
+   REGRA 0 — efeito nunca é requisito: falha em qualquer ponto devolve
+   `null` e a página segue sem cena.
    ============================================================ */
 
 export function temWebGL() {
   try {
     const c = document.createElement('canvas');
     const gl = c.getContext('webgl2') || c.getContext('webgl');
-    /* perguntar se o contexto RESPONDE, não só se nasceu */
     return !!gl && !!gl.getShaderPrecisionFormat(gl.VERTEX_SHADER, gl.HIGH_FLOAT);
   } catch {
     return false;
   }
 }
 
-export async function montarCena(host, { acento = '#a6ff00' } = {}) {
+export async function montarCena(host, { sabores, aoTrocar } = {}) {
   if (!temWebGL()) return null;
 
   const THREE = await import('three');
@@ -38,113 +43,174 @@ export async function montarCena(host, { acento = '#a6ff00' } = {}) {
   const larg = () => host.clientWidth || 1;
   const alt = () => host.clientHeight || 1;
 
-  /* qualidade: em telas retina o padrão de 1 deixa a serrilha visível na
-     borda curva da lata, e é a borda que denuncia render barato */
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2.5));
   renderer.setSize(larg(), alt());
-  /* ACESFilmic mais exposição alta: alumínio sob luz dura estoura em
-     linear, e é o tone mapping que devolve o metal sem queimar o verde */
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.2;
   host.appendChild(renderer.domElement);
 
   const cena = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(30, larg() / alt(), 0.1, 100);
+  /* a névoa é o que dá ar à cena: sem ela as partículas do fundo têm o
+     mesmo peso das da frente e a profundidade some */
+  cena.fog = new THREE.FogExp2(0x000000, 0.055);
 
-  /* O ambiente é o que faz metal parecer metal: sem um mapa de reflexo,
-     `metalness: 1` renderiza preto. RoomEnvironment é gerado em código —
-     não é mais um arquivo para baixar. */
+  const camera = new THREE.PerspectiveCamera(30, larg() / alt(), 0.1, 120);
+  camera.position.set(0, 0.25, 9);
+  camera.lookAt(0, 0, 0);
+
   const pmrem = new THREE.PMREMGenerator(renderer);
   cena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-
-  const grupo = new THREE.Group();
-  cena.add(grupo);
-
-  /* Luz de recorte na cor do sabor, vindo de trás: numa lata escura
-     sobre fundo preto, é ela que separa o objeto do fundo. */
-  const contra = new THREE.SpotLight(acento, 260, 0, Math.PI / 5, 0.6, 1.6);
-  contra.position.set(-3.4, 2.6, -3.4);
-  cena.add(contra);
 
   const chave = new THREE.DirectionalLight(0xffffff, 2.6);
   chave.position.set(2.6, 3.4, 4.2);
   cena.add(chave);
 
-  const lata = await new Promise((ok) => {
-    new GLTFLoader().load(
-      '/modelo/lata.glb',
-      (glb) => ok(glb.scene),
-      undefined,
-      () => ok(null)
-    );
-  });
+  /* luz de recorte na cor do sabor, vinda de trás: numa lata escura
+     sobre fundo preto é ela que separa o objeto do fundo */
+  const contra = new THREE.SpotLight(0xa6ff00, 300, 0, Math.PI / 5, 0.6, 1.6);
+  contra.position.set(-3.6, 2.8, -3.6);
+  cena.add(contra);
 
-  if (!lata) {
+  /* ---------- o campo de partículas ---------- */
+
+  const N = 900;
+  const pos = new Float32Array(N * 3);
+  const vel = new Float32Array(N);
+  /* semente determinística: com StrictMode a cena monta duas vezes, e
+     Math.random daria dois campos diferentes */
+  const rnd = (i) => {
+    const s = Math.sin(i * 127.1) * 43758.5453;
+    return s - Math.floor(s);
+  };
+  for (let i = 0; i < N; i++) {
+    pos[i * 3] = (rnd(i) - 0.5) * 26;
+    pos[i * 3 + 1] = (rnd(i + 91) - 0.5) * 20;
+    /* Z distribuído fundo: é ele que a perspectiva usa para encolher e a
+       névoa para apagar */
+    pos[i * 3 + 2] = -rnd(i + 47) * 34 + 4;
+    vel[i] = 0.4 + rnd(i + 13) * 1.6;
+  }
+  const geoPo = new THREE.BufferGeometry();
+  geoPo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+
+  const matPo = new THREE.PointsMaterial({
+    color: 0xa6ff00,
+    size: 0.055,
+    /* sizeAttenuation é o ponto todo: sem ele o ponto de trás tem o
+       mesmo tamanho do da frente e o campo vira ruído chapado */
+    sizeAttenuation: true,
+    transparent: true,
+    opacity: 0.75,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    fog: true,
+  });
+  const poeira = new THREE.Points(geoPo, matPo);
+  cena.add(poeira);
+
+  /* ---------- as latas ---------- */
+
+  const grupo = new THREE.Group();
+  cena.add(grupo);
+
+  const carregador = new GLTFLoader();
+  const carregar = (url) =>
+    new Promise((ok) => carregador.load(url, (g) => ok(g.scene), undefined, () => ok(null)));
+
+  const preparar = (obj) => {
+    /* escala e origem vêm arbitrárias do GLB; normalizar pela caixa
+       envolvente é o que permite trocar de modelo sem recalibrar câmera */
+    const caixa = new THREE.Box3().setFromObject(obj);
+    const tam = caixa.getSize(new THREE.Vector3());
+    const centro = caixa.getCenter(new THREE.Vector3());
+    const e = 3.3 / tam.y;
+    obj.scale.setScalar(e);
+    obj.position.sub(centro.multiplyScalar(e));
+
+    obj.traverse((n) => {
+      if (!n.isMesh) return;
+      n.material = n.material.clone();
+      n.material.envMapIntensity = 1.4;
+      n.material.transparent = true;
+      if (n.material.map) {
+        n.material.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        n.material.map.needsUpdate = true;
+      }
+      if (n.material.metalness === undefined || n.material.metalness < 0.2) {
+        n.material.metalness = 0.82;
+        n.material.roughness = 0.3;
+      }
+      n.material.needsUpdate = true;
+    });
+    return obj;
+  };
+
+  const latas = [];
+  for (const s of sabores) {
+    const o = await carregar(s.modelo);
+    if (!o) continue;
+    preparar(o);
+    o.visible = false;
+    grupo.add(o);
+    latas.push({ obj: o, sabor: s });
+  }
+  if (!latas.length) {
     renderer.dispose();
     host.contains(renderer.domElement) && host.removeChild(renderer.domElement);
     return null;
   }
 
-  /* O modelo vem em escala e origem arbitrárias. Centralizar pela caixa
-     envolvente e normalizar a altura é o que permite trocar de GLB sem
-     recalibrar a câmera na mão. */
-  const caixa = new THREE.Box3().setFromObject(lata);
-  const tam = caixa.getSize(new THREE.Vector3());
-  const centro = caixa.getCenter(new THREE.Vector3());
-  const escala = 3.2 / tam.y;
-  lata.scale.setScalar(escala);
-  lata.position.sub(centro.multiplyScalar(escala));
-  grupo.add(lata);
+  let atual = 0;
+  latas[0].obj.visible = true;
+  contra.color.set(latas[0].sabor.acento);
+  matPo.color.set(latas[0].sabor.acento);
 
-  lata.traverse((n) => {
-    if (!n.isMesh) return;
-    n.material.envMapIntensity = 1.35;
-    /* anisotropia alta: o rótulo é lido em ângulo quase rasante na
-       diagonal, e sem ela a arte borra justo onde a curva aparece */
-    if (n.material.map) {
-      n.material.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      n.material.map.needsUpdate = true;
-    }
-    /* o GLB não declara metalness; sem isto o alumínio fica de plástico */
-    if (n.material.metalness === undefined || n.material.metalness < 0.2) {
-      n.material.metalness = 0.85;
-      n.material.roughness = 0.28;
-    }
-    n.material.needsUpdate = true;
-  });
+  const opacidade = (o, v) =>
+    o.traverse((n) => n.isMesh && (n.material.opacity = v));
+  latas.forEach((l, i) => opacidade(l.obj, i === 0 ? 1 : 0));
 
-  /* a câmera olha de baixo, levemente: lata fotografada de cima parece
-     item de prateleira; de baixo, parece monumento */
-  camera.position.set(0, 0.35, 8.4);
-  camera.lookAt(0, 0, 0);
+  /* ---------- estado do movimento ---------- */
 
-  /* A INCLINAÇÃO DIAGONAL é constante e mora no eixo Z. Ela é o que tira
-     a lata da pose de catálogo: de pé e centrada, o objeto é uma foto de
-     prateleira; inclinado, ele está em movimento. */
-  const TOMBO = -0.22;
-
-  const alvo = { x: -0.06, y: 0.6 };
-  const atual = { ...alvo };
-  /* z começa longe: a entrada traz a lata do fundo */
+  const TOMBO = -0.2;
+  const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
   const entrada = { z: -46, giro: -7.2, escala: 0.55 };
-  let girando = true;
+  let giro = 0;
   let vivo = true;
   let raf = 0;
-  let t = 0;
+  let rolagem = 0;
 
   const loop = () => {
     if (!vivo) return;
     raf = requestAnimationFrame(loop);
-    if (girando) {
-      t += 0.0042;
-      /* balanço, não giro: o verso da lata não é o assunto */
-      alvo.y = 0.6 + Math.sin(t) * 0.5;
-    }
-    atual.x += (alvo.x - atual.x) * 0.055;
-    atual.y += (alvo.y - atual.y) * 0.055;
-    grupo.rotation.set(atual.x, atual.y + entrada.giro, TOMBO);
-    grupo.position.z = entrada.z;
+
+    /* GIRO CONTÍNUO. A lata não balança mais: ela gira devagar, sem
+       parar, porque as três latas têm arte na volta inteira — e com arte
+       nos 360°, parar o giro é esconder metade do produto. */
+    giro += 0.0035;
+
+    mouse.x += (mouse.tx - mouse.x) * 0.055;
+    mouse.y += (mouse.ty - mouse.y) * 0.055;
+
+    grupo.rotation.set(TOMBO * 0.4 + mouse.y * -0.3, giro + entrada.giro + mouse.x * -0.5, TOMBO);
+    grupo.position.set(0, rolagem * 1.5, entrada.z);
     grupo.scale.setScalar(entrada.escala);
+
+    /* a câmera também anda com o mouse: é o deslocamento dela que faz o
+       campo de partículas ter paralaxe de verdade, cada plano em uma
+       velocidade */
+    camera.position.x += (mouse.x * 1.1 - camera.position.x) * 0.05;
+    camera.position.y += (0.25 + mouse.y * -0.7 - camera.position.y) * 0.05;
+    camera.position.z = 9 + rolagem * 2.4;
+    camera.lookAt(0, rolagem * 0.6, 0);
+
+    /* as partículas sobem e reaparecem embaixo */
+    const p = geoPo.attributes.position.array;
+    for (let i = 0; i < N; i++) {
+      p[i * 3 + 1] += vel[i] * 0.012;
+      if (p[i * 3 + 1] > 11) p[i * 3 + 1] = -11;
+    }
+    geoPo.attributes.position.needsUpdate = true;
+
     renderer.render(cena, camera);
   };
   loop();
@@ -164,62 +230,88 @@ export async function montarCena(host, { acento = '#a6ff00' } = {}) {
   };
   renderer.domElement.addEventListener('webglcontextlost', perdeu);
 
-  return {
-    /* A ENTRADA: a lata vem do fundo girando e assenta na diagonal.
+  let relogio = null;
 
-       Três valores animados juntos — profundidade, giro e escala —
-       porque separados eles chegam em tempos diferentes e o objeto
-       parece três coisas acontecendo, não uma. O giro de sete voltas
-       negativas termina em zero: ela desacelera até parar de frente. */
+  return {
     entrar(gsap) {
-      return gsap.to(entrada, {
-        z: 0,
-        giro: 0,
-        escala: 1,
-        duration: 2.3,
-        ease: 'power3.out',
+      return gsap.to(entrada, { z: 0, giro: 0, escala: 1, duration: 2.3, ease: 'power3.out' });
+    },
+
+    /* A TROCA. Uma lata some enquanto a outra aparece, e as duas giram
+       no mesmo eixo — então a transição parece o mesmo objeto mudando de
+       pele, não dois objetos se substituindo.
+
+       A luz de recorte e a cor das partículas mudam junto: é o que faz a
+       cena inteira trocar de sabor, e não só a lata. */
+    trocar(gsap, i) {
+      if (i === atual || !latas[i]) return;
+      const sai = latas[atual];
+      const entra = latas[i];
+      atual = i;
+
+      entra.obj.visible = true;
+      gsap.to({ v: 0 }, {
+        v: 1,
+        duration: 0.9,
+        ease: 'power2.inOut',
+        onUpdate() {
+          const v = this.targets()[0].v;
+          opacidade(entra.obj, v);
+          opacidade(sai.obj, 1 - v);
+        },
+        onComplete() {
+          sai.obj.visible = false;
+        },
       });
+      gsap.to(contra.color, { ...new THREE.Color(entra.sabor.acento), duration: 0.9 });
+      gsap.to(matPo.color, { ...new THREE.Color(entra.sabor.acento), duration: 0.9 });
+      aoTrocar?.(i);
     },
-    setAcento(cor) {
-      contra.color.set(cor);
+
+    /* a roda de sabores anda sozinha; parar exige gesto de quem lê */
+    girarSabores(gsap, intervalo = 4200) {
+      clearInterval(relogio);
+      relogio = setInterval(() => this.trocar(gsap, (atual + 1) % latas.length), intervalo);
+      return () => clearInterval(relogio);
     },
-    /* inclina PARA LONGE do cursor: objeto de vitrine não se vira para
-       encarar quem olha */
+    pararSabores() {
+      clearInterval(relogio);
+      relogio = null;
+    },
+
     setAlvo(nx, ny) {
-      girando = false;
-      alvo.y = 0.6 - nx * 0.8;
-      alvo.x = -0.06 - ny * 0.34;
+      mouse.tx = nx;
+      mouse.ty = ny;
     },
     solta() {
-      t = Math.asin(Math.min(1, Math.max(-1, (alvo.y - 0.6) / 0.5)));
-      girando = true;
-      alvo.x = -0.06;
+      mouse.tx = 0;
+      mouse.ty = 0;
     },
-    /* a rolagem afasta a câmera e sobe a lata: ela sai de cena por cima
-       enquanto a próxima seção entra */
     setRolagem(p) {
-      camera.position.z = 8.4 + p * 2.6;
-      grupo.position.y = p * 1.4;
+      rolagem = p;
     },
-    /* a mesma cena serve às três versões do herói; o enquadramento é o
-       que muda entre elas */
-    enquadrar({ y = 0, z = 8.4, fov = 30 } = {}) {
+    enquadrar({ y = 0.25, z = 9, fov = 30 } = {}) {
       camera.position.set(0, y, z);
       camera.fov = fov;
-      camera.lookAt(0, 0, 0);
       camera.updateProjectionMatrix();
     },
+
     destruir() {
       vivo = false;
+      clearInterval(relogio);
       cancelAnimationFrame(raf);
       ro.disconnect();
       renderer.domElement.removeEventListener('webglcontextlost', perdeu);
-      lata.traverse((n) => {
-        if (!n.isMesh) return;
-        n.geometry.dispose();
-        Object.values(n.material).forEach((v) => v?.isTexture && v.dispose());
-        n.material.dispose();
-      });
+      latas.forEach(({ obj }) =>
+        obj.traverse((n) => {
+          if (!n.isMesh) return;
+          n.geometry.dispose();
+          n.material.map?.dispose();
+          n.material.dispose();
+        })
+      );
+      geoPo.dispose();
+      matPo.dispose();
       pmrem.dispose();
       cena.environment?.dispose();
       renderer.dispose();

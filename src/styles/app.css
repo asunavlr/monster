@@ -870,320 +870,212 @@ ol {
   }
 }
 
-/* ============================================================
-   OS HERÓIS
 
-   Três versões, uma cena. O que muda é enquadramento e composição do
-   tipo — nunca o objeto, senão a comparação vira "qual renderizou
-   melhor" em vez de "qual comunica melhor".
-   ============================================================ */
+/* ---------- 02 · capa ----------
 
-.hr {
+   Três planos: a palavra de fundo, a lata (3D) e a manchete na frente.
+   Cada um anda numa velocidade com o mouse — é a diferença entre eles,
+   não o tamanho, que o olho lê como espaço.
+*/
+
+.cp {
   position: relative;
+  display: grid;
+  place-items: center;
   min-height: 100svh;
+  padding: calc(var(--h-tarja) + 70px) var(--pad) clamp(48px, 8vh, 84px);
   overflow: hidden;
   isolation: isolate;
 }
 
-/* ---- a poeira ----
+/* a palavra atrás de tudo: enorme, quase apagada, quase parada. É a
+   distância dela que faz a lata parecer perto. */
+.cp-fundo {
+  position: absolute;
+  z-index: 0;
+  font-family: var(--display);
+  font-size: clamp(6rem, 26vw, 22rem);
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.045);
+  white-space: nowrap;
+  will-change: transform;
+  user-select: none;
+}
 
-   Pontos atravessando a cena em profundidades diferentes. Não é
-   enfeite: sem eles o preto não tem distância, e a lata parece colada
-   num papel em vez de suspensa no ar. */
-.po {
+.cp-palco {
   position: absolute;
   inset: 0;
-  z-index: 0;
-  pointer-events: none;
+  z-index: 1;
 }
-.po span {
-  position: absolute;
-  width: calc(2px + var(--p) * 3px);
-  height: calc(2px + var(--p) * 3px);
-  border-radius: 50%;
-  background: var(--acento);
-  /* o que está longe é menor, mais apagado e mais borrado — os três
-     concordando é o que faz o olho ler distância */
-  opacity: calc(var(--p) * 0.5);
-  filter: blur(calc((1 - var(--p)) * 2px));
-  animation-name: po-sobe;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-@keyframes po-sobe {
-  from {
-    translate: 0 30vh;
-  }
-  to {
-    translate: 0 -110vh;
-  }
+.cp-palco canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
 }
 
-.hr-canto {
+.cp-frente {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+  text-align: center;
+  pointer-events: none;
+  /* a manchete sobe: o meio da tela é da lata */
+  margin-bottom: clamp(240px, 40vh, 420px);
+}
+.cp-h1 {
+  display: grid;
+  font-size: clamp(2.1rem, 6.4vw, 5.2rem);
+  line-height: 0.9;
+  will-change: transform;
+  /* a manchete passa por cima da lata; sem separação as duas
+     superfícies se confundem */
+  text-shadow: 0 14px 44px rgba(0, 0, 0, 0.8);
+}
+.cp-l {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.09em;
+  margin-bottom: -0.07em;
+}
+.cp-l > span {
+  display: block;
+}
+.cp-sub {
+  max-width: 34ch;
+  font-size: 1.04rem;
+  color: var(--tinta-fraca);
+  will-change: transform;
+}
+
+/* marcador da entrada escalonada; sem estilo próprio para não competir
+   com o posicionamento de cada elemento */
+.cp-ap {
+  position: relative;
+}
+
+/* a legenda do objeto: nome do sabor, embaixo da lata */
+.cp-legenda {
   position: absolute;
-  bottom: clamp(28px, 5vh, 48px);
   z-index: 3;
+  left: 50%;
+  bottom: clamp(96px, 17vh, 160px);
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  text-align: center;
+  will-change: transform;
+}
+.cp-legenda-n {
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 3vw, 2.4rem);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--acento);
+  transition: color 0.9s var(--ease);
+}
+.cp-legenda-d {
   font-family: var(--mono);
   font-size: 0.7rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--tinta-tenue);
+}
+
+/* a roda: pontos que também servem de controle. Tocar num deles PARA o
+   giro automático — quem escolheu não quer ser trocado dali a três
+   segundos. */
+.cp-roda {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: clamp(54px, 10vh, 96px);
+  translate: -50% 0;
+  display: flex;
+  gap: 10px;
   will-change: transform;
 }
-.hr-canto--esq {
-  left: var(--pad);
-  max-width: 22ch;
-}
-.hr-canto--dir {
-  right: var(--pad);
-}
-
-/* ---- A · o tipo atrás ---- */
-
-.hr-a {
+.cp-roda button {
   display: grid;
   place-items: center;
-  padding: calc(var(--h-tarja) + 70px) var(--pad) clamp(50px, 8vh, 80px);
+  width: 34px;
+  height: 34px;
 }
-/* a palavra de fundo: enorme, apagada, e quase parada no paralaxe —
-   é a distância dela que faz a lata parecer perto */
-.hra-fundo {
-  position: absolute;
-  z-index: 0;
-  font-family: var(--display);
-  font-size: clamp(7rem, 32vw, 26rem);
-  line-height: 0.8;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.055);
-  white-space: nowrap;
-  will-change: transform;
+.cp-roda span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+  transition: background 0.3s var(--ease), width 0.3s var(--ease);
 }
-.hra-palco-fora {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-}
-.hra-palco {
-  position: absolute;
-  inset: 0;
-}
-.hra-palco canvas {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-}
-.hra-frente {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  justify-items: center;
-  gap: 1rem;
-  text-align: center;
-  pointer-events: none;
-}
-.hra-h1 {
-  display: grid;
-  font-size: clamp(2.2rem, 7vw, 5.6rem);
-  line-height: 0.88;
-  will-change: transform;
-  /* o tipo da frente ganha uma sombra dura: ele passa por cima da lata
-     e sem separação as duas superfícies se confundem */
-  text-shadow: 0 12px 40px rgba(0, 0, 0, 0.75);
-}
-.hra-sub {
-  max-width: 30ch;
-  font-size: 1.02rem;
-  color: var(--tinta-fraca);
-  will-change: transform;
+.cp-roda button[aria-selected='true'] span {
+  width: 24px;
+  border-radius: var(--r-pill);
+  background: var(--c);
 }
 
-/* ---- B · diagonal com ficha ---- */
-
-.hr-b {
+.cp-desce {
+  position: absolute;
+  z-index: 3;
+  left: var(--pad);
+  bottom: clamp(26px, 5vh, 44px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  align-items: center;
-  gap: clamp(20px, 3vw, 60px);
-  padding: calc(var(--h-tarja) + 80px) var(--pad) clamp(50px, 8vh, 80px);
-}
-.hrb-texto {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  justify-items: start;
-  gap: 1.3rem;
-  max-width: 34rem;
-}
-.hrb-h1 {
-  display: grid;
-  font-size: clamp(2.6rem, 7.5vw, 6.4rem);
-  line-height: 0.86;
-  will-change: transform;
-}
-.hrb-sub {
-  max-width: 32ch;
-  font-size: 1.08rem;
-  color: var(--tinta-fraca);
-  will-change: transform;
-}
-.hrb-ficha {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 clamp(20px, 3vw, 44px);
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--linha);
-  width: 100%;
-  will-change: transform;
-}
-.hrb-ficha dt {
-  font-family: var(--display);
-  font-size: clamp(1.4rem, 2.4vw, 2rem);
-  color: var(--acento);
-}
-.hrb-ficha dd {
-  margin: 0;
+  gap: 8px;
   font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
+  font-size: 0.64rem;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--tinta-tenue);
-}
-.hrb-palco {
-  position: relative;
-  z-index: 1;
-  height: min(78vh, 720px);
-}
-.hrb-palco canvas {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-}
-
-/* ---- C · o rasgo ---- */
-
-.hr-c {
-  display: grid;
-  grid-template-rows: 1fr auto 1fr;
-  align-items: center;
-  padding: calc(var(--h-tarja) + 60px) 0 clamp(40px, 7vh, 70px);
-}
-.hrc-metade {
-  overflow: hidden;
   will-change: transform;
 }
-.hrc-metade p {
-  font-family: var(--display);
-  font-size: clamp(3rem, 15vw, 13rem);
-  line-height: 0.82;
-  letter-spacing: 0.005em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-/* as duas metades escorregam para lados opostos: é o que faz parecer
-   que a página foi rasgada e as partes deslizaram */
-.hrc-metade--alto {
-  text-align: right;
-  padding-right: 6vw;
-  align-self: end;
-}
-.hrc-metade--baixo {
-  text-align: left;
-  padding-left: 6vw;
-  align-self: start;
-  color: var(--acento);
-}
-/* a faixa: recorta a tela na diagonal e a lata mora dentro */
-.hrc-faixa {
-  position: relative;
-  height: min(52vh, 480px);
-  border-block: 1px solid rgba(255, 255, 255, 0.16);
-  background: linear-gradient(180deg, #070707, #000);
-}
-.hrc-palco {
-  position: absolute;
-  inset: -14% 0;
-}
-.hrc-palco canvas {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-}
-.hrc-oculto {
-  position: absolute;
+/* a linha que desce sozinha: indica direção sem precisar de seta */
+.cp-desce span {
   width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  height: 38px;
+  background: linear-gradient(to bottom, var(--acento), transparent);
+  animation: cp-desce 2.6s var(--ease) infinite;
 }
-
-/* ---- o comparador (não vai ao ar) ---- */
-
-.hr-switch {
-  position: fixed;
-  z-index: 95;
-  left: clamp(12px, 2vw, 20px);
-  bottom: clamp(12px, 2vw, 20px);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 230px;
-  padding: 8px;
-  border: 1px solid var(--linha);
-  background: rgba(0, 0, 0, 0.9);
-  backdrop-filter: blur(12px);
-}
-.hr-switch p {
-  padding: 0.2rem 0.5rem 0.4rem;
-  font-family: var(--mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--tinta-tenue);
-}
-.hr-switch button {
-  display: grid;
-  gap: 1px;
-  padding: 0.5rem 0.6rem;
-  text-align: left;
-  transition: background 0.2s var(--ease);
-}
-.hr-switch button:hover {
-  background: rgba(255, 255, 255, 0.07);
-}
-.hr-switch button[data-on='1'] {
-  background: var(--acento);
-  color: #000;
-}
-.hr-switch b {
-  font-size: 0.84rem;
-  font-weight: 600;
-}
-.hr-switch span {
-  font-size: 0.7rem;
-  opacity: 0.7;
+@keyframes cp-desce {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  50.1% {
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
 }
 
 @media (max-width: 900px) {
-  .hr-b {
-    grid-template-columns: minmax(0, 1fr);
-    padding-block: calc(var(--h-tarja) + 66px) clamp(40px, 7vh, 64px);
+  .cp {
+    padding-block: calc(var(--h-tarja) + 60px) clamp(40px, 7vh, 70px);
   }
-  .hrb-palco {
-    height: min(52vh, 420px);
+  .cp-h1 {
+    font-size: clamp(1.9rem, 9vw, 3rem);
   }
-  .hra-fundo {
-    font-size: clamp(5rem, 42vw, 12rem);
+  .cp-frente {
+    margin-bottom: clamp(180px, 34vh, 300px);
   }
-  .hr-canto--esq {
+  .cp-fundo {
+    font-size: clamp(4.5rem, 40vw, 11rem);
+  }
+  .cp-desce {
     display: none;
-  }
-  .hrc-faixa {
-    height: 42vh;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .po span {
+  .cp-desce span {
     animation: none;
   }
 }
