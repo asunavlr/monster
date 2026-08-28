@@ -988,12 +988,25 @@ ol {
   align-items: center;
   gap: clamp(20px, 4vw, 60px);
   min-height: clamp(360px, 52vh, 560px);
-  /* o chão da vitrine: a luz da linha ativa nasce embaixo da lata */
+}
+
+/* O CHÃO DA VITRINE. Estava como `background` da própria vitrine, e o
+   gradiente terminava junto com a caixa: dava uma elipse com corte reto
+   embaixo da lata, que é a sombra quebrada que aparecia.
+
+   Como camada própria ela pode SANGRAR para fora da caixa (`inset`
+   negativo) e morrer sozinha, em vez de ser cortada pela borda. */
+.ln-chao {
+  position: absolute;
+  z-index: 0;
+  inset: -12% -6% -22%;
   background: radial-gradient(
-    46% 42% at 34% 88%,
-    color-mix(in srgb, var(--c) 24%, transparent),
-    transparent 70%
+    42% 38% at 32% 72%,
+    color-mix(in srgb, var(--c) 26%, transparent),
+    transparent 72%
   );
+  filter: blur(10px);
+  pointer-events: none;
 }
 
 /* O PALCO. Ocupa a coluna da esquerda e é onde o canvas entra.
@@ -1075,16 +1088,54 @@ ol {
   color: var(--tinta-fraca);
 }
 
-/* A FILA DE OPÇÕES. Cada uma traz a miniatura em PNG: a 72px o 3D não
-   se lê, e quatro canvas custariam quatro cenas. */
-.ln-lista {
+/* O CARROSSEL DE PRODUTOS. Cada item traz a miniatura em PNG: a 72px o
+   3D não se lê, e uma cena por item custaria uma cena por item. */
+.ln-carrossel {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
-  gap: 1px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: clamp(8px, 1.5vw, 16px);
   margin-top: clamp(24px, 4vh, 44px);
+}
+
+.ln-seta {
+  display: grid;
+  place-items: center;
+  width: clamp(38px, 4vw, 52px);
+  border: 1px solid var(--linha);
+  background: var(--carvao);
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--tinta-fraca);
+  cursor: pointer;
+  transition:
+    color 0.25s var(--ease),
+    border-color 0.25s var(--ease);
+}
+.ln-seta:hover {
+  color: var(--c);
+  border-color: var(--c);
+}
+
+.ln-trilho {
+  display: flex;
+  gap: 1px;
+  /* ROLAGEM NATIVA. Trackpad, gesto de toque e teclado saem de graça —
+     simular isto com transform obrigaria a reimplementar os três. */
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
   background: var(--linha);
   border: 1px solid var(--linha);
   list-style: none;
+}
+.ln-trilho::-webkit-scrollbar {
+  display: none;
+}
+.ln-trilho > li {
+  flex: 0 0 clamp(160px, 22vw, 230px);
+  scroll-snap-align: center;
+  display: flex;
 }
 .ln-opcao {
   display: grid;
@@ -1155,8 +1206,16 @@ ol {
   .ln-reserva {
     height: clamp(190px, 30vh, 260px);
   }
-  .ln-lista {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* as setas somem: em toque o gesto é arrastar, e dois botões de 44px
+     roubariam largura de uma tela que já é estreita */
+  .ln-seta {
+    display: none;
+  }
+  .ln-carrossel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ln-trilho > li {
+    flex-basis: 62%;
   }
 }
 

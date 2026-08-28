@@ -33,6 +33,7 @@ import { LINHA } from "../dados.js";
 export default function Linha() {
   const root = useRef(null);
   const palco = useRef(null);
+  const trilho = useRef(null);
   const cena = useRef(null);
   const [i, setI] = useState(0);
   const [pronto, setPronto] = useState(false);
@@ -129,6 +130,19 @@ export default function Linha() {
     { scope: root },
   );
 
+  /* o carrossel segue a escolha. Vale para o clique numa lata fora da
+     vista e para as setas, que podem dar a volta do último ao primeiro —
+     sem isto a seta avançaria o 3D e o trilho ficaria para trás. */
+  useEffect(() => {
+    const alvo = trilho.current?.children?.[i];
+    if (!alvo) return;
+    alvo.scrollIntoView({
+      behavior: prefersReduced() ? "auto" : "smooth",
+      inline: "center",
+      block: "nearest",
+    });
+  }, [i]);
+
   const escolher = (k) => {
     if (k === i) return;
     /* o React acompanha a cena, não o contrário: `trocar` dispara o
@@ -155,6 +169,11 @@ export default function Linha() {
       </header>
 
       <div className="ln-vitrine">
+        {/* o chão: camada própria porque ele precisa sangrar para fora da
+            caixa. Como `background` da vitrine, o gradiente era cortado
+            pela borda e virava uma sombra com quina reta. */}
+        <span className="ln-chao" aria-hidden="true" />
+
         {/* o palco 3D. A lata escolhida gira aqui; a troca dissolve uma
             na outra dentro da própria cena. */}
         <div className="ln-palco" ref={palco} aria-hidden="true" />
@@ -172,24 +191,57 @@ export default function Linha() {
         </div>
       </div>
 
-      <ul className="ln-lista" role="tablist" aria-label="linha de produtos">
-        {LINHA.map((o, k) => (
-          <li key={o.id}>
-            <button
-              className="ln-opcao"
-              type="button"
-              role="tab"
-              aria-selected={k === i}
-              style={{ "--c": o.cor }}
-              onClick={() => escolher(k)}
-            >
-              <img src={o.img} alt="" aria-hidden="true" loading="lazy" />
-              <b>{o.nome}</b>
-              <i>{o.sub}</i>
-            </button>
-          </li>
-        ))}
-      </ul>
+      {/* O CARROSSEL. Não é uma fila de abas: ele arrasta, tem setas e
+          encaixa por scroll-snap. Com quatro latas ele cabe na tela, mas
+          a lista vai crescer — e uma grade fixa quebraria no quinto
+          sabor, enquanto o carrossel só passa a rolar.
+
+          A rolagem é NATIVA (overflow + scroll-snap), não simulada por
+          transform: assim o trackpad, o gesto de toque e o teclado
+          funcionam sem eu reimplementar nenhum dos três. */}
+      <div className="ln-carrossel">
+        <button
+          className="ln-seta"
+          type="button"
+          onClick={() => escolher((i - 1 + LINHA.length) % LINHA.length)}
+          aria-label="produto anterior"
+        >
+          ‹
+        </button>
+
+        <ul
+          className="ln-trilho"
+          ref={trilho}
+          role="tablist"
+          aria-label="linha de produtos"
+        >
+          {LINHA.map((o, k) => (
+            <li key={o.id}>
+              <button
+                className="ln-opcao"
+                type="button"
+                role="tab"
+                aria-selected={k === i}
+                style={{ "--c": o.cor }}
+                onClick={() => escolher(k)}
+              >
+                <img src={o.img} alt="" aria-hidden="true" loading="lazy" />
+                <b>{o.nome}</b>
+                <i>{o.sub}</i>
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <button
+          className="ln-seta"
+          type="button"
+          onClick={() => escolher((i + 1) % LINHA.length)}
+          aria-label="próximo produto"
+        >
+          ›
+        </button>
+      </div>
     </section>
   );
 }
