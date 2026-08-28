@@ -961,12 +961,10 @@ ol {
 
 /* ---------- 05 · a linha ----------
 
-   ESCOLHA DE PERSONAGEM. Uma esteira só: as latas atravessam a tela, a
-   do centro cresce e vira 3D, as vizinhas recuam para as laterais.
-
-   TODA A GEOMETRIA SAI DE `--pos`, a distância em vagas até o centro,
-   escrita pelo JSX. O CSS deriva translação, escala e brilho dela — uma
-   variável, e nenhuma classe de estado para sincronizar.
+   CARROSSEL 3D. A fileira de latas vive dentro de UMA cena, e o CSS aqui
+   quase não tem trabalho: ele monta a caixa, o chão de luz e a ficha. A
+   posição, a escala e a profundidade das latas são da cena — tentar
+   ajudar daqui só desalinharia o que o WebGL já resolve.
 */
 
 .ln {
@@ -982,38 +980,23 @@ ol {
   padding-bottom: clamp(20px, 3vh, 34px);
 }
 
-/* ---- a esteira ---- */
-
 .ln-esteira {
   position: relative;
-  height: clamp(340px, 48vh, 520px);
-  /* o passo entre vagas. Tudo o mais deriva daqui, então mexer numa
-     linha só reespaça a esteira inteira. */
-  --passo: clamp(150px, 21vw, 300px);
+  height: clamp(340px, 50vh, 560px);
   overflow: hidden;
-  touch-action: pan-y;
-  cursor: grab;
-  user-select: none;
-}
-.ln-esteira:active {
-  cursor: grabbing;
-}
-.ln-esteira:focus-visible {
-  outline: 2px solid var(--c);
-  outline-offset: 4px;
 }
 
 /* o chão: luz da linha ativa sob a lata do centro. Camada própria com
-   inset negativo para poder sangrar para fora e morrer sozinha, em vez
-   de ser cortada pela borda da esteira. */
+   folga para poder sangrar e morrer sozinha, em vez de ser cortada pela
+   borda da caixa — foi o corte reto que aparecia antes. */
 .ln-chao {
   position: absolute;
   z-index: 0;
   left: 50%;
-  bottom: -18%;
+  bottom: -20%;
   translate: -50% 0;
-  width: min(70%, 620px);
-  height: 46%;
+  width: min(72%, 640px);
+  height: 50%;
   background: radial-gradient(
     50% 50% at 50% 50%,
     color-mix(in srgb, var(--c) 30%, transparent),
@@ -1021,71 +1004,25 @@ ol {
   );
   filter: blur(12px);
   pointer-events: none;
-  transition: background 0.6s var(--ease);
+  transition: background 0.7s var(--ease);
 }
 
-.ln-vagas {
-  position: absolute;
-  inset: 0;
-  list-style: none;
-}
-
-/* CADA VAGA É POSICIONADA PELO CENTRO e empurrada por `--pos`. Todas
-   ficam na mesma origem: assim a lata que entra no meio ocupa exatamente
-   o lugar de quem saiu, e o canvas — que é fixo no centro — cai em cima
-   dela sem cálculo de deslocamento. */
-.ln-vaga {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  display: grid;
-  place-items: center;
-  width: var(--passo);
-  height: 100%;
-  translate: -50% -50%;
-  transform: translateX(calc(var(--pos) * var(--passo)))
-    scale(calc(1 - var(--dist) * 0.26));
-  /* as de fora recuam: apagadas, dessaturadas e desfocadas conforme se
-     afastam — é o desfoque que dá profundidade à fileira, senão são só
-     latas menores lado a lado */
-  opacity: calc(1 - var(--dist) * 0.42);
-  filter: saturate(calc(1 - var(--dist) * 0.3)) blur(calc(var(--dist) * 2px));
-  z-index: calc(10 - var(--dist));
-  cursor: pointer;
-  transition:
-    transform 0.6s var(--ease),
-    opacity 0.6s var(--ease),
-    filter 0.6s var(--ease);
-}
-.ln-vaga img {
-  width: auto;
-  height: 76%;
-  max-width: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.8));
-}
-
-/* a arte da vaga central some quando o 3D dela existe — nas latas sem
-   GLB ela FICA, ampliada, porque ali a arte é o palco */
-.ln[data-3d="1"] .ln-vaga[aria-selected="true"] img {
-  opacity: 0;
-}
-
-/* O PALCO. Cobre a vaga do meio e só ela: mais largo que isso e ele
-   engoliria o clique nas vizinhas, que é como se escolhe. */
+/* O PALCO COBRE A CAIXA INTEIRA. Quando ele era menor que a esteira, a
+   borda do canvas aparecia como um retângulo mais claro em volta da lata
+   — o brilho da cena termina onde o canvas termina. */
 .ln-palco {
   position: absolute;
-  z-index: 11;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-  width: min(100%, calc(var(--passo) * 2.4));
-  height: 100%;
-  opacity: 0;
-  transition: opacity 0.5s var(--ease);
+  inset: 0;
+  z-index: 1;
+  cursor: grab;
+  touch-action: pan-y;
 }
-.ln[data-3d="1"] .ln-palco {
-  opacity: 1;
+.ln-palco:active {
+  cursor: grabbing;
+}
+.ln-palco:focus-visible {
+  outline: 2px solid var(--c);
+  outline-offset: -4px;
 }
 .ln-palco canvas {
   display: block;
@@ -1093,9 +1030,21 @@ ol {
   height: 100% !important;
 }
 
+.ln-reserva {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: auto;
+  height: 70%;
+  object-fit: contain;
+  filter: drop-shadow(0 22px 26px rgba(0, 0, 0, 0.8));
+}
+
 .ln-seta {
   position: absolute;
-  z-index: 12;
+  z-index: 2;
   top: 50%;
   translate: 0 -50%;
   display: grid;
@@ -1112,8 +1061,7 @@ ol {
   cursor: pointer;
   transition:
     color 0.25s var(--ease),
-    border-color 0.25s var(--ease),
-    opacity 0.25s var(--ease);
+    border-color 0.25s var(--ease);
 }
 .ln-seta--esq {
   left: 0;
@@ -1121,16 +1069,10 @@ ol {
 .ln-seta--dir {
   right: 0;
 }
-.ln-seta:hover:not(:disabled) {
+.ln-seta:hover {
   color: var(--c);
   border-color: var(--c);
 }
-.ln-seta:disabled {
-  opacity: 0.25;
-  cursor: default;
-}
-
-/* ---- a ficha ---- */
 
 .ln-ficha {
   display: grid;
@@ -1179,18 +1121,7 @@ ol {
 
 @media (max-width: 900px) {
   .ln-esteira {
-    height: clamp(280px, 40vh, 360px);
-    --passo: clamp(120px, 46vw, 200px);
-  }
-  /* as vizinhas distantes saem de cena: em 390px a terceira vaga já está
-     fora da tela e só custa pintura */
-  .ln-vaga {
-    display: none;
-  }
-  .ln-vaga[aria-selected="true"],
-  .ln-vaga:has(+ .ln-vaga[aria-selected="true"]),
-  .ln-vaga[aria-selected="true"] + .ln-vaga {
-    display: grid;
+    height: clamp(300px, 44vh, 400px);
   }
 }
 

@@ -5,54 +5,47 @@ import { LINHA } from "../dados.js";
 /* ============================================================
    05 · A LINHA
 
-   ESCOLHA DE PERSONAGEM. Uma esteira só: as latas atravessam a tela e a
-   que chega ao centro é a escolhida — cresce, ganha o modelo 3D e passa
-   a girar. As vizinhas ficam menores e apagadas nas laterais.
+   CARROSSEL 3D. As latas existem todas ao mesmo tempo, numa fileira
+   dentro de uma cena só, e escolher move a fileira. Não há transição
+   entre uma lata e outra porque não há troca: o que muda é onde a
+   fileira está.
 
-   A versão anterior separava as coisas em dois andares (palco em cima,
-   miniaturas embaixo) e o movimento morava na tira de baixo enquanto o
-   destaque acontecia em cima. São dois carrosséis fingindo ser um: o
-   olho tem que ligar sozinho a lata pequena que se moveu à lata grande
-   que trocou. Aqui é o MESMO objeto que anda, cresce e vira 3D.
+   É por isso que a dissolução saiu. Antes havia um objeto no palco e a
+   troca substituía a pele dele por cross-fade — duas latas no mesmo
+   lugar, uma sumindo enquanto a outra aparecia. Entre latas parecidas
+   passa; entre a preta e a branca, o meio da transição é um cinza que
+   não é lata nenhuma.
 
-   POSIÇÃO É CALCULADA, NÃO ROLADA. Cada lata recebe `--pos` (a distância
-   em vagas até o centro) e se desloca por transform. Não é rolagem
-   nativa como antes porque aqui as vagas não têm o mesmo tamanho — a do
-   meio é muito maior — e um contêiner rolável não sabe centralizar item
-   de largura variável sem pular.
-
-   O CANVAS É ÚNICO E FICA NO CENTRO. Uma cena por lata seria uma cena
-   por lata; a esteira troca de modelo dentro da mesma cena, que é o que
-   já dá a dissolução de uma lata na outra.
+   SÓ ENTRAM AS LATAS COM MODELO. Numa fileira 3D não há como colocar uma
+   arte plana no meio das outras sem que ela apareça como um adesivo
+   quando a fileira gira. Dragon e Juice entram assim que os GLB
+   chegarem — o resto do código não muda, porque a lista já sai de
+   `dados.js` filtrada por quem tem modelo.
    ============================================================ */
 
-/* as latas que têm GLB, e o mapa entre o índice do catálogo e o da cena */
-const COM_MODELO = LINHA.filter((o) => o.modelo);
-const NA_CENA = LINHA.map((o) => COM_MODELO.findIndex((m) => m.id === o.id));
+const ITENS = LINHA.filter((o) => o.modelo);
+const N = ITENS.length;
 
 export default function Linha() {
   const root = useRef(null);
   const palco = useRef(null);
-  const cena = useRef(null);
+  const esteira = useRef(null);
   const [i, setI] = useState(0);
   const [pronto, setPronto] = useState(false);
 
-  const p = LINHA[i];
-  const temModelo = !!p.modelo;
+  const p = ITENS[i] ?? LINHA[0];
 
-  const escolherRef = useRef(null);
-  const escolher = (k) => {
-    if (k === i || k < 0 || k >= LINHA.length) return;
-    setI(k);
-    /* a cena só troca quando a escolhida TEM modelo; nas outras o palco
-       fica com a arte ampliada e a cena espera onde estava */
-    if (NA_CENA[k] >= 0) cena.current?.trocar(gsap, NA_CENA[k]);
+  const irRef = useRef(null);
+  const ir = (bruto) => {
+    const k = ((bruto % N) + N) % N;
+    /* a cena é a fonte da verdade do movimento; o React só acompanha */
+    if (esteira.current) esteira.current.irPara(k);
+    else setI(k);
   };
-  escolherRef.current = escolher;
+  irRef.current = ir;
 
-  /* monta a cena na primeira vez que a seção se aproxima: dois contextos
-     WebGL vivos desde o primeiro quadro custam caro numa página que abre
-     no herói */
+  /* monta ao se aproximar: dois contextos WebGL vivos desde o primeiro
+     quadro custam caro numa página que abre no herói */
   useEffect(() => {
     const alvo = root.current;
     if (!alvo) return;
@@ -63,21 +56,19 @@ export default function Linha() {
       (es) => {
         if (!es.some((e) => e.isIntersecting)) return;
         obs.disconnect();
-        import("../lib/cena.js")
-          .then(({ montarCena }) =>
-            montarCena(palco.current, {
-              sabores: COM_MODELO,
-              desvio: 0,
-              escala: 4.4,
+        import("../lib/esteira.js")
+          .then(({ montarEsteira }) =>
+            montarEsteira(palco.current, {
+              itens: ITENS,
+              aoTrocar: (k) => setI(k),
             }),
           )
           .then((r) => {
             if (!vivo) return r?.destruir();
             if (!r) return;
             c = r;
-            cena.current = r;
+            esteira.current = r;
             setPronto(true);
-            if (!prefersReduced()) r.entrar(gsap);
           })
           .catch(() => {});
       },
@@ -89,21 +80,21 @@ export default function Linha() {
       vivo = false;
       obs.disconnect();
       c?.destruir();
-      cena.current = null;
+      esteira.current = null;
     };
   }, []);
 
-  /* ---- teclado, arrasto e roda: as três formas de andar de lado ---- */
+  /* teclado, arrasto e o mouse que inclina a fileira */
   useEffect(() => {
-    const el = root.current?.querySelector(".ln-esteira");
+    const el = palco.current;
     if (!el) return;
 
     const tecla = (e) => {
-      if (e.key === "ArrowRight") escolherRef.current(i + 1);
-      if (e.key === "ArrowLeft") escolherRef.current(i - 1);
+      if (e.key === "ArrowRight") irRef.current(i + 1);
+      if (e.key === "ArrowLeft") irRef.current(i - 1);
     };
 
-    /* o arrasto conta DISTÂNCIA, não velocidade: um limiar em pixels é
+    /* o arrasto conta DISTÂNCIA, não velocidade: limiar em pixels é
        previsível no trackpad e no dedo, enquanto velocidade obriga a
        calibrar por dispositivo */
     let x0 = null;
@@ -111,22 +102,34 @@ export default function Linha() {
       x0 = e.clientX;
       el.setPointerCapture?.(e.pointerId);
     };
+    const move = (e) => {
+      const r = el.getBoundingClientRect();
+      esteira.current?.setAlvo(
+        ((e.clientX - r.left) / r.width) * 2 - 1,
+        ((e.clientY - r.top) / r.height) * 2 - 1,
+      );
+    };
     const sobe = (e) => {
       if (x0 == null) return;
       const d = e.clientX - x0;
       x0 = null;
-      if (Math.abs(d) > 60) escolherRef.current(i + (d < 0 ? 1 : -1));
+      if (Math.abs(d) > 60) irRef.current(i + (d < 0 ? 1 : -1));
     };
+    const sai = () => esteira.current?.solta();
 
     el.addEventListener("keydown", tecla);
     el.addEventListener("pointerdown", desce);
+    el.addEventListener("pointermove", move);
     el.addEventListener("pointerup", sobe);
     el.addEventListener("pointercancel", sobe);
+    el.addEventListener("pointerleave", sai);
     return () => {
       el.removeEventListener("keydown", tecla);
       el.removeEventListener("pointerdown", desce);
+      el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", sobe);
       el.removeEventListener("pointercancel", sobe);
+      el.removeEventListener("pointerleave", sai);
     };
   }, [i]);
 
@@ -140,25 +143,6 @@ export default function Linha() {
         stagger: 0.08,
         scrollTrigger: { trigger: root.current, start: "top 76%", once: true },
       });
-
-      /* o mouse move a lata do centro, como no herói: sem isso a vitrine
-         parece um vídeo em loop em vez de um objeto na sala */
-      const el = palco.current;
-      const mover = (e) => {
-        const r = el?.getBoundingClientRect();
-        if (!r) return;
-        cena.current?.setAlvo(
-          ((e.clientX - r.left) / r.width) * 2 - 1,
-          ((e.clientY - r.top) / r.height) * 2 - 1,
-        );
-      };
-      const sai = () => cena.current?.solta();
-      el?.addEventListener("pointermove", mover);
-      el?.addEventListener("pointerleave", sai);
-      return () => {
-        el?.removeEventListener("pointermove", mover);
-        el?.removeEventListener("pointerleave", sai);
-      };
     },
     { scope: root },
   );
@@ -169,7 +153,7 @@ export default function Linha() {
       id="linha"
       ref={root}
       style={{ "--c": p.cor }}
-      data-3d={pronto && temModelo ? "1" : "0"}
+      data-3d={pronto ? "1" : "0"}
       aria-labelledby="ln-t"
     >
       <header className="ln-topo">
@@ -179,51 +163,27 @@ export default function Linha() {
         </h2>
       </header>
 
-      <div
-        className="ln-esteira"
-        tabIndex={0}
-        role="listbox"
-        aria-label="escolha o produto"
-        aria-activedescendant={`ln-${p.id}`}
-      >
+      <div className="ln-esteira">
         <span className="ln-chao" aria-hidden="true" />
 
-        <ul className="ln-vagas">
-          {LINHA.map((o, k) => (
-            <li
-              className="ln-vaga"
-              id={`ln-${o.id}`}
-              key={o.id}
-              role="option"
-              aria-selected={k === i}
-              /* `--pos` é a posição com sinal (para que lado sai) e
-                 `--dist` é a distância absoluta, já limitada a 3.
+        {/* a cena inteira: a fileira de latas vive aqui dentro */}
+        <div
+          className="ln-palco"
+          ref={palco}
+          tabIndex={0}
+          role="listbox"
+          aria-label="escolha o produto"
+          aria-activedescendant={`ln-${p.id}`}
+        />
 
-                 A distância vem calculada daqui em vez de `abs()` no CSS
-                 de propósito: `abs()` é recente demais para ser a peça
-                 de que a esteira inteira depende — se ele falhar, TODA a
-                 geometria vira `invalid at computed-value time` e as
-                 latas empilham no centro. */
-              style={{
-                "--pos": k - i,
-                "--dist": Math.min(Math.abs(k - i), 3),
-                "--c": o.cor,
-              }}
-              onClick={() => escolher(k)}
-            >
-              <img src={o.img} alt={o.nome} loading="lazy" draggable={false} />
-            </li>
-          ))}
-        </ul>
-
-        {/* o canvas mora na vaga do meio, por cima da arte dela */}
-        <div className="ln-palco" ref={palco} aria-hidden="true" />
+        {/* a reserva 2D, para quando o WebGL não sobe: sem ela a seção
+            ficaria um retângulo preto em vez de um catálogo */}
+        {!pronto && <img className="ln-reserva" src={p.img} alt={p.nome} />}
 
         <button
           className="ln-seta ln-seta--esq"
           type="button"
-          onClick={() => escolher(i - 1)}
-          disabled={i === 0}
+          onClick={() => ir(i - 1)}
           aria-label="anterior"
         >
           ‹
@@ -231,8 +191,7 @@ export default function Linha() {
         <button
           className="ln-seta ln-seta--dir"
           type="button"
-          onClick={() => escolher(i + 1)}
-          disabled={i === LINHA.length - 1}
+          onClick={() => ir(i + 1)}
           aria-label="próximo"
         >
           ›
@@ -241,11 +200,10 @@ export default function Linha() {
 
       <div className="ln-ficha" key={p.id}>
         <p className="ln-sub">{p.sub}</p>
-        <h3>{p.nome}</h3>
+        <h3 id={`ln-${p.id}`}>{p.nome}</h3>
         <p className="ln-desc">{p.d}</p>
         <p className="ln-conta" aria-hidden="true">
-          {String(i + 1).padStart(2, "0")} /{" "}
-          {String(LINHA.length).padStart(2, "0")}
+          {String(i + 1).padStart(2, "0")} / {String(N).padStart(2, "0")}
         </p>
       </div>
     </section>

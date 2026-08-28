@@ -227,7 +227,6 @@ export const LINHA = [
   },
 ];
 
-
 /* O rodapé em colunas, como um site de marca de verdade: produto,
    institucional e canais. Os destinos são âncoras da própria página ou
    `#`, porque a peça é conceito e um link morto que finge ir a uma loja

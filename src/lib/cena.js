@@ -21,7 +21,7 @@
    como cor de LUZ soma duas vezes — o reflexo estoura em amarelo-limão e
    o alumínio perde o desenho. Este é o mesmo tom rebaixado, que devolve
    verde no metal sem queimar o realce. */
-const VERDE_AMBIENTE = 0x4e7d0a;
+export const VERDE_AMBIENTE = 0x4e7d0a;
 
 export function temWebGL() {
   try {
