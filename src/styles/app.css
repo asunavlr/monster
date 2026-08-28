@@ -1104,14 +1104,14 @@ ol {
   position: relative;
   display: grid;
   align-content: center;
-  /* ALTA DE PROPÓSITO. Com uma tela de altura, os ~1500px de rolagem que
-     a seção recebe são gastos em meio segundo e o efeito parece um
-     solavanco. Quase o dobro dá tempo de o olho ver as colunas se
-     descolarem umas das outras, que é o efeito. */
-  /* ESTE NÚMERO É ESPELHADO em `ALTURA`, dentro de Galeria.jsx, que
+  /* UMA TELA. Chegou a ficar em 175svh para alongar o percurso, e a
+     seção passou a ocupar rolagem demais — a suavidade veio do scrub
+     amortecido, não da altura, então a altura voltou.
+
+     ESTE NÚMERO É ESPELHADO em `ALTURA`, dentro de Galeria.jsx, que
      deriva dele o recuo inicial de cada coluna. Mudar aqui sem mudar lá
      abre um vão no fim do percurso. */
-  min-height: 175svh;
+  min-height: 100svh;
   padding: clamp(70px, 12vh, 140px) var(--pad);
   background: #040404;
   overflow: hidden;
@@ -1398,7 +1398,7 @@ ol {
     /* em telefone a seção encurta, e o `ALTURA` do JSX deixa de valer —
        mas o recuo sobrando só empurra a coluna mais para cima, que é o
        lado seguro do erro: sobra fila, não falta. */
-    min-height: 120svh;
+    min-height: 78svh;
   }
   .gl-conjunto {
     left: -45%;

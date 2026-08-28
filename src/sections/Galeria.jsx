@@ -61,7 +61,7 @@ const FOTOS = [
    de cada coluna é derivado dela, e as duas contas têm que bater. Se o
    `min-height` de `.gl` mudar, este número muda junto — senão a coluna
    mais rápida termina antes do fim do percurso e abre um vão. */
-const ALTURA = 175;
+const ALTURA = 100;
 
 const COLUNAS = [
   { i: [0, 5, 10, 2, 7, 12, 4, 9, 1], vel: 0.5 },
