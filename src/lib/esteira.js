@@ -89,10 +89,10 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
   /* ---------- a fileira ---------- */
 
   /* PASSO em unidades de cena. Vale a pena entender a conta: a 30° de
-     fov e z=9 a cena tem ~8.6 de largura visível num 16:9, então 3.4
+     fov e z=9 a cena tem ~8.6 de largura visível num 16:9, então 3.9
      deixa a vizinha entrando pela borda — perto o bastante para se ver
      que há mais, longe o bastante para não disputar com a escolhida. */
-  const PASSO = 3.4;
+  const PASSO = 3.9;
   /* o recuo em Z por vaga de distância: é ele que faz a fileira ter
      profundidade em vez de ser uma régua */
   const FUNDO = 2.1;
@@ -114,7 +114,10 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
     const caixa = new THREE.Box3().setFromObject(obj);
     const tam = caixa.getSize(new THREE.Vector3());
     const centro = caixa.getCenter(new THREE.Vector3());
-    const e = 3.1 / tam.y;
+    /* a lata do centro é o assunto da seção: ela cresce, e as vizinhas
+       recuam ainda mais (ver o `escala` do loop) para a diferença entre
+       escolhida e vizinha ser óbvia sem precisar de moldura */
+    const e = 4.1 / tam.y;
     obj.scale.setScalar(e);
     obj.position.sub(centro.multiplyScalar(e));
     obj.rotation.set(0, 0, 0);
@@ -180,7 +183,9 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
     /* `ordem` é o índice da LATA no catálogo; o índice da vaga é a
        posição no anel. Os dois são diferentes desde que há repetição, e
        confundi-los faria a ficha mostrar o produto errado. */
-    vagas.push({ berco, obj, item, ordem });
+    /* cada vaga guarda o PRÓPRIO ângulo. Ver abaixo, no loop: é isso que
+       impede a lata de saltar ao chegar no centro. */
+    vagas.push({ berco, obj, item, ordem, giro: 0 });
   }
 
   if (!vagas.length) {
@@ -196,7 +201,6 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
      alvo em vez de saltar: é essa defasagem que faz a esteira parecer
      ter peso, e é o que substitui a antiga dissolução. */
   let desloc = 0;
-  let giro = 0;
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
   let vivo = true;
   let raf = 0;
@@ -212,7 +216,6 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
     desloc += (alvo - desloc) * Math.min(1, dt * 6);
     mouse.x += (mouse.tx - mouse.x) * Math.min(1, dt * 4);
     mouse.y += (mouse.ty - mouse.y) * Math.min(1, dt * 4);
-    giro += dt * 0.42;
 
     const n = vagas.length;
     vagas.forEach((v, k) => {
@@ -226,13 +229,26 @@ export async function montarEsteira(host, { itens, aoTrocar } = {}) {
         mouse.y * -0.2,
         -ad * FUNDO,
       );
-      /* SÓ A DO CENTRO GIRA. Uma fileira inteira girando vira vitrine de
-         relojoaria: o olho não sabe qual seguir, e o giro deixa de
-         marcar quem está escolhido. */
-      v.obj.rotation.y = FRENTE + (ad < 0.5 ? giro : 0);
-      /* as de fora ficam um pouco menores ALÉM da perspectiva: só o
-         recuo em Z não separa o bastante num fov fechado */
-      const e = 1 - Math.min(ad, 3) * 0.06;
+      /* SÓ A DO CENTRO GIRA — mas o giro não pode LIGAR e DESLIGAR.
+
+         Era daí que vinha a teleportada na troca: o ângulo era
+         `FRENTE + giro` no centro e `FRENTE` fora dele, e `giro` é um
+         acumulador que a essa altura já vale vários radianos. A lata que
+         chegava ao centro pulava de uma vez para a posição do
+         acumulador, e a que saía voltava de um golpe para a face da
+         marca — duas viradas instantâneas a cada troca.
+
+         Agora cada lata tem o seu ângulo e ele só AVANÇA, nunca salta. A
+         velocidade é ponderada pela proximidade do centro: no meio ela
+         gira inteira, a uma vaga de distância já parou. Sair do centro
+         vira desaceleração, e chegar vira arranque. */
+      const peso = Math.max(0, 1 - ad);
+      v.giro += dt * 0.42 * peso;
+      v.obj.rotation.y = FRENTE + v.giro;
+      /* as de fora ficam menores ALÉM da perspectiva: num fov fechado o
+         recuo em Z sozinho quase não separa, e é a diferença de tamanho
+         que diz qual está escolhida */
+      const e = 1 - Math.min(ad, 3) * 0.15;
       v.berco.scale.setScalar(e);
     });
 

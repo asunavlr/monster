@@ -15,9 +15,21 @@ import { MARCA, RODAPE } from "../dados.js";
 export default function Rodape() {
   return (
     <footer className="rp">
-      <div className="rp-grito">
-        <p>{MARCA.grito}</p>
-        <span>{MARCA.tagline}</span>
+      <div className="rp-topo">
+        {/* O LOGOTIPO FALTAVA. Um rodapé de marca que não assina é uma
+            página que termina no meio: a garra grande atrás é textura, e
+            textura não substitui assinatura. */}
+        <img
+          className="rp-logo"
+          src="/marca/claw.png"
+          alt="Monster Energy"
+          width="802"
+          height="363"
+        />
+        <div className="rp-grito">
+          <p>{MARCA.grito}</p>
+          <span>{MARCA.tagline}</span>
+        </div>
       </div>
 
       <div className="rp-grade">

@@ -264,21 +264,16 @@ ol {
 .ab[data-saindo="1"] .ab-meio {
   opacity: 0;
 }
-.ab-marca {
-  display: flex;
-  font-family: var(--display);
-  font-size: clamp(2.6rem, 12vw, 8rem);
-  line-height: 0.9;
-  letter-spacing: 0.02em;
-}
-/* cada letra numa janela própria: é o que permite a entrada por baixo
-   sem que as letras apareçam fora de lugar */
-.ab-marca span {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.06em;
+/* A GARRA OFICIAL, riscada na tela por um clip-path que corre. Soletrar
+   MONSTER em tipo genérico era o recurso de quem não tem logotipo — e a
+   fonte de lá nem era a mesma do rótulo da capa, então a troca aparecia
+   no primeiro segundo. */
+.ab-garra {
+  width: min(62vw, 520px);
+  height: auto;
 }
 .ab-grito {
+  margin-top: 0.4rem;
   font-family: var(--mono);
   font-size: 0.74rem;
   letter-spacing: 0.3em;
@@ -345,142 +340,138 @@ ol {
   }
 }
 
-/* ---------- barra ----------
+/* ---------- a barra ----------
 
-   Ela estava errada em três coisas ao mesmo tempo, e cada uma sozinha já
-   a deixava ruim:
+   TROCA DE ESTILO. A barra flutuante de vidro, com trilho e pastilha
+   deslizante, era um gesto de loja de aparelho: fina, clara, silenciosa.
+   Não é a voz desta marca, e o logotipo dentro dela ficava do tamanho de
+   um favicon.
 
-   · o logotipo em 26px, largo e cheio de detalhe, virava um borrão —
-     essa arte só se lê a partir de uns 40px de altura;
-   · os links flutuavam sem trilho, e a pastilha que desliza atrás deles
-     não tinha onde se apoiar visualmente;
-   · não havia CTA, então a barra não levava a lugar nenhum.
-
-   O desenho é o de vitrine: logotipo à esquerda, navegação centrada num
-   trilho próprio, ação à direita.
+   Agora é uma barra CHEIA, ancorada no topo, com fio embaixo em vez de
+   moldura em volta. O logotipo dobra de tamanho — a arte tem detalhe e
+   abaixo de uns 40px vira borrão —, os links são caixa-alta condensada e
+   quem marca o item não é uma pastilha, é um SUBLINHADO verde que corre
+   entre eles. Sublinhado porque a página inteira é preta com cortes
+   verdes: pastilha clara atrás de texto abre um retângulo de luz onde a
+   identidade pede um risco.
 */
 
 .nv {
   position: fixed;
-  z-index: 88;
-  inset: var(--h-tarja) 0 auto;
+  z-index: 60;
+  top: var(--h-tarja);
+  left: 0;
+  right: 0;
   transition:
-    translate 0.45s var(--ease),
-    background 0.35s var(--ease),
-    border-color 0.35s var(--ease);
+    transform 0.45s var(--ease),
+    background 0.4s var(--ease),
+    border-color 0.4s var(--ease);
   border-bottom: 1px solid transparent;
 }
 .nv[data-oculta="1"] {
-  translate: 0 -160%;
+  transform: translateY(calc(-100% - var(--h-tarja)));
 }
+/* ao descer da capa, a barra ganha corpo: o fundo animado passa por
+   baixo dela e sem isso os links somem em metade dos quadros */
 .nv[data-fundo="1"] {
-  /* vidro fosco em vez de preto sólido: sob a barra passa a cena, e é o
-     desfoque que mantém o link legível sem apagar o que está atrás */
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: saturate(1.8) blur(22px);
-  border-bottom-color: rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: saturate(1.4) blur(16px);
+  -webkit-backdrop-filter: saturate(1.4) blur(16px);
+  border-bottom-color: var(--linha);
 }
-/* no topo da página a barra também precisa de vidro: o shader é claro
-   ali, e sem placa o link some contra o verde */
-.nv[data-fundo="0"] .nv-in {
-  position: relative;
-}
-.nv[data-fundo="0"] .nv-trilho {
-  background: rgba(0, 0, 0, 0.42);
-  backdrop-filter: saturate(1.5) blur(16px);
-  -webkit-backdrop-filter: saturate(1.5) blur(16px);
-}
+
 .nv-in {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
   align-items: center;
-  gap: 1rem;
-  max-width: 1440px;
-  margin-inline: auto;
-  padding: 0.85rem var(--pad);
+  justify-content: space-between;
+  gap: clamp(16px, 3vw, 48px);
+  padding: clamp(10px, 1.4vh, 16px) var(--pad);
 }
+
 .nv-marca {
-  justify-self: start;
+  display: block;
+  flex: none;
 }
-/* altura fixa, largura automática — nunca o contrário: a arte é 802×363,
-   e `width: 100%` faria dela um bloco de tela inteira */
 .nv-marca img {
   display: block;
   width: auto;
-  height: 42px;
+  /* o dobro do que era. Essa arte é um lockup com garra, palavra e
+     "energy": abaixo de ~40px as três coisas viram um borrão só. */
+  height: clamp(44px, 5vw, 62px);
 }
 
-/* o trilho é a régua da pastilha e o fundo que dá corpo à navegação */
 .nv-trilho {
   position: relative;
-  justify-self: center;
-  padding: 4px;
-  border-radius: var(--r-pill);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
+  display: flex;
+  align-items: center;
 }
 .nv-links {
-  position: relative;
-  z-index: 1;
   display: flex;
-  font-family: var(--sans);
-  font-size: 0.95rem;
-  font-weight: 500;
+  align-items: center;
+  gap: clamp(18px, 2.6vw, 42px);
 }
 .nv-links a {
-  padding: 0.55rem 1.1rem;
-  border-radius: var(--r-pill);
-  color: rgba(255, 255, 255, 0.78);
-  transition: color 0.2s var(--ease);
-  white-space: nowrap;
+  position: relative;
+  padding: 0.5rem 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(0.95rem, 1.1vw, 1.12rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tinta-fraca);
+  transition: color 0.25s var(--ease);
 }
 .nv-links a:hover {
-  color: #000;
+  color: var(--tinta);
 }
-/* A pastilha VIAJA entre os links: um elemento só, movido com quickTo.
-   Um fundo por item que acende e apaga daria um corte seco entre dois
-   estados; o elemento que percorre o caminho é o que lê como deslize. */
+
+/* O SUBLINHADO. Um elemento só, movido com quickTo — não uma borda por
+   item que acende e apaga. É a diferença entre um corte seco entre dois
+   estados e um traço que percorre o caminho: o olho acompanha o
+   percurso, e é o percurso que dá a sensação de barra viva. */
 .nv-pastilha {
   position: absolute;
-  top: 4px;
+  bottom: 0;
   left: 0;
-  height: calc(100% - 8px);
-  border-radius: var(--r-pill);
+  height: 2px;
   background: var(--verde);
-  visibility: hidden;
   opacity: 0;
-  will-change: transform, width;
+  pointer-events: none;
 }
 
 .nv-cta {
-  justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  height: 42px;
-  padding: 0 1.3rem;
-  border-radius: var(--r-pill);
+  flex: none;
+  padding: 0.72rem 1.4rem;
   background: var(--verde);
-  color: #000;
+  color: var(--preto);
   font-family: var(--mono);
-  font-size: 0.74rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  transition: filter 0.2s var(--ease);
+  /* quina viva: a pílula arredondada vinha do mesmo repertório da barra
+     de vidro, e o corte reto é o que combina com a garra */
+  border-radius: 2px;
+  transition:
+    background 0.25s var(--ease),
+    color 0.25s var(--ease);
 }
 .nv-cta:hover {
-  filter: brightness(1.12);
+  background: var(--tinta);
 }
 
 .nv-menu {
   display: none;
   place-items: center;
-  justify-self: end;
   width: 44px;
   height: 44px;
-  border-radius: var(--r-pill);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--linha);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--tinta);
+  cursor: pointer;
 }
+
 .nv-folha {
   display: grid;
   background: var(--preto);
@@ -502,9 +493,6 @@ ol {
      para o menu e a barra fica com marca e ação */
   .nv-trilho {
     display: none;
-  }
-  .nv-in {
-    grid-template-columns: 1fr auto;
   }
   .nv-menu {
     display: grid;
@@ -1334,6 +1322,18 @@ ol {
   user-select: none;
 }
 
+.rp-topo {
+  position: relative;
+  display: grid;
+  gap: clamp(18px, 3vh, 30px);
+  justify-items: start;
+}
+/* a assinatura, em tamanho de assinatura: grande o bastante para a garra
+   e a palavra se lerem separadas, que é o que a arte precisa */
+.rp-logo {
+  width: auto;
+  height: clamp(60px, 9vw, 110px);
+}
 .rp-grito {
   position: relative;
   display: grid;

@@ -12,6 +12,17 @@ import { MARCA } from "../dados.js";
    não por opacidade. Sumir com fade seria a transição de qualquer site;
    o rasgo é o verbo desta marca.
 
+   O QUE MUDOU AQUI. A versão anterior soletrava M-O-N-S-T-E-R com as
+   letras subindo uma a uma. Duas coisas estavam erradas: soletrar é o
+   recurso de quem não tem logotipo, e nós temos o oficial; e a palavra
+   em tipo genérico ao lado do rótulo real da capa denunciava a troca de
+   fonte no primeiro segundo.
+
+   Agora quem abre é a GARRA, e ela não aparece: é RISCADA na tela por
+   três faixas que a descobrem da esquerda para a direita, no mesmo
+   ângulo do rasgo da cortina. O gesto da abertura e o gesto da saída
+   passam a ser o mesmo.
+
    O FECHAMENTO É UM RELÓGIO PRÓPRIO, não o `onComplete` da timeline.
    No StrictMode o React monta, a limpeza mata a timeline e a segunda
    montagem sai no guarda — sem `onComplete`, a cortina nunca sairia.
@@ -82,13 +93,14 @@ export default function Abertura({ aoFechar }) {
       tocou.current = true;
 
       const tl = gsap.timeline();
-      tl.from(".ab-marca span", {
-        yPercent: 110,
-        duration: 0.9,
-        ease: "power3.out",
-        stagger: 0.06,
-      })
-        .from(".ab-grito", { autoAlpha: 0, y: 10, duration: 0.5 }, "-=0.4")
+      /* a garra é descoberta por um `clip-path` que corre — não por
+         opacidade. Fade é o "apareceu"; a passada é o "foi riscado". */
+      tl.fromTo(
+        ".ab-garra",
+        { clipPath: "inset(0 100% 0 0)" },
+        { clipPath: "inset(0 0% 0 0)", duration: 1, ease: "power2.inOut" },
+      )
+        .from(".ab-grito", { autoAlpha: 0, y: 10, duration: 0.5 }, "-=0.35")
         .fromTo(
           ".ab-barra i",
           { scaleX: 0 },
@@ -112,11 +124,13 @@ export default function Abertura({ aoFechar }) {
       <span className="ab-lamina" data-i="2" />
 
       <div className="ab-meio">
-        <p className="ab-marca">
-          {"MONSTER".split("").map((c, i) => (
-            <span key={i}>{c}</span>
-          ))}
-        </p>
+        <img
+          className="ab-garra"
+          src="/marca/claw.png"
+          alt="Monster Energy"
+          width="802"
+          height="363"
+        />
         <p className="ab-grito">{MARCA.grito}</p>
         <p className="ab-barra">
           <i />
