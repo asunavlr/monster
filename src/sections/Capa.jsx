@@ -9,21 +9,28 @@ import { SABORES } from '../dados.js';
    fica ATRÁS dela; a manchete, na frente. Três planos, três velocidades
    de paralaxe — é a diferença entre eles que o olho lê como espaço.
 
-   SOBRE A COPY. A versão anterior dizia "desperte a fera", que é o
-   slogan traduzido e não diz nada que a marca já não tenha dito um
-   milhão de vezes. Esta seção agora fala do que o produto FAZ na vida
-   de quem compra: a hora em que ele é aberto. O nome do sabor entra
-   como legenda do objeto, que é o que ele é.
+   SOBRE A COPY, terceira tentativa. As duas anteriores erraram de jeitos
+   opostos: "desperte a fera" era o slogan traduzido, que não diz nada; e
+   "três da manhã / é só o começo" era frase de campanha genérica — serve
+   para energético, café, academia, qualquer coisa.
+
+   Esta versão não tenta ser poética. Ela diz o QUE É e para QUEM, que é
+   o trabalho de um herói de produto: o nome, o número que importa e a
+   ocasião. O resto da página tem espaço para o discurso.
+
+   COMPOSIÇÃO: a manchete saiu de cima da lata e foi para a coluna
+   esquerda. Texto centralizado sobre o objeto disputava com ele e
+   perdia — sobre uma lata preta, tipo branco fica ilegível justo no
+   meio, que é onde a lata é mais escura.
    ============================================================ */
 
 export default function Capa() {
   const root = useRef(null);
   const palco = useRef(null);
   const cena = useRef(null);
-  const [i, setI] = useState(0);
   const [pronto, setPronto] = useState(false);
 
-  const sabor = SABORES[i];
+  const sabor = SABORES[0];
 
   useEffect(() => {
     let vivo = true;
@@ -32,7 +39,7 @@ export default function Capa() {
 
     import('../lib/cena.js')
       .then(({ montarCena }) =>
-        montarCena(palco.current, { sabores: SABORES, aoTrocar: setI })
+        montarCena(palco.current, { sabores: SABORES })
       )
       .then((r) => {
         if (!vivo) return r?.destruir();
@@ -42,9 +49,6 @@ export default function Capa() {
         setPronto(true);
         if (prefersReduced()) return;
         r.entrar(gsap);
-        /* a roda começa depois da entrada assentar: trocar de lata no
-           meio do voo de chegada some com o gesto de entrada */
-        parar = setTimeout(() => r.girarSabores(gsap), 3200);
       })
       .catch(() => {});
 
@@ -116,11 +120,6 @@ export default function Capa() {
     { scope: root }
   );
 
-  const escolher = (n) => {
-    cena.current?.pararSabores();
-    cena.current?.trocar(gsap, n);
-  };
-
   return (
     <section
       className="cp"
@@ -129,49 +128,68 @@ export default function Capa() {
       data-pronto={pronto ? '1' : '0'}
       style={{ '--acento': sabor.acento }}
     >
-      {/* fundo: a palavra atrás da lata, quase parada */}
-      <p className="cp-fundo" data-z="0.12" aria-hidden="true">
-        monster
-      </p>
+      {/* PROFUNDIDADE FOTOGRÁFICA.
+
+          Duas camadas de foto real atrás da lata 3D: a de trás bem
+          desfocada e escura, a da frente com o gelo, quase sem foco. As
+          duas andam com o mouse em velocidades diferentes.
+
+          É isto que o campo de partículas não conseguia dar. Bokeh de
+          verdade tem forma, cor e grão — desenhar isso com pontos custa
+          caro e nunca convence. Com a foto no fundo e o objeto nítido na
+          frente, a cena ganha o plano focal que faltava. */}
+      <div className="cp-fotos" aria-hidden="true">
+        <div className="cp-foto cp-foto--fundo" data-z="0.1">
+          <img src="/fotos/8130174.jpg" alt="" loading="eager" />
+        </div>
+        <div className="cp-foto cp-foto--gelo" data-z="0.3">
+          <img src="/fotos/8155195.jpg" alt="" loading="lazy" />
+        </div>
+      </div>
 
       <div className="cp-palco" ref={palco} aria-hidden="true" />
 
-      <div className="cp-frente">
+      <div className="cp-texto">
+        <p className="rotulo cp-ap" data-z="0.9">
+          {sabor.nome} · 473 ml
+        </p>
+
         <h1 className="titulo cp-h1" data-z="0.5">
           <span className="cp-l">
-            <span>três da manhã</span>
+            <span>energia</span>
           </span>
           <span className="cp-l">
-            <span className="destaque">é só o começo</span>
+            <span className="destaque">sem freio</span>
           </span>
         </h1>
 
         <p className="cp-sub cp-ap" data-z="0.7">
-          160 mg de cafeína, taurina e vitaminas do complexo B. A lata que não
-          pergunta que horas são.
+          {sabor.perfil}
         </p>
-      </div>
 
-      {/* a legenda do objeto: muda com a lata */}
-      <div className="cp-legenda cp-ap" data-z="0.9" aria-live="polite">
-        <p className="cp-legenda-n">{sabor.nome}</p>
-        <p className="cp-legenda-d">{sabor.nota}</p>
-      </div>
+        <dl className="cp-ficha cp-ap" data-z="0.85">
+          <div>
+            <dt>160 mg</dt>
+            <dd>cafeína</dd>
+          </div>
+          <div>
+            <dt>B3 · B6 · B12</dt>
+            <dd>vitaminas</dd>
+          </div>
+          <div>
+            <dt>473 ml</dt>
+            <dd>por lata</dd>
+          </div>
+        </dl>
 
-      <div className="cp-roda cp-ap" data-z="1" role="tablist" aria-label="Sabores">
-        {SABORES.map((s, n) => (
-          <button
-            key={s.id}
-            type="button"
-            role="tab"
-            aria-selected={n === i}
-            aria-label={s.nome}
-            onClick={() => escolher(n)}
-            style={{ '--c': s.acento }}
-          >
-            <span />
-          </button>
-        ))}
+        <div className="cp-acoes cp-ap" data-z="0.95">
+          <a className="btn" href="#onde">
+            onde encontrar
+          </a>
+          <a className="btn vazio" href="#dentro">
+            o que tem dentro
+          </a>
+        </div>
       </div>
 
       <p className="cp-desce cp-ap" data-z="1" aria-hidden="true">

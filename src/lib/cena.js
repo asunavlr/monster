@@ -52,11 +52,18 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
   const cena = new THREE.Scene();
   /* a névoa é o que dá ar à cena: sem ela as partículas do fundo têm o
      mesmo peso das da frente e a profundidade some */
-  cena.fog = new THREE.FogExp2(0x000000, 0.055);
+  /* névoa mais rala: com a densidade anterior a faixa do fundo sumia
+     por completo, e sem ela não há terceiro plano para o paralaxe */
+  cena.fog = new THREE.FogExp2(0x000000, 0.032);
 
   const camera = new THREE.PerspectiveCamera(30, larg() / alt(), 0.1, 120);
   camera.position.set(0, 0.25, 9);
   camera.lookAt(0, 0, 0);
+
+  /* A lata vive à DIREITA do quadro. Deslocar o grupo em vez de mover a
+     câmera mantém o campo de partículas centrado — ele precisa cobrir a
+     seção inteira, inclusive a metade do texto. */
+  const DESVIO_X = 2.1;
 
   const pmrem = new THREE.PMREMGenerator(renderer);
   cena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -73,7 +80,14 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
 
   /* ---------- o campo de partículas ---------- */
 
-  const N = 900;
+  /* MENOS partículas e mais lentas. Novecentos pontos finos a
+     velocidade alta viraram chuvisco de televisão: o olho lê ruído, não
+     espaço. Cento e sessenta pontos grandes, quase parados e espalhados
+     em três faixas de profundidade dão a mesma sensação com um décimo do
+     movimento — e aí o paralaxe fica visível, que era o pedido. */
+  /* com as fotos no fundo, o campo vira DETALHE — poucos pontos, quase
+     invisíveis, só para o ar entre a lata e a foto não ficar morto */
+  const N = 70;
   const pos = new Float32Array(N * 3);
   const vel = new Float32Array(N);
   /* semente determinística: com StrictMode a cena monta duas vezes, e
@@ -83,24 +97,26 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
     return s - Math.floor(s);
   };
   for (let i = 0; i < N; i++) {
-    pos[i * 3] = (rnd(i) - 0.5) * 26;
-    pos[i * 3 + 1] = (rnd(i + 91) - 0.5) * 20;
-    /* Z distribuído fundo: é ele que a perspectiva usa para encolher e a
-       névoa para apagar */
-    pos[i * 3 + 2] = -rnd(i + 47) * 34 + 4;
-    vel[i] = 0.4 + rnd(i + 13) * 1.6;
+    pos[i * 3] = (rnd(i) - 0.5) * 30;
+    pos[i * 3 + 1] = (rnd(i + 91) - 0.5) * 22;
+    /* três faixas de profundidade em vez de distribuição contínua: com
+       planos separados, o deslocamento da câmera produz um paralaxe que
+       se NOTA — no contínuo, tudo anda um pouco e nada se destaca */
+    const faixa = Math.floor(rnd(i + 47) * 3);
+    pos[i * 3 + 2] = [-4, -13, -26][faixa] + (rnd(i + 61) - 0.5) * 3;
+    vel[i] = 0.12 + rnd(i + 13) * 0.22;
   }
   const geoPo = new THREE.BufferGeometry();
   geoPo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
 
   const matPo = new THREE.PointsMaterial({
     color: 0xa6ff00,
-    size: 0.055,
+    size: 0.1,
     /* sizeAttenuation é o ponto todo: sem ele o ponto de trás tem o
        mesmo tamanho do da frente e o campo vira ruído chapado */
     sizeAttenuation: true,
     transparent: true,
-    opacity: 0.75,
+    opacity: 0.34,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     fog: true,
@@ -123,7 +139,10 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
     const caixa = new THREE.Box3().setFromObject(obj);
     const tam = caixa.getSize(new THREE.Vector3());
     const centro = caixa.getCenter(new THREE.Vector3());
-    const e = 3.3 / tam.y;
+    /* menor: a 3.3 a lata ocupava a tela inteira e a manchete tinha de
+       ser escrita por cima dela. A 2.5 sobra ar em volta, e é o ar que
+       faz o objeto parecer suspenso em vez de espremido. */
+    const e = 2.5 / tam.y;
     obj.scale.setScalar(e);
     obj.position.sub(centro.multiplyScalar(e));
 
@@ -171,7 +190,10 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
 
   /* ---------- estado do movimento ---------- */
 
-  const TOMBO = -0.2;
+  /* A DIAGONAL. Era -0.2 rad (11°), que de longe lê como lata torta, não
+     como lata em diagonal. -0.42 (24°) é o ângulo em que ela deixa de
+     estar de pé e passa a estar caindo — que é a pose que a marca usa. */
+  const TOMBO = -0.42;
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
   const entrada = { z: -46, giro: -7.2, escala: 0.55 };
   let giro = 0;
@@ -191,23 +213,27 @@ export async function montarCena(host, { sabores, aoTrocar } = {}) {
     mouse.x += (mouse.tx - mouse.x) * 0.055;
     mouse.y += (mouse.ty - mouse.y) * 0.055;
 
-    grupo.rotation.set(TOMBO * 0.4 + mouse.y * -0.3, giro + entrada.giro + mouse.x * -0.5, TOMBO);
-    grupo.position.set(0, rolagem * 1.5, entrada.z);
+    /* o tombo entra também no eixo X: inclinada só no Z ela parece um
+       adesivo girado; nos dois eixos, ela tem eixo próprio no espaço */
+    grupo.rotation.set(-0.12 + mouse.y * -0.28, giro + entrada.giro + mouse.x * -0.5, TOMBO);
+    grupo.position.set(DESVIO_X, rolagem * 1.5, entrada.z);
     grupo.scale.setScalar(entrada.escala);
 
     /* a câmera também anda com o mouse: é o deslocamento dela que faz o
        campo de partículas ter paralaxe de verdade, cada plano em uma
        velocidade */
-    camera.position.x += (mouse.x * 1.1 - camera.position.x) * 0.05;
-    camera.position.y += (0.25 + mouse.y * -0.7 - camera.position.y) * 0.05;
+    /* a câmera anda MAIS: é o deslocamento dela que produz o paralaxe do
+       campo inteiro, e com 1.1 ele passava despercebido */
+    camera.position.x += (mouse.x * 2.4 - camera.position.x) * 0.04;
+    camera.position.y += (0.25 + mouse.y * -1.4 - camera.position.y) * 0.04;
     camera.position.z = 9 + rolagem * 2.4;
-    camera.lookAt(0, rolagem * 0.6, 0);
+    camera.lookAt(DESVIO_X * 0.45, rolagem * 0.6, 0);
 
     /* as partículas sobem e reaparecem embaixo */
     const p = geoPo.attributes.position.array;
     for (let i = 0; i < N; i++) {
       p[i * 3 + 1] += vel[i] * 0.012;
-      if (p[i * 3 + 1] > 11) p[i * 3 + 1] = -11;
+      if (p[i * 3 + 1] > 12) p[i * 3 + 1] = -12;
     }
     geoPo.attributes.position.needsUpdate = true;
 

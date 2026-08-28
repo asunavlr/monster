@@ -34,7 +34,7 @@
   --tinta-tenue: rgba(255, 255, 255, 0.46);
   --linha: rgba(255, 255, 255, 0.14);
 
-  --display: 'Anton', ui-sans-serif, system-ui, sans-serif;
+  --display: 'Oswald', 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
   --sans: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
 
@@ -124,6 +124,7 @@ ol {
    fecha demais e as letras se tocam. */
 .titulo {
   font-family: var(--display);
+  font-weight: 700;
   font-size: clamp(2.6rem, 9vw, 8rem);
   line-height: 0.86;
   letter-spacing: 0.01em;
@@ -134,7 +135,7 @@ ol {
   font-size: 0.72rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--tinta-tenue);
+  color: var(--acento);
 }
 .destaque {
   color: var(--acento);
@@ -846,41 +847,77 @@ ol {
 
 /* ---------- 02 · capa ----------
 
-   Três planos: a palavra de fundo, a lata (3D) e a manchete na frente.
-   Cada um anda numa velocidade com o mouse — é a diferença entre eles,
-   não o tamanho, que o olho lê como espaço.
+   Duas colunas: o texto à esquerda, a lata à direita. A composição
+   centralizada saiu porque tipo branco sobre lata preta fica ilegível
+   justo no meio, que é onde a lata é mais escura — e onde a manchete
+   caía.
 */
 
 .cp {
   position: relative;
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  align-items: center;
+  gap: clamp(20px, 3vw, 56px);
   min-height: 100svh;
-  padding: calc(var(--h-tarja) + 70px) var(--pad) clamp(48px, 8vh, 84px);
+  padding: calc(var(--h-tarja) + 84px) var(--pad) clamp(48px, 8vh, 84px);
   overflow: hidden;
   isolation: isolate;
 }
 
-/* a palavra atrás de tudo: enorme, quase apagada, quase parada. É a
-   distância dela que faz a lata parecer perto. */
-.cp-fundo {
+/* ---- as camadas fotográficas ----
+
+   Duas fotos reais atrás do objeto 3D, desfocadas em graus diferentes.
+   O desfoque não é enfeite: ele é o PLANO FOCAL da cena. Com tudo
+   nítido, o olho não sabe onde olhar; com o fundo fora de foco, a lata
+   nítida vira o assunto sem precisar ser maior.
+
+   Bokeh de verdade tem forma, cor e grão — desenhar isso com partículas
+   custa caro e nunca convence, que foi o problema da versão anterior. */
+.cp-fotos {
   position: absolute;
+  inset: 0;
   z-index: 0;
-  font-family: var(--display);
-  font-size: clamp(6rem, 26vw, 22rem);
-  line-height: 0.8;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.045);
-  white-space: nowrap;
+  overflow: hidden;
+}
+.cp-foto {
+  position: absolute;
+  inset: -8%;
   will-change: transform;
-  user-select: none;
+}
+.cp-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* o fundo: muito desfocado, muito escuro — é atmosfera, não imagem */
+.cp-foto--fundo img {
+  filter: blur(26px) brightness(0.45) saturate(1.1);
+  transform: scale(1.16);
+}
+/* o gelo: menos desfocado e mascarado só na base, onde ele encosta na
+   lata. Sem a máscara, a foto inteira apareceria e viraria uma segunda
+   cena competindo com a primeira. */
+.cp-foto--gelo {
+  inset: auto -8% -14%;
+  height: 62%;
+}
+.cp-foto--gelo img {
+  filter: blur(9px) brightness(0.7);
+  transform: scale(1.06);
+}
+.cp-foto--gelo {
+  -webkit-mask-image: linear-gradient(to top, #000 30%, transparent);
+  mask-image: linear-gradient(to top, #000 30%, transparent);
 }
 
+/* o palco cobre a seção inteira, mas a lata é enquadrada à direita pela
+   própria câmera — assim o campo de partículas atravessa o texto também,
+   e a cena é uma só em vez de um retângulo colado ao lado */
 .cp-palco {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 0;
 }
 .cp-palco canvas {
   display: block;
@@ -888,114 +925,84 @@ ol {
   height: 100% !important;
 }
 
-.cp-frente {
+.cp-texto {
   position: relative;
   z-index: 2;
   display: grid;
-  justify-items: center;
-  gap: 1.1rem;
-  text-align: center;
-  pointer-events: none;
-  /* a manchete sobe: o meio da tela é da lata */
-  margin-bottom: clamp(240px, 40vh, 420px);
+  justify-items: start;
+  gap: 1.15rem;
+  max-width: 34rem;
 }
 .cp-h1 {
   display: grid;
-  font-size: clamp(2.1rem, 6.4vw, 5.2rem);
-  line-height: 0.9;
+  font-size: clamp(2.6rem, 7vw, 6rem);
+  line-height: 0.92;
   will-change: transform;
-  /* a manchete passa por cima da lata; sem separação as duas
-     superfícies se confundem */
-  text-shadow: 0 14px 44px rgba(0, 0, 0, 0.8);
 }
 .cp-l {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.09em;
-  margin-bottom: -0.07em;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.08em;
 }
 .cp-l > span {
   display: block;
 }
 .cp-sub {
   max-width: 34ch;
-  font-size: 1.04rem;
+  font-size: 1.06rem;
   color: var(--tinta-fraca);
+  /* o verde entra na copy pela PRIMEIRA LINHA, não no parágrafo todo:
+     texto corrido em verde ácido sobre preto cansa em três linhas e a
+     leitura cai */
+  border-left: 2px solid var(--acento);
+  padding-left: 0.9rem;
   will-change: transform;
 }
 
-/* marcador da entrada escalonada; sem estilo próprio para não competir
-   com o posicionamento de cada elemento */
-.cp-ap {
-  position: relative;
-}
-
-/* a legenda do objeto: nome do sabor, embaixo da lata */
-.cp-legenda {
-  position: absolute;
-  z-index: 3;
-  left: 50%;
-  bottom: clamp(96px, 17vh, 160px);
-  translate: -50% 0;
-  display: grid;
-  justify-items: center;
-  gap: 0.2rem;
-  text-align: center;
+.cp-ficha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(18px, 3vw, 40px);
+  padding-top: 0.9rem;
+  margin-top: 0.2rem;
+  border-top: 1px solid var(--linha);
+  width: 100%;
   will-change: transform;
 }
-.cp-legenda-n {
+.cp-ficha dt {
   font-family: var(--display);
-  font-size: clamp(1.5rem, 3vw, 2.4rem);
-  line-height: 1;
-  text-transform: uppercase;
+  font-weight: 700;
+  font-size: clamp(1.2rem, 2vw, 1.7rem);
   color: var(--acento);
-  transition: color 0.9s var(--ease);
 }
-.cp-legenda-d {
+.cp-ficha dd {
+  margin: 0;
   font-family: var(--mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.16em;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--tinta-tenue);
 }
 
-/* a roda: pontos que também servem de controle. Tocar num deles PARA o
-   giro automático — quem escolheu não quer ser trocado dali a três
-   segundos. */
-.cp-roda {
-  position: absolute;
-  z-index: 3;
-  left: 50%;
-  bottom: clamp(54px, 10vh, 96px);
-  translate: -50% 0;
+.cp-acoes {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 0.6rem;
   will-change: transform;
 }
-.cp-roda button {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-}
-.cp-roda span {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.28);
-  transition: background 0.3s var(--ease), width 0.3s var(--ease);
-}
-.cp-roda button[aria-selected='true'] span {
-  width: 24px;
-  border-radius: var(--r-pill);
-  background: var(--c);
+
+/* marcador da entrada escalonada; sem estilo próprio para não competir
+   com o layout de cada elemento */
+.cp-ap {
+  position: relative;
 }
 
 .cp-desce {
   position: absolute;
   z-index: 3;
   left: var(--pad);
-  bottom: clamp(26px, 5vh, 44px);
+  bottom: clamp(22px, 4vh, 38px);
   display: grid;
   gap: 8px;
   font-family: var(--mono);
@@ -1005,10 +1012,9 @@ ol {
   color: var(--tinta-tenue);
   will-change: transform;
 }
-/* a linha que desce sozinha: indica direção sem precisar de seta */
 .cp-desce span {
   width: 1px;
-  height: 38px;
+  height: 34px;
   background: linear-gradient(to bottom, var(--acento), transparent);
   animation: cp-desce 2.6s var(--ease) infinite;
 }
@@ -1032,16 +1038,18 @@ ol {
 
 @media (max-width: 900px) {
   .cp {
-    padding-block: calc(var(--h-tarja) + 60px) clamp(40px, 7vh, 70px);
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: calc(var(--h-tarja) + 300px) clamp(40px, 7vh, 70px);
   }
+  /* a lata sobe para o topo da seção e o texto ocupa o resto: em coluna
+     única, sobrepor os dois deixa a manchete sobre a parte escura da
+     lata, que é o problema que a versão de mesa acabou de resolver */
   .cp-h1 {
-    font-size: clamp(1.9rem, 9vw, 3rem);
+    font-size: clamp(2.2rem, 11vw, 3.4rem);
   }
-  .cp-frente {
-    margin-bottom: clamp(180px, 34vh, 300px);
-  }
-  .cp-fundo {
-    font-size: clamp(4.5rem, 40vw, 11rem);
+  .cp-acoes {
+    width: 100%;
+    display: grid;
   }
   .cp-desce {
     display: none;

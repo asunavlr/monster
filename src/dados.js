@@ -32,7 +32,11 @@ export const MENU = [
 
 /* Cada sabor traz o próprio acento. A página inteira lê deste valor: o
    preto não muda, o verde sim. */
-/* Dois sabores porque são DOIS MODELOS. A troca no herói é real — cada
+/* UM sabor, um modelo. A branca saiu junto com a verde: com uma lata
+   só, o herói para de ser uma vitrine rotativa e passa a ser um
+   retrato — que é o que a composição pede.
+
+   Antes: dois sabores porque eram DOIS MODELOS. A troca no herói é real — cada
    lata é um GLB próprio, com a arte que ela tem de verdade. Listar um
    sabor sem modelo faria a roda mostrar a lata errada, que é pior do que
    mostrar menos sabores.
@@ -49,15 +53,6 @@ export const SABORES = [
     chamada: 'o preto',
     nota: 'mesma carga, outro humor',
     perfil: 'mais seco e menos doce. a versão que não pede licença.',
-  },
-  {
-    id: 'ultra',
-    nome: 'Ultra',
-    modelo: '/modelo/lata-branca.glb',
-    acento: '#e6f4ff',
-    chamada: 'o branco',
-    nota: 'zero açúcar',
-    perfil: 'cítrico claro, leve, sem o peso do original.',
   },
 ];
 

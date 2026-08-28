@@ -54,7 +54,23 @@ Daí saem três decisões que valem para tudo:
 **01 · Abertura** — o corte. Três garras rasgam o preto e a página está
 atrás.
 
-**02 · Capa** ✔ feito — a PAREDE DE TIPO (direção B dos estudos). A
+**02 · Capa** ✔ feito — reescrita quatro vezes, e o que aprendi em cada
+uma vale mais que a versão final:
+
+1. Silhueta em CSS: sem produto, tentava substituí-lo.
+2. Cilindro 3D com rótulo desenhado: inventava a arte, e arte inventada
+   numa peça de marca é pior que não ter lata.
+3. Modelo real + partículas: o objeto certo, mas o fundo era chuvisco —
+   novecentos pontos finos a alta velocidade leem como ruído, não espaço.
+4. Modelo real + FOTOGRAFIA desfocada: o plano focal veio da foto, que é
+   de onde ele vem numa imagem de verdade. Bokeh tem forma, cor e grão;
+   desenhar isso com pontos custa caro e nunca convence.
+
+A fonte também mudou: Anton não tem os acentos do português — "TRÊS"
+saía "TRES" porque o navegador cai numa reserva glifo a glifo. Oswald
+cobre latin-extended e mantém a condensada pesada.
+
+**02 · Capa** — detalhe — a PAREDE DE TIPO (direção B dos estudos). A
 manchete ocupa a tela e a lata ATRAVESSA as letras; a segunda linha é
 vazada, e é dentro dela que o produto aparece. O produto não ilustra o
 texto: ele o interrompe.
